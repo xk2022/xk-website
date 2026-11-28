@@ -1,3 +1,4 @@
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/sections/section-heading";
@@ -9,10 +10,10 @@ export function AboutApproach() {
       <Container>
         <SectionHeading
           id="approach-title"
-          eyebrow="OUR APPROACH"
-          title="我們的工作方式"
+          eyebrow={websiteCopy.about.approach.eyebrow}
+          title={websiteCopy.about.approach.title}
           titleLang="zh-TW"
-          description="先理解問題，再選擇技術；以清楚的階段，讓規劃、實作與交付保持連貫。"
+          description={websiteCopy.about.approach.description}
         />
         <ol className="grid gap-0 lg:grid-cols-5">
           {aboutApproach.map(({ name, title, description }, index) => (

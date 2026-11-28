@@ -1,12 +1,14 @@
 import "server-only";
 
 import { designCollectionRegistry } from "../../config/design-collection.ts";
+import navigationCopy from "../../config/design-navigation.json" with { type: "json" };
 import { getDesignContent } from "./content.ts";
 import { getPublishedDesignRoutes, resolveDesignHref } from "./routes.ts";
 import type { DesignDirectoryGroup, DesignHeaderItem, DesignNavigationModel } from "./navigation.ts";
 import type { DesignContentPageKey, DesignRouteDescriptor, DesignRouteRequest, DesignSimplePageKey, DesignStyleId } from "./types.ts";
 
-const labels = { home: "首頁", about: "關於 XK", services: "服務項目", solutions: "解決方案", portfolio: "作品展示", contact: "聯絡我們", quotation: "方案試算" } as const satisfies Record<DesignSimplePageKey, string>;
+const labels = navigationCopy.pages satisfies Record<DesignSimplePageKey, string>;
+export { navigationCopy };
 const styleNames = { modern: "Modern", heritage: "Heritage", luxury: "Luxury" } as const;
 
 function published(request: DesignRouteRequest): string {
@@ -33,20 +35,20 @@ export function getDesignNavigationModel(): DesignNavigationModel {
   };
 }
 
-export function getDesignHeaderItems(styleId: DesignStyleId, currentPageKey?: DesignContentPageKey, keys: readonly DesignSimplePageKey[] = ["home", "about", "services", "solutions", "portfolio", "contact", "quotation"], includeCollection = true): readonly DesignHeaderItem[] {
+export function getDesignHeaderItems(styleId: DesignStyleId, currentPageKey?: DesignContentPageKey, keys: readonly DesignSimplePageKey[] = ["home", "about", "services", "solutions", "portfolio", "contact", "quotation"], includeCollection = false): readonly DesignHeaderItem[] {
   const items: DesignHeaderItem[] = keys.map((pageKey) => ({ href: published({ styleId, pageKey }), label: labels[pageKey], pageKey, current: currentPageKey === pageKey }));
-  if (includeCollection) items.push({ href: published({ pageKey: "collection" }), label: "設計系列", pageKey: "collection", current: false });
+  if (includeCollection) items.push({ href: published({ pageKey: "collection" }), label: navigationCopy.collection, pageKey: "collection", current: false });
   return items;
 }
 
-export function getDesignDirectoryGroups(order: readonly DesignStyleId[]): readonly DesignDirectoryGroup[] {
+export function getDesignDirectoryGroups(styleId: DesignStyleId): readonly DesignDirectoryGroup[] {
   const content = getDesignContent();
   const routes = getPublishedDesignRoutes();
   function label(route: DesignRouteDescriptor): string {
-    if (route.pageKey === "collection") return "設計系列";
-    if (route.pageKey === "technical-project") return `${content.portfolio.projects.find(({ slug }) => slug === route.slug)?.title ?? route.slug}｜技術規劃`;
-    if (route.pageKey === "brand-showcase") return `${content.portfolio.websiteShowcases.find(({ id }) => id === route.slug)?.title ?? route.slug}｜作品介紹`;
+    if (route.pageKey === "collection") return navigationCopy.collection;
+    if (route.pageKey === "technical-project") return `${content.portfolio.projects.find(({ slug }) => slug === route.slug)?.title ?? route.slug}${navigationCopy.projectSuffix}`;
+    if (route.pageKey === "brand-showcase") return `${content.portfolio.websiteShowcases.find(({ id }) => id === route.slug)?.title ?? route.slug}${navigationCopy.showcaseSuffix}`;
     return labels[route.pageKey];
   }
-  return [...order.map((id) => ({ id, title: `${styleNames[id]} 網站目錄`, entries: routes.filter((route) => route.styleId === id).map((route) => ({ href: routeHref(route), label: label(route) })) })), { id: "collection", title: "設計系列目錄", entries: [{ href: "/", label: "萬花筒共同入口" }, ...routes.filter(({ pageKey }) => pageKey === "collection").map((route) => ({ href: routeHref(route), label: label(route) }))] }];
+  return [{ id: styleId, title: `${styleNames[styleId]} ${navigationCopy.directory}`, entries: routes.filter((route) => route.styleId === styleId).map((route) => ({ href: routeHref(route), label: label(route) })) }];
 }

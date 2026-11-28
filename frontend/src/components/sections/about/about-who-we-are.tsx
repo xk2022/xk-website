@@ -1,3 +1,4 @@
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/sections/section-heading";
@@ -11,8 +12,8 @@ export function AboutWhoWeAre() {
       <Container className="grid gap-8 md:grid-cols-[1fr_1.3fr] md:gap-16">
         <SectionHeading
           id="who-we-are-title"
-          eyebrow="WHO WE ARE"
-          title="我們是誰"
+          eyebrow={websiteCopy.about.whoWeAre.eyebrow}
+          title={websiteCopy.about.whoWeAre.title}
           titleLang="zh-TW"
           description={introduction}
           className="mb-0 sm:mb-0"
@@ -21,7 +22,7 @@ export function AboutWhoWeAre() {
           <p className="type-body text-muted-foreground">{description}</p>
           <p className="type-body border-l-2 border-secondary pl-5 text-foreground">{operatingModel}</p>
           <div className="border-t pt-6">
-            <p className="type-body-sm mb-4 font-semibold text-primary">我們重視</p>
+            <p className="type-body-sm mb-4 font-semibold text-primary">{websiteCopy.about.whoWeAre.priorities}</p>
             <ul className="grid gap-3 sm:grid-cols-2">
               {priorities.map((priority) => (
                 <li key={priority} className="type-body-sm flex items-start gap-3 text-muted-foreground">

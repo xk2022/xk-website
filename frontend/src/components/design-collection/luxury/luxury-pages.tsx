@@ -1,5 +1,6 @@
 import "server-only";
 
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { getDesignContent, getDesignProject } from "@/lib/design-collection/content";
 import { luxuryDetailHref, luxuryHref, luxuryPageHref } from "./luxury-links";
 import { LuxuryBadge, LuxuryDisclosure, LuxuryHero, LuxuryLink, LuxurySection } from "./luxury-ui";
@@ -24,30 +25,30 @@ export function LuxuryHome() {
       <p className="lx-note">從數位入口到企業系統，以整合思維連結每個技術環節。</p>
     </LuxuryHero>
 
-    <LuxurySection id="about" title="讓技術成為企業成長的力量" eyebrow="ABOUT XPLORE KALEIDOSCOPE">
+    <LuxurySection id="about" title={websiteCopy.home.introduction.title} eyebrow={websiteCopy.home.introduction.eyebrow}>
       <div id="brand" className="lx-reading lx-stack">
-        <p>Xplore Kaleidoscope 整合網站開發、Java 企業系統、系統架構與 AI 應用技術，協助企業建立穩定、可擴充且符合實際營運需求的數位解決方案。</p>
-        <p>從網站建置、系統整合到 AI 應用，我們重視技術品質、實際效益與長期維護，讓數位技術真正創造商業價值。</p>
+        <p>{websiteCopy.home.introduction.paragraphs[0]}</p>
+        <p>{websiteCopy.home.introduction.paragraphs[1]}</p>
       </div>
     </LuxurySection>
 
-    <LuxurySection id="services" title="Our Services" eyebrow="SERVICES / WEB · JAVA · AI" description="從常見需求出發，規劃服務與交付內容；實際範圍依個別專案確認。">
+    <LuxurySection id="services" title={websiteCopy.home.services.title} eyebrow={websiteCopy.home.services.eyebrow} description={websiteCopy.home.services.description}>
       <div className="lx-stack">{home.services.map((service) => <article key={service.id} id={`service-${service.anchor}`} className="lx-story lx-stack">
         <p lang="en">{service.id} · {service.englishName}</p>
         <h3>{service.name}</h3>
         <p>{service.description}</p>
-        <LuxuryDisclosure title={`${service.name}：需求與可規劃交付`}>
+        <LuxuryDisclosure title={`${service.name}：需求與{websiteCopy.home.services.labels.deliverables}`}>
           <dl className="lx-definition">
             <div>
-              <dt>常見需求</dt>
+              <dt>{websiteCopy.home.services.labels.need}</dt>
               <dd>{service.need}</dd>
             </div>
             <div>
-              <dt>XK 方案</dt>
+              <dt>{websiteCopy.home.services.labels.solution}</dt>
               <dd>{service.description}</dd>
             </div>
             <div>
-              <dt>可規劃交付</dt>
+              <dt>{websiteCopy.home.services.labels.deliverables}</dt>
               <dd>{service.plannedDeliverables}</dd>
             </div>
           </dl>
@@ -55,55 +56,55 @@ export function LuxuryHome() {
         <LuxuryLink href={luxuryPageHref("services", service.serviceId)}>{service.learnMoreLabel}</LuxuryLink>
       </article>)}</div>
       <div className="lx-actions">
-        <LuxuryLink href={luxuryPageHref("services")}>了解完整服務</LuxuryLink>
+        <LuxuryLink href={luxuryPageHref("services")}>{websiteCopy.home.services.labels.more}</LuxuryLink>
       </div>
     </LuxurySection>
     <LuxuryServicePlans />
 
-    <LuxurySection id="featured-websites" title="精選網站展示" eyebrow="FEATURED WEBSITE SHOWCASES" description="透過餐飲、禮品與工業製造的自製展示案例，了解品牌故事、產品與服務可以如何呈現。各案例的展示性質與使用限制皆於卡片說明。">
+    <LuxurySection id="featured-websites" title={websiteCopy.home.featuredWebsites.title} eyebrow={websiteCopy.home.featuredWebsites.eyebrow} description={websiteCopy.home.featuredWebsites.description}>
       <div className="lx-stack">{featured.map((showcase) => <LuxuryWebsiteWork key={showcase.id} showcase={showcase} />)}</div>
       <div className="lx-actions">
-        <LuxuryLink href={luxuryPageHref("portfolio", "website-cases")}>查看全部作品</LuxuryLink>
+        <LuxuryLink href={luxuryPageHref("portfolio", "website-cases")}>{websiteCopy.home.featuredWebsites.more}</LuxuryLink>
       </div>
     </LuxurySection>
 
-    <LuxurySection id="technologies" title="Technology Capabilities" eyebrow="TECHNOLOGY / CONNECTED CAPABILITIES" description="以合適的技術與架構，實作企業所需的服務。">
+    <LuxurySection id="technologies" title={websiteCopy.home.technologies.title} eyebrow={websiteCopy.home.technologies.eyebrow} description={websiteCopy.home.technologies.description}>
       <div className="lx-grid">{home.technologyGroups.map((group) => <article key={group.name} className="lx-story lx-stack">
         <h3 lang="en">{group.name}</h3>
         <p>{group.description}</p>
         <LuxuryTextList items={group.items} />
       </article>)}</div>
-      <p className="lx-note">XK 依照不同專案需求，選擇適合的技術與架構，提供具備擴充性及可維護性的數位解決方案。</p>
+      <p className="lx-note">{websiteCopy.home.technologies.note}</p>
     </LuxurySection>
-    <LuxurySection id="why-xk" title="Why Xplore Kaleidoscope" eyebrow="OUR APPROACH / BUILT FOR VALUE" description="從技術實作到商業價值，提供完整的數位解決方案。">
+    <LuxurySection id="why-xk" title={websiteCopy.home.whyXk.title} eyebrow={websiteCopy.home.whyXk.eyebrow} description={websiteCopy.home.whyXk.description}>
       <div className="lx-grid">{home.valuePropositions.map((value) => <article key={value.englishName} className="lx-story">
         <h3>{value.title}</h3>
         <p lang="en">{value.englishName}</p>
         <p>{value.description}</p>
       </article>)}</div>
     </LuxurySection>
-    <LuxurySection id="solutions" title="Digital Solutions for Business" eyebrow="SOLUTIONS / FROM NEED TO DIRECTION" description="依照企業需求探索方案方向；實作範圍與交付內容依個別專案確認。">
+    <LuxurySection id="solutions" title={websiteCopy.home.solutions.title} eyebrow={websiteCopy.home.solutions.eyebrow} description={websiteCopy.home.solutions.description}>
       <div className="lx-stack">{home.solutionDirections.map((direction) => <article key={direction.solutionId} className="lx-story lx-stack">
         <h3>{direction.title}</h3>
         <p lang="en">{direction.englishName}</p>
         <p>{direction.description}</p>
-        <LuxuryLink href={luxuryHref(direction.href)}>了解方案方向</LuxuryLink>
+        <LuxuryLink href={luxuryHref(direction.href)}>{websiteCopy.home.solutions.details}</LuxuryLink>
       </article>)}</div>
       <div className="lx-actions">
-        <LuxuryLink href={luxuryPageHref("solutions")}>了解解決方案</LuxuryLink>
+        <LuxuryLink href={luxuryPageHref("solutions")}>{websiteCopy.home.solutions.more}</LuxuryLink>
       </div>
     </LuxurySection>
 
     <LuxurySection id="home-cooperation" title={services.page.process.title} description={services.page.process.description} eyebrow="WORKING TOGETHER">
       <LuxuryCooperation steps={services.process} />
     </LuxurySection>
-    <LuxurySection id="contact" title="從專案需求，開始規劃下一步。" eyebrow="LET’S BUILD SOMETHING VALUABLE" description="無論是企業網站、Java 系統開發、系統整合或 AI 應用，先整理目標、現況與討論範圍，讓後續的詢價與交流更清楚。">
+    <LuxurySection id="contact" title={websiteCopy.home.contact.title} eyebrow={websiteCopy.home.contact.eyebrow} description={websiteCopy.home.contact.description}>
       <div className="lx-contact-panel lx-stack">
-        <h3>{contact.action.state === "preparation" ? "先整理專案需求" : "開始專案詢價"}</h3>
+        <h3>{contact.action.state === "preparation" ? websiteCopy.home.contact.labels.preparation : websiteCopy.home.contact.labels.inquiry}</h3>
         <p id="contact-inquiry-note">{contact.action.description}</p>
         <div className="lx-actions">
           <LuxuryInquiry describedBy="contact-inquiry-note" />
-          <LuxuryLink href={luxuryPageHref("contact")}>查看聯絡資訊</LuxuryLink>
+          <LuxuryLink href={luxuryPageHref("contact")}>{websiteCopy.home.contact.labels.contact}</LuxuryLink>
         </div>
       </div>
     </LuxurySection>
@@ -114,61 +115,61 @@ export function LuxuryAbout() {
   const { about, site } = getDesignContent();
   const { page } = about;
   return <div className="lx-pages">
-    <LuxuryHero title={page.titleLines.join("")} description={page.description} eyebrow="ABOUT XPLORE KALEIDOSCOPE">
+    <LuxuryHero title={page.titleLines.join("")} description={page.description} eyebrow={websiteCopy.about.hero.eyebrow}>
       <p lang="en">{site.slogan}</p>
       <p lang="en">{site.tagline}</p>
       <div className="lx-actions">
         <LuxuryLink href="#who-we-are" variant="button">認識我們</LuxuryLink>
       </div>
     </LuxuryHero>
-    <LuxurySection id="who-we-are" title="我們是誰" eyebrow="WHO WE ARE" description={page.whoWeAre.introduction}>
+    <LuxurySection id="who-we-are" title={websiteCopy.about.whoWeAre.title} eyebrow={websiteCopy.about.whoWeAre.eyebrow} description={page.whoWeAre.introduction}>
       <div className="lx-reading lx-stack">
         <p>{page.whoWeAre.description}</p>
         <p className="lx-note">{page.whoWeAre.operatingModel}</p>
-        <h3>我們重視</h3>
+        <h3>{websiteCopy.about.whoWeAre.priorities}</h3>
         <LuxuryTextList items={page.whoWeAre.priorities} />
       </div>
     </LuxurySection>
-    <LuxurySection id="mission" title="我們的使命" eyebrow="OUR MISSION" description={page.mission.statement}>
+    <LuxurySection id="mission" title={websiteCopy.about.mission.title} eyebrow={websiteCopy.about.mission.eyebrow} description={page.mission.statement}>
       <p className="lx-reading">{page.mission.description}</p>
       <div className="lx-grid">{page.mission.pillars.map((pillar) => <article key={pillar.title} className="lx-story">
         <h3>{pillar.title}</h3>
         <p>{pillar.description}</p>
       </article>)}</div>
     </LuxurySection>
-    <LuxurySection id="vision" title="我們的願景" eyebrow="OUR VISION" description={page.vision.statement}>
+    <LuxurySection id="vision" title={websiteCopy.about.vision.title} eyebrow={websiteCopy.about.vision.eyebrow} description={page.vision.statement}>
       <div className="lx-reading">
-        <h3>發展方向</h3>
+        <h3>{websiteCopy.about.vision.directions}</h3>
         <LuxuryTextList items={page.vision.directions} />
-        <p className="lx-note">以上為品牌逐步發展的方向。</p>
+        <p className="lx-note">{websiteCopy.about.vision.note}</p>
       </div>
     </LuxurySection>
-    <LuxurySection id="capabilities" title="核心技術能力" eyebrow="CORE CAPABILITIES" description="從網站到企業系統，從系統整合到 AI 應用，連結不同需求所需的技術能力。">
+    <LuxurySection id="capabilities" title={websiteCopy.about.capabilities.title} eyebrow={websiteCopy.about.capabilities.eyebrow} description={websiteCopy.about.capabilities.description}>
       <div className="lx-stack">{about.capabilities.map((capability) => <article key={capability.id} className="lx-story lx-stack">
         <h3>{capability.title}</h3>
         <p lang="en">{capability.name}</p>
         <LuxuryTextList items={capability.items} />
       </article>)}</div>
-      <p className="lx-note">以上為 XK 可提供的技術服務能力，不代表每項技術都已部署於目前官網。</p>
+      <p className="lx-note">{websiteCopy.about.capabilities.note}</p>
     </LuxurySection>
-    <LuxurySection id="approach" title="我們的工作方式" eyebrow="OUR APPROACH" description="先理解問題，再選擇技術；以清楚的階段，讓規劃、實作與交付保持連貫。">
+    <LuxurySection id="approach" title={websiteCopy.about.approach.title} eyebrow={websiteCopy.about.approach.eyebrow} description={websiteCopy.about.approach.description}>
       <LuxuryCooperation steps={about.approach} />
     </LuxurySection>
     <LuxurySection id="founder" title={page.engineeringApproach.title} eyebrow={page.engineeringApproach.eyebrow} description={page.engineeringApproach.introduction}>
       <div className="lx-reading lx-stack">
         <p>{page.engineeringApproach.description}</p>
-        <h3>專注領域</h3>
+        <h3>{websiteCopy.about.founder.focus}</h3>
         <LuxuryTextList items={about.founder.focusAreas} />
       </div>
     </LuxurySection>
-    <LuxurySection id="commitment" title="我們重視的不只是交付，更是長期價值。" eyebrow="OUR COMMITMENT" description="以清楚的服務理念，思考每一次技術選擇與合作。">
+    <LuxurySection id="commitment" title={websiteCopy.about.commitment.title} eyebrow={websiteCopy.about.commitment.eyebrow} description={websiteCopy.about.commitment.description}>
       <div className="lx-grid">{about.commitments.map((commitment) => <article key={commitment.name} className="lx-story">
         <h3>{commitment.title}</h3>
         <p lang="en">{commitment.name}</p>
         <p>{commitment.description}</p>
       </article>)}</div>
     </LuxurySection>
-    <LuxurySection id="about-next-step" title="讓我們一起探索下一個數位可能。" eyebrow="EXPLORE WHAT COMES NEXT" description="無論是企業網站、Java 系統、系統整合或 AI 應用，都可以從理解需求開始。">
+    <LuxurySection id="about-next-step" title={websiteCopy.about.nextStep.title} eyebrow={websiteCopy.about.nextStep.eyebrow} description={websiteCopy.about.nextStep.description}>
       <div className="lx-contact-panel lx-actions">
         <LuxuryLink href={luxuryPageHref("home", "services")} variant="button">了解服務</LuxuryLink>
         <LuxuryLink href={luxuryPageHref("home", "contact")}>聯絡 XK</LuxuryLink>
@@ -412,10 +413,10 @@ export function LuxuryPortfolio() {
       <LuxuryChapterLinks label="作品展示分類" items={[{ href: "#website-cases", label: "品牌網站展示案例" }, { href: "#website-samples", label: "第三方模板範例" }, { href: "#portfolio-projects", label: "技術展示規劃" }]} />
       <p className="lx-note">先瀏覽品牌展示、提案與自家服務推廣，了解各案的設計與實作範圍。第三方模板與技術展示規劃預設收合，可依需要展開閱讀。</p>
     </LuxurySection>
-    <LuxurySection id="website-cases" title="品牌網站展示案例" eyebrow="BRAND WEBSITE SHOWCASES" description="從餐飲、送禮到網站服務與工業製造，探索品牌資訊的不同呈現方式。各項標示品牌展示、品牌提案或自家服務推廣性質，可先閱讀作品介紹，再前往展示網站。">
+    <LuxurySection id="website-cases" title={websiteCopy.portfolio.websiteCases.title} eyebrow={websiteCopy.portfolio.websiteCases.eyebrow} description={websiteCopy.portfolio.websiteCases.description}>
       <div className="lx-stack">{brands.map((showcase) => <LuxuryWebsiteWork key={showcase.id} showcase={showcase} />)}</div>
     </LuxurySection>
-    <LuxurySection id="website-samples" title="網站模板範例" eyebrow="WEBSITE TEMPLATE SAMPLES" description="參考工作室、簡潔形象、產品 App 與餐廳的頁面安排。這些範例採用第三方模板，各卡片均標示原始來源；素材待整理的項目暫停外連。">
+    <LuxurySection id="website-samples" title={websiteCopy.portfolio.websiteSamples.title} eyebrow={websiteCopy.portfolio.websiteSamples.eyebrow} description={websiteCopy.portfolio.websiteSamples.description}>
       <ul className="lx-list" aria-label="模板可用狀態">{templates.map((showcase) => <li key={showcase.id}>{showcase.title}：{portfolio.stateLabels[showcase.availability ?? "available"]}</li>)}</ul>
       <LuxuryDisclosure title={`查看 ${templates.length} 個第三方模板範例`}>
         <div className="lx-stack">{templates.map((showcase) => <LuxuryWebsiteWork key={showcase.id} showcase={showcase} />)}</div>

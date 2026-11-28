@@ -1,5 +1,6 @@
 "use client";
 
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -215,11 +216,11 @@ export function QuotationEstimator({ styleId = "modern", catalog = quotationCata
         <Container>
           <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,.6fr)] lg:gap-12">
             <div className="min-w-0">
-              <p lang="en" className="type-caption mb-4 font-semibold text-secondary">01 / DIGITAL SOLUTION ESTIMATOR</p>
+              <p lang="en" className="type-caption mb-4 font-semibold text-secondary">{websiteCopy.quotation.hero.eyebrow}</p>
               <p className="type-body-lg mb-3 font-semibold tracking-wide text-primary">XK SYSTEM</p>
-              <h1 id="quotation-title" className="type-h1 break-words text-primary">數位服務方案試算</h1>
-              <p className="type-body-lg mt-6 max-w-3xl text-foreground">依需求選擇網站、系統與 AI 整合方向，先整理服務範圍，再討論合適的方案。</p>
-              <p className="type-body-sm mt-4 max-w-3xl font-medium text-foreground">本頁價格僅供參考試算，參考數值待審閱；實際範圍、費用與合作條件需另行確認，不構成正式報價、訂單或付款承諾。</p>
+              <h1 id="quotation-title" className="type-h1 break-words text-primary">{websiteCopy.quotation.hero.title}</h1>
+              <p className="type-body-lg mt-6 max-w-3xl text-foreground">{websiteCopy.quotation.hero.description}</p>
+              <p className="type-body-sm mt-4 max-w-3xl font-medium text-foreground">{websiteCopy.quotation.hero.priceNote}</p>
             </div>
             <div className="min-w-0 rounded-lg border bg-background p-6">
               <Image src="/brand/source/xk-logo-horizontal.svg" alt="XK 正式品牌識別" width={850} height={204} unoptimized className="h-auto w-full max-w-80" />

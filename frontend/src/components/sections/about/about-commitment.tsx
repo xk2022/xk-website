@@ -1,3 +1,4 @@
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/sections/section-heading";
@@ -9,10 +10,10 @@ export function AboutCommitment() {
       <Container>
         <SectionHeading
           id="commitment-title"
-          eyebrow="OUR COMMITMENT"
-          title="我們重視的不只是交付，更是長期價值。"
+          eyebrow={websiteCopy.about.commitment.eyebrow}
+          title={websiteCopy.about.commitment.title}
           titleLang="zh-TW"
-          description="以清楚的服務理念，思考每一次技術選擇與合作。"
+          description={websiteCopy.about.commitment.description}
         />
         <ul className="grid gap-x-12 gap-y-8 md:grid-cols-2">
           {aboutCommitments.map(({ name, title, description, Icon }) => (

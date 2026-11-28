@@ -1,3 +1,4 @@
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/sections/section-heading";
@@ -14,9 +15,9 @@ export function HomeWhyXk() {
       <Container>
         <SectionHeading
           id="why-xk-title"
-          eyebrow="OUR APPROACH / BUILT FOR VALUE"
-          title="Why Xplore Kaleidoscope"
-          description="從技術實作到商業價值，提供完整的數位解決方案。"
+          eyebrow={websiteCopy.home.whyXk.eyebrow}
+          title={websiteCopy.home.whyXk.title}
+          description={websiteCopy.home.whyXk.description}
         />
         <ol className="grid gap-x-12 gap-y-10 md:grid-cols-2">
           {valuePropositions.map(({ title, englishName, description }, index) => (

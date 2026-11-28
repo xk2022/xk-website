@@ -15,6 +15,7 @@ import * as contactPage from "../src/config/contact-page.ts";
 import * as contactInquiry from "../src/config/contact-inquiry.ts";
 import * as inquiry from "../src/config/inquiry.ts";
 import * as quotation from "../src/config/quotation.ts";
+import websiteCopy from "../src/config/content/website-copy.json" with { type: "json" };
 
 // Capture sources, including Lucide objects, before the adapter is evaluated.
 const originalState = new Map();
@@ -60,6 +61,24 @@ test("DC-CONTENT-01: one style-neutral snapshot has the eight content domains", 
   assert.equal(getDesignContent(), content);
   assert.deepEqual(Object.keys(content), ["site", "about", "home", "services", "solutions", "portfolio", "contact", "quotation"]);
   for (const style of ["modern", "heritage", "luxury"]) assert.equal(Object.hasOwn(content, style), false);
+});
+
+test("DC-CONTENT-25: primary page copy is shared through the style-neutral JSON contract", () => {
+  assert.deepEqual(Object.keys(websiteCopy).sort(), ["about", "contact", "home", "portfolio", "quotation", "services", "solutions"]);
+  assert.deepEqual(home.homepageHero, websiteCopy.home.hero);
+  assert.deepEqual(content.about.page.titleLines, websiteCopy.about.hero.titleLines);
+  assert.equal(content.about.page.description, websiteCopy.about.hero.description);
+  assert.deepEqual(content.services.page.hero.titleLines, websiteCopy.services.hero.titleLines);
+  assert.equal(content.services.page.hero.description, websiteCopy.services.hero.description);
+  assert.equal(content.solutions.page.hero.title, websiteCopy.solutions.hero.title);
+  assert.equal(content.solutions.page.hero.description, `${content.site.abbreviation} ${websiteCopy.solutions.hero.descriptionSuffix}`);
+  assert.equal(content.portfolio.page.hero.title, websiteCopy.portfolio.hero.title);
+  assert.equal(content.portfolio.page.hero.description, websiteCopy.portfolio.hero.description);
+  assert.equal(content.contact.page.hero.title, websiteCopy.contact.hero.title);
+  assert.equal(content.contact.page.hero.description, `${websiteCopy.contact.hero.descriptionPrefix}${content.site.name}（${content.site.abbreviation}）${websiteCopy.contact.hero.descriptionSuffix}`);
+  assert.equal(websiteCopy.quotation.hero.title, "數位服務方案試算");
+  assert.equal(websiteCopy.home.introduction.paragraphs.length, 2);
+  assert.equal(websiteCopy.home.services.labels.need, "常見需求");
 });
 
 test("DC-CONTENT-02: the established brand and root origin remain exact", () => {

@@ -1,3 +1,4 @@
+import websiteCopy from "./content/website-copy.json" with { type: "json" };
 import { BrainCircuit, Cloud, Code2, Globe, Network, type LucideIcon } from "lucide-react";
 
 export type ServiceId = "website-development" | "java-enterprise" | "system-integration" | "ai-automation" | "cloud-infrastructure";
@@ -66,34 +67,34 @@ export const serviceCategories = [
 
 export const servicesPage = {
   hero: {
-    titleLines: ["我們提供的", "數位技術服務"],
-    englishTitle: "Our Services",
-    description: "Xplore Kaleidoscope（XK）整合 Web、Java 與 AI 技術，從品牌網站、企業系統到跨系統整合，協助企業建立符合實際需求的數位解決方案。",
+    titleLines: websiteCopy.services.hero.titleLines,
+    englishTitle: websiteCopy.services.hero.englishTitle,
+    description: websiteCopy.services.hero.description,
     primaryCta: { label: "探索服務內容", href: "#service-overview" },
     secondaryCta: { label: "討論數位需求", href: "/modern#contact" },
   },
   overview: {
-    title: "從需求出發，連結每一項技術。",
-    description: "五類服務可獨立規劃，也能依企業需求組合。從使用者看見的介面，到系統、資料與部署流程，選擇適合當前階段的技術範圍。",
+    title: websiteCopy.services.overview.title,
+    description: websiteCopy.services.overview.description,
   },
   websiteGuide: {
-    title: "一頁式網站，聚焦品牌與主題",
-    description: "適合品牌介紹、商品或活動焦點；頁面內容與呈現方式依實際需求確認。可先瀏覽網站範例與品牌展示，了解不同情境的網站安排。",
+    title: websiteCopy.services.websiteGuide.title,
+    description: websiteCopy.services.websiteGuide.description,
     samplesLink: { label: "瀏覽網站範例", href: "/portfolio#website-samples" },
     showcasesLink: { label: "查看展示案例", href: "/portfolio#website-cases" },
   },
   integration: {
-    title: "以需求組合服務，形成完整方案。",
-    description: "服務之間可以相互配合。以下以常見需求說明組合方式，實際範圍將在了解需求後共同確認。",
+    title: websiteCopy.services.integration.title,
+    description: websiteCopy.services.integration.description,
     exampleLabel: "服務組合示例",
   },
   process: {
-    title: "讓合作的每一步，都有清楚的方向。",
-    description: "先理解需求，再確認方案與交付範圍，從開發、測試到後續改善持續溝通。工期、報價與合作條件依個別專案確認。",
+    title: websiteCopy.services.process.title,
+    description: websiteCopy.services.process.description,
   },
   cta: {
-    title: "從一個需求，開始探索數位可能。",
-    description: "無論是企業網站、Java 系統、系統整合、AI 應用或部署規劃，都可以從理解問題與目標開始。",
+    title: websiteCopy.services.cta.title,
+    description: websiteCopy.services.cta.description,
     primary: { label: "前往聯絡資訊", href: "/modern#contact" },
     secondary: { label: "認識 XK", href: "/about" },
     home: { label: "返回首頁", href: "/modern" },

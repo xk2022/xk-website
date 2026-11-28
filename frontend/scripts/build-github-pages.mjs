@@ -191,6 +191,37 @@ function verifyModernFrame(html, label) {
   assert.equal(destinations.length, 1, `${label} must render exactly one #main-content ID.`);
 }
 
+function verifyScopedNavigation(html, path, label) {
+  const markup = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+  const style = presentationRoutes.find((route) => route.path === path)?.styleId
+    ?? (path === designContract.collectionRoute.path ? designContract.navigationScope.galleryChromeStyle : "modern");
+  const styleRoutes = designContract[`${style}Routes`];
+  const expectedHeader = styleRoutes.filter(({ pageKey }) => designContract.navigationScope.headerPageKeys[style].includes(pageKey)).map(({ path }) => path);
+  const expectedFooter = [...styleRoutes.map(({ path }) => path), designContract.gatewayPath];
+  if (style === "modern" && privacyApproved) expectedFooter.push("/privacy");
+  const elements = [...markup.matchAll(/<[a-z][\w-]*\b[^>]*>/gi)].map(([tag]) => tag);
+  assert.ok(!elements.some((tag) => /\sdata-design-switcher(?:\s|=|>|-target=)/.test(tag)
+    || tagAttribute(tag, "aria-label") === "網站設計風格"
+    || (tagAttribute(tag, "class") ?? "").split(/\s+/).includes("design-style-switcher")), `${label} must not render the old design style switcher.`);
+
+  function landmarkLinks(name) {
+    const content = markup.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)<\\/${name}>`))?.[1] ?? "";
+    return [...content.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map(([tag, text]) => ({
+      url: new URL(decodePublicText(tagAttribute(tag, "href") ?? ""), `${siteConfig.url}${path.startsWith("/") ? path : "/"}`),
+      text: decodePublicText(text.replace(/<[^>]*>/g, "")).trim(),
+    }));
+  }
+  const internalPath = ({ url }) => url.pathname.replace(/\/$/, "") || "/";
+  const sameSite = ({ url }) => ["http:", "https:"].includes(url.protocol) && ["www.xplorekaleidoscope.com", "xplorekaleidoscope.com"].includes(url.hostname);
+  const headerPaths = [...new Set(landmarkLinks("header").filter(sameSite).map(internalPath))].sort();
+  const footerLinks = landmarkLinks("footer").filter(sameSite);
+  const footerPaths = [...new Set(footerLinks.map(internalPath))].sort();
+  assert.deepEqual(headerPaths, expectedHeader.sort(), `${label} Header must link only to current-style primary pages.`);
+  assert.deepEqual(footerPaths, expectedFooter.sort(), `${label} Footer must list exactly current-style pages and the root gateway, without other styles or the Gallery.`);
+  const gatewayLinks = footerLinks.filter((link) => internalPath(link) === designContract.gatewayPath);
+  assert.deepEqual(gatewayLinks.map(({ text, url }) => [text, url.search, url.hash]), [[designContract.navigationScope.gatewayLabel, "", ""]], `${label} Footer must contain one explicitly labelled root gateway link.`);
+}
+
 function verifyMailtoHref(href, label) {
   const url = new URL(href);
   assert.equal(url.protocol, "mailto:", `${label} must use mailto.`);
@@ -510,6 +541,7 @@ for (const [relativePath, pagePath, label] of exportedPages) {
     continue;
   }
   verifyModernFrame(html, label);
+  verifyScopedNavigation(html, pagePath, label);
   verifyEnquiryMarkup(html, label, contentPath);
   const identity = [...designContract.modernRoutes, ...presentationRoutes].find((route) => route.path === (pagePath || "/"));
   if (designContract.heritageRoutes.some((route) => route.path === pagePath)) {
@@ -525,10 +557,6 @@ for (const [relativePath, pagePath, label] of exportedPages) {
   if (identity) for (const id of designContract.semanticAnchors[identity.pageKey]) {
     assert.equal([...html.matchAll(/<[a-z][\w-]*\b[^>]*>/g)].filter(([tag]) => tagAttribute(tag, "id") === id).length, 1, `${label} must preserve exactly one declared #${id} anchor.`);
   }
-  const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
-  const footerUrls = [...footer.matchAll(/<a\b[^>]*>/g)].map(([tag]) => new URL(decodePublicText(tagAttribute(tag, "href") ?? ""), siteConfig.url));
-  const footerPaths = new Set(footerUrls.filter(({ origin }) => origin === siteConfig.url).map(({ pathname }) => pathname.replace(/\/$/, "") || "/"));
-  assert.ok(publicSeoPages.every(({ path }) => footerPaths.has(path)), `${label} Footer must list all published routes, including Quotation and Design Collection.`);
   if (pagePath === designContract.collectionRoute.path) {
     verifyGatewayStyles(html, "xkg1", ["gateway", "wheel", "art", "center", "overlay", "hit", "choices", "effect"], label);
     for (const id of designContract.collectionRoute.anchors) {
@@ -755,7 +783,11 @@ assert.equal(new Set(seoPages.map(({ path }) => path)).size, seoPages.length, "S
 assert.deepEqual([...publicPaths].sort(), exportedPages.map(([, path]) => path || "/").sort(), "SEO public paths must match every required exported page.");
 assert.equal(getSeoPage("/privacy").availability, privacyApproved ? "public" : "draft", "Privacy SEO availability must match its publication state.");
 const errorHtml = new Set(["404.html", "404/index.html", "_not-found/index.html"]);
-for (const path of errorHtml) if (existsSync(join(output, path))) verifyModernFrame(readFileSync(join(output, path), "utf8"), path);
+for (const path of errorHtml) if (existsSync(join(output, path))) {
+  const html = readFileSync(join(output, path), "utf8");
+  verifyModernFrame(html, path);
+  verifyScopedNavigation(html, "/404", path);
+}
 assert.deepEqual(
   collectHtmlFiles(output, "").filter((path) => !errorHtml.has(path)).sort(),
   exportedPages.map(([path]) => path).sort(),

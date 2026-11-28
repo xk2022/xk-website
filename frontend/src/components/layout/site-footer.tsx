@@ -4,7 +4,7 @@ import { XkLogo } from "@/components/brand/xk-logo";
 import { Container } from "@/components/layout/container";
 import { services } from "@/config/homepage";
 import { siteConfig } from "@/config/site";
-import { getDesignDirectoryGroups, getDesignNavigationModel } from "@/lib/design-collection/navigation-model";
+import { getDesignDirectoryGroups, getDesignNavigationModel, navigationCopy } from "@/lib/design-collection/navigation-model";
 import { resolveDesignHref } from "@/lib/design-collection/routes";
 import { isPrivacyPolicyPublished } from "@/lib/privacy-publication";
 
@@ -12,11 +12,10 @@ const footerLinkStyles =
   "inline-flex min-h-11 items-center rounded-sm text-primary-foreground/80 transition-colors duration-brand ease-brand hover:text-primary-foreground motion-reduce:transition-none";
 
 export function SiteFooter() {
-  const groups = getDesignDirectoryGroups(["modern", "heritage", "luxury"]);
+  const groups = getDesignDirectoryGroups("modern");
   const modern = groups.find(({ id }) => id === "modern");
   const homeHref = getDesignNavigationModel().styles.find(({ id }) => id === "modern")?.homeHref;
   if (!modern || !homeHref) throw new Error("Modern directory requires its published routes");
-  const presentationDirectories = groups.filter(({ id }) => id !== "modern");
   const serviceLinks = services.map((service) => {
     const href = resolveDesignHref({ styleId: "modern", pageKey: "home", hash: `service-${service.anchor}` });
     if (!href) throw new Error("Service directory requires a published homepage anchor");
@@ -51,21 +50,12 @@ export function SiteFooter() {
             </ul>
           </nav>
 
-          <div className="grid min-w-0 gap-10 sm:col-span-2 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-3">
-            {presentationDirectories.map(({ id, title, entries }) => (
-              <nav key={id} aria-labelledby={`site-directory-${id}`} className="min-w-0">
-                <h2 id={`site-directory-${id}`} className="type-body mb-4 font-semibold">{title}</h2>
-                <ul className="type-body-sm space-y-1">
-                  {entries.map(({ href, label }) => <li key={href} className="min-w-0"><Link href={href} className={`${footerLinkStyles} max-w-full break-words`}>{label}</Link></li>)}
-                </ul>
-              </nav>
-            ))}
-          </div>
         </div>
 
         <div className="type-body-sm mt-12 flex flex-col gap-4 border-t border-primary-foreground/20 pt-6 text-primary-foreground/65 sm:flex-row sm:items-center sm:justify-between">
           <p lang="en">© {new Date().getFullYear()} {siteConfig.name}. All rights reserved.</p>
-          {isPrivacyPolicyPublished() ? <Link href="/privacy" className={footerLinkStyles}>隱私權政策</Link> : <p>隱私權政策（待確認）</p>}
+          <Link href="/" className={footerLinkStyles}>{navigationCopy.gateway}</Link>
+          {isPrivacyPolicyPublished() ? <Link href="/privacy" className={footerLinkStyles}>隱私權政策</Link> : <p>{navigationCopy.privacyPending}</p>}
         </div>
       </Container>
     </footer>
