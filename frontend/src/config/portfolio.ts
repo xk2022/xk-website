@@ -1,3 +1,4 @@
+import websiteCopy from "./content/website-copy.json" with { type: "json" };
 import { contactNavigation } from "@/config/navigation";
 import type { ServiceId } from "@/config/services";
 
@@ -290,27 +291,27 @@ export const portfolioPage = {
     COMPLETED: "Completed／已完成",
   } satisfies Record<PortfolioProjectStatus, string>,
   hero: {
-    title: "從不同情境，看見網站的可能。",
-    englishTitle: "Explore Our Work",
-    description: "瀏覽品牌網站展示與一頁式網站範例，探索不同產業的內容安排與介面風格；也能進一步了解企業系統與整合技術的展示規劃。",
+    title: websiteCopy.portfolio.hero.title,
+    englishTitle: websiteCopy.portfolio.hero.englishTitle,
+    description: websiteCopy.portfolio.hero.description,
     primaryCta: { label: "瀏覽品牌展示", href: "#website-cases" },
     secondaryCta: { label: "了解技術服務", href: "/services" },
   },
   introduction: {
-    title: "找到與需求相近的展示方向。",
-    description: "從品牌情境、網站風格到技術規劃，依需求選擇瀏覽。每項作品皆標示展示性質，幫助您理解目前可瀏覽的內容與範圍。",
+    title: websiteCopy.portfolio.introduction.title,
+    description: websiteCopy.portfolio.introduction.description,
   },
   projects: {
-    title: "技術展示規劃",
-    description: "以下三個自製技術專案目前皆為 Planned／規劃中，與上方可瀏覽的網站展示分開呈現。各介紹頁說明規劃方向與目前進度。",
+    title: websiteCopy.portfolio.projects.title,
+    description: websiteCopy.portfolio.projects.description,
   },
   technology: {
-    title: "技術依情境規劃，進度依證據標示。",
-    description: "以下技術對應三個規劃中的技術專案，不代表上方網站展示使用的技術。各專案分開標示已實作內容與未來方向。",
+    title: websiteCopy.portfolio.technology.title,
+    description: websiteCopy.portfolio.technology.description,
   },
   transparency: {
-    title: "讓展示的範圍與狀態保持清楚。",
-    description: "品牌展示、模板範例與技術規劃各有不同用途。瀏覽時可依作品標示，了解設計情境、來源與功能範圍。",
+    title: websiteCopy.portfolio.transparency.title,
+    description: websiteCopy.portfolio.transparency.description,
     principles: [
       { title: "品牌情境展示", description: "品牌網站案例用於呈現內容與互動情境，並非客戶委託交付紀錄。示意素材、模擬詢問與實際營業資訊，請依各展示頁的說明辨識。" },
       { title: "範例保留來源", description: "網站範例提供版型與風格參考，各卡片註明原始模板來源；範例內容不代表 XK 的團隊、價格或正式服務承諾。" },
@@ -318,8 +319,8 @@ export const portfolioPage = {
     ],
   },
   cta: {
-    title: "從理解需求，開始討論技術方向。",
-    description: "可先了解現有服務，或前往聯絡資訊確認可用管道，再依實際需求討論範圍與合作方式。",
+    title: websiteCopy.portfolio.cta.title,
+    description: websiteCopy.portfolio.cta.description,
     primaryCta: { label: "前往聯絡資訊", href: contactNavigation.href },
     secondaryCta: { label: "了解服務", href: "/services" },
   },

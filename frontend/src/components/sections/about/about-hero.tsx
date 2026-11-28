@@ -1,3 +1,4 @@
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
@@ -19,7 +20,7 @@ export function AboutHero() {
             <span aria-hidden="true">/</span>
             <span aria-current="page">關於 XK</span>
           </nav>
-          <p lang="en" className="type-caption mb-4 font-semibold text-secondary">ABOUT XPLORE KALEIDOSCOPE</p>
+          <p lang="en" className="type-caption mb-4 font-semibold text-secondary">{websiteCopy.about.hero.eyebrow}</p>
           <h1 id="about-page-title" className="type-h1 max-w-2xl text-primary">
             {aboutPage.titleLines.map((line) => <span key={line} className="block">{line}</span>)}
           </h1>

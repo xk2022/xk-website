@@ -1,3 +1,4 @@
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { BrandPattern } from "@/components/brand/brand-pattern";
 import { XkLogo } from "@/components/brand/xk-logo";
 import { Container } from "@/components/layout/container";
@@ -20,7 +21,7 @@ export function AboutFounder() {
           <h2 id="founder-title" className="type-h2">{aboutPage.engineeringApproach.title}</h2>
           <p className="type-body mt-6 text-primary-foreground/85">{aboutPage.engineeringApproach.introduction}</p>
           <p className="type-body mt-4 text-primary-foreground/75">{aboutPage.engineeringApproach.description}</p>
-          <h3 className="type-body mt-8 font-semibold">專注領域</h3>
+          <h3 className="type-body mt-8 font-semibold">{websiteCopy.about.founder.focus}</h3>
           <ul lang="en" className="type-body-sm mt-4 flex flex-wrap gap-2 text-primary-foreground/90">
             {founderProfile.focusAreas.map((area) => <li key={area} className="max-w-full rounded-full border border-primary-foreground/20 px-4 py-2 break-words">{area}</li>)}
           </ul>

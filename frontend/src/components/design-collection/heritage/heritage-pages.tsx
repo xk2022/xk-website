@@ -1,5 +1,6 @@
 import "server-only";
 
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { getDesignContent, getDesignProject } from "@/lib/design-collection/content";
 import { heritageDetailHref, heritageHref, heritagePageHref } from "./heritage-links";
 import { HeritageBadge, HeritageHero, HeritageLink, HeritageList, HeritageSection } from "./heritage-ui";
@@ -28,14 +29,14 @@ export function HeritageHome() {
       <HeritageLink href={heritagePageHref("portfolio")}>查看作品展示</HeritageLink>
     </HeritageHero>
 
-    <HeritageSection id="about" title="讓技術成為企業成長的力量" eyebrow="ABOUT XPLORE KALEIDOSCOPE">
+    <HeritageSection id="about" title={websiteCopy.home.introduction.title} eyebrow={websiteCopy.home.introduction.eyebrow}>
       <div id="brand" className="htg-lead-grid">
-        <p>Xplore Kaleidoscope 整合網站開發、Java 企業系統、系統架構與 AI 應用技術，協助企業建立穩定、可擴充且符合實際營運需求的數位解決方案。</p>
-        <p>從網站建置、系統整合到 AI 應用，我們重視技術品質、實際效益與長期維護，讓數位技術真正創造商業價值。</p>
+        <p>{websiteCopy.home.introduction.paragraphs[0]}</p>
+        <p>{websiteCopy.home.introduction.paragraphs[1]}</p>
       </div>
     </HeritageSection>
 
-    <HeritageSection id="services" title="Our Services" eyebrow="01 / SERVICE DIRECTORY" description="從常見需求出發，規劃服務與交付內容；實際範圍依個別專案確認。">
+    <HeritageSection id="services" title={websiteCopy.home.services.title} eyebrow={websiteCopy.home.services.eyebrow} description={websiteCopy.home.services.description}>
       <div className="htg-numbered-list">{home.services.map((service) => <article key={service.id} id={`service-${service.anchor}`} className="htg-numbered-item">
         <p className="htg-number">{service.id}</p>
         <div className="htg-two-column">
@@ -46,15 +47,15 @@ export function HeritageHome() {
           <div className="htg-stack">
             <dl className="htg-definition-list">
               <div>
-                <dt>常見需求</dt>
+                <dt>{websiteCopy.home.services.labels.need}</dt>
                 <dd>{service.need}</dd>
               </div>
               <div>
-                <dt>XK 方案</dt>
+                <dt>{websiteCopy.home.services.labels.solution}</dt>
                 <dd>{service.description}</dd>
               </div>
               <div>
-                <dt>可規劃交付</dt>
+                <dt>{websiteCopy.home.services.labels.deliverables}</dt>
                 <dd>{service.plannedDeliverables}</dd>
               </div>
             </dl>
@@ -62,24 +63,24 @@ export function HeritageHome() {
           </div>
         </div>
       </article>)}</div>
-      <HeritageLink href={heritagePageHref("services")}>了解完整服務</HeritageLink>
+      <HeritageLink href={heritagePageHref("services")}>{websiteCopy.home.services.labels.more}</HeritageLink>
     </HeritageSection>
     <HeritagePlans />
 
-    <HeritageSection id="featured-websites" title="精選網站展示" eyebrow="02 / SELECTED WORKS" description="透過餐飲、禮品與工業製造的自製展示案例，了解品牌故事、產品與服務可以如何呈現。各案例的展示性質與使用限制皆於卡片說明。" variant="surface">
+    <HeritageSection id="featured-websites" title={websiteCopy.home.featuredWebsites.title} eyebrow={websiteCopy.home.featuredWebsites.eyebrow} description={websiteCopy.home.featuredWebsites.description} variant="surface">
       <div className="htg-stack">{featured.map((showcase, index) => <HeritageWebsiteEntry key={showcase.id} showcase={showcase} number={index + 1} />)}</div>
-      <HeritageLink href={heritagePageHref("portfolio", "website-cases")}>查看全部作品</HeritageLink>
+      <HeritageLink href={heritagePageHref("portfolio", "website-cases")}>{websiteCopy.home.featuredWebsites.more}</HeritageLink>
     </HeritageSection>
 
-    <HeritageSection id="technologies" title="Technology Capabilities" eyebrow="TECHNOLOGY / CONNECTED CAPABILITIES" description="以合適的技術與架構，實作企業所需的服務。">
+    <HeritageSection id="technologies" title={websiteCopy.home.technologies.title} eyebrow={websiteCopy.home.technologies.eyebrow} description={websiteCopy.home.technologies.description}>
       <div className="htg-two-column">{home.technologyGroups.map((group) => <article key={group.name} className="htg-editorial-card">
         <h3 lang="en">{group.name}</h3>
         <p>{group.description}</p>
         <HeritageList items={group.items} />
       </article>)}</div>
-      <p className="htg-note">XK 依照不同專案需求，選擇適合的技術與架構，提供具備擴充性及可維護性的數位解決方案。</p>
+      <p className="htg-note">{websiteCopy.home.technologies.note}</p>
     </HeritageSection>
-    <HeritageSection id="why-xk" title="Why Xplore Kaleidoscope" eyebrow="OUR APPROACH / BUILT FOR VALUE" description="從技術實作到商業價值，提供完整的數位解決方案。" variant="surface">
+    <HeritageSection id="why-xk" title={websiteCopy.home.whyXk.title} eyebrow={websiteCopy.home.whyXk.eyebrow} description={websiteCopy.home.whyXk.description} variant="surface">
       <ol className="htg-numbered-list">{home.valuePropositions.map((value, index) => <li key={value.englishName} className="htg-numbered-item">
         <span className="htg-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
         <div className="htg-stack">
@@ -89,7 +90,7 @@ export function HeritageHome() {
         </div>
       </li>)}</ol>
     </HeritageSection>
-    <HeritageSection id="solutions" title="Digital Solutions for Business" eyebrow="SOLUTIONS / FROM NEED TO DIRECTION" description="依照企業需求探索方案方向；實作範圍與交付內容依個別專案確認。">
+    <HeritageSection id="solutions" title={websiteCopy.home.solutions.title} eyebrow={websiteCopy.home.solutions.eyebrow} description={websiteCopy.home.solutions.description}>
       <ol className="htg-numbered-list">{home.solutionDirections.map((direction, index) => <li key={direction.solutionId} className="htg-numbered-item">
         <span className="htg-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
         <div className="htg-two-column">
@@ -99,13 +100,13 @@ export function HeritageHome() {
           </div>
           <div>
             <p>{direction.description}</p>
-            <HeritageLink href={heritageHref(direction.href)}>了解方案方向</HeritageLink>
+            <HeritageLink href={heritageHref(direction.href)}>{websiteCopy.home.solutions.details}</HeritageLink>
           </div>
         </div>
       </li>)}</ol>
-      <HeritageLink href={heritagePageHref("solutions")}>了解解決方案</HeritageLink>
+      <HeritageLink href={heritagePageHref("solutions")}>{websiteCopy.home.solutions.more}</HeritageLink>
     </HeritageSection>
-    <HeritageSection id="contact" title="從專案需求，開始規劃下一步。" eyebrow="03 / WORKING TOGETHER" description="無論是企業網站、Java 系統開發、系統整合或 AI 應用，先整理目標、現況與討論範圍，讓後續的詢價與交流更清楚。">
+    <HeritageSection id="contact" title={websiteCopy.home.contact.title} eyebrow={websiteCopy.home.contact.eyebrow} description={websiteCopy.home.contact.description}>
       <div className="htg-lead-grid">
         <div>
           <h3>{services.page.process.title}</h3>
@@ -113,11 +114,11 @@ export function HeritageHome() {
           <p className="htg-note">{services.page.process.description}</p>
         </div>
         <aside className="htg-editorial-card">
-          <h3>{contact.action.state === "preparation" ? "先整理專案需求" : "開始專案詢價"}</h3>
+          <h3>{contact.action.state === "preparation" ? websiteCopy.home.contact.labels.preparation : websiteCopy.home.contact.labels.inquiry}</h3>
           <p id="contact-inquiry-note">{contact.action.description}</p>
           <div className="htg-actions">
             <HeritageInquiry descriptionId="contact-inquiry-note" />
-            <HeritageLink href={heritagePageHref("contact")}>查看聯絡資訊</HeritageLink>
+            <HeritageLink href={heritagePageHref("contact")}>{websiteCopy.home.contact.labels.contact}</HeritageLink>
             <HeritageLink href={heritagePageHref("quotation")}>立即試算方案</HeritageLink>
           </div>
           <p className="htg-note">試算提供參考估價，實際範圍與費用依需求另行確認。</p>
@@ -131,40 +132,40 @@ export function HeritageAbout() {
   const { about, site } = getDesignContent();
   const page = about.page;
   return <div className="htg-page">
-    <HeritageHero title={page.titleLines.join("")} description={page.description} eyebrow="ABOUT XPLORE KALEIDOSCOPE">
+    <HeritageHero title={page.titleLines.join("")} description={page.description} eyebrow={websiteCopy.about.hero.eyebrow}>
       <p lang="en">{site.slogan}</p>
       <p lang="en">{site.tagline}</p>
       <HeritageChapters items={[{ href: "#who-we-are", label: "我們是誰" }, { href: "#capabilities", label: "核心技術能力" }, { href: "#approach", label: "工作方式" }]} />
     </HeritageHero>
-    <HeritageSection id="who-we-are" title="我們是誰" eyebrow="WHO WE ARE" description={page.whoWeAre.introduction}>
+    <HeritageSection id="who-we-are" title={websiteCopy.about.whoWeAre.title} eyebrow={websiteCopy.about.whoWeAre.eyebrow} description={page.whoWeAre.introduction}>
       <div className="htg-lead-grid">
         <div className="htg-stack">
           <p>{page.whoWeAre.description}</p>
           <p className="htg-note">{page.whoWeAre.operatingModel}</p>
         </div>
         <aside>
-          <h3>我們重視</h3>
+          <h3>{websiteCopy.about.whoWeAre.priorities}</h3>
           <HeritageList items={page.whoWeAre.priorities} />
         </aside>
       </div>
     </HeritageSection>
-    <HeritageSection id="mission" title="我們的使命" eyebrow="OUR MISSION" description={page.mission.statement} variant="surface">
+    <HeritageSection id="mission" title={websiteCopy.about.mission.title} eyebrow={websiteCopy.about.mission.eyebrow} description={page.mission.statement} variant="surface">
       <p className="htg-reading">{page.mission.description}</p>
       <div className="htg-three-column">{page.mission.pillars.map((pillar) => <article key={pillar.title} className="htg-editorial-card">
         <h3>{pillar.title}</h3>
         <p>{pillar.description}</p>
       </article>)}</div>
     </HeritageSection>
-    <HeritageSection id="vision" title="我們的願景" eyebrow="OUR VISION" description={page.vision.statement}>
+    <HeritageSection id="vision" title={websiteCopy.about.vision.title} eyebrow={websiteCopy.about.vision.eyebrow} description={page.vision.statement}>
       <div className="htg-lead-grid">
-        <h3>發展方向</h3>
+        <h3>{websiteCopy.about.vision.directions}</h3>
         <div>
           <HeritageList items={page.vision.directions} />
-          <p className="htg-note">以上為品牌逐步發展的方向。</p>
+          <p className="htg-note">{websiteCopy.about.vision.note}</p>
         </div>
       </div>
     </HeritageSection>
-    <HeritageSection id="capabilities" title="核心技術能力" eyebrow="CORE CAPABILITIES" description="從網站到企業系統，從系統整合到 AI 應用，連結不同需求所需的技術能力。" variant="surface">
+    <HeritageSection id="capabilities" title={websiteCopy.about.capabilities.title} eyebrow={websiteCopy.about.capabilities.eyebrow} description={websiteCopy.about.capabilities.description} variant="surface">
       <ol className="htg-numbered-list">{about.capabilities.map((capability) => <li key={capability.id} className="htg-numbered-item">
         <span className="htg-number" aria-hidden="true">{capability.id}</span>
         <div className="htg-two-column">
@@ -175,28 +176,28 @@ export function HeritageAbout() {
           <HeritageList items={capability.items} />
         </div>
       </li>)}</ol>
-      <p className="htg-note">以上為 XK 可提供的技術服務能力，不代表每項技術都已部署於目前官網。</p>
+      <p className="htg-note">{websiteCopy.about.capabilities.note}</p>
     </HeritageSection>
-    <HeritageSection id="approach" title="我們的工作方式" eyebrow="OUR APPROACH" description="先理解問題，再選擇技術；以清楚的階段，讓規劃、實作與交付保持連貫。">
+    <HeritageSection id="approach" title={websiteCopy.about.approach.title} eyebrow={websiteCopy.about.approach.eyebrow} description={websiteCopy.about.approach.description}>
       <HeritageProcess steps={about.approach} />
     </HeritageSection>
     <HeritageSection id="founder" title={page.engineeringApproach.title} eyebrow={page.engineeringApproach.eyebrow} description={page.engineeringApproach.introduction} variant="surface">
       <div className="htg-lead-grid">
         <p>{page.engineeringApproach.description}</p>
         <aside>
-          <h3>專注領域</h3>
+          <h3>{websiteCopy.about.founder.focus}</h3>
           <HeritageList items={about.founder.focusAreas} />
         </aside>
       </div>
     </HeritageSection>
-    <HeritageSection id="commitment" title="我們重視的不只是交付，更是長期價值。" eyebrow="OUR COMMITMENT" description="以清楚的服務理念，思考每一次技術選擇與合作。">
+    <HeritageSection id="commitment" title={websiteCopy.about.commitment.title} eyebrow={websiteCopy.about.commitment.eyebrow} description={websiteCopy.about.commitment.description}>
       <div className="htg-two-column">{about.commitments.map((commitment) => <article key={commitment.name} className="htg-editorial-card">
         <p className="htg-kicker" lang="en">{commitment.name}</p>
         <h3>{commitment.title}</h3>
         <p>{commitment.description}</p>
       </article>)}</div>
     </HeritageSection>
-    <HeritageSection id="about-next-step" title="讓我們一起探索下一個數位可能。" eyebrow="EXPLORE WHAT COMES NEXT" description="無論是企業網站、Java 系統、系統整合或 AI 應用，都可以從理解需求開始。" variant="surface">
+    <HeritageSection id="about-next-step" title={websiteCopy.about.nextStep.title} eyebrow={websiteCopy.about.nextStep.eyebrow} description={websiteCopy.about.nextStep.description} variant="surface">
       <div className="htg-actions">
         <HeritageLink href={heritagePageHref("home", "services")} primary>了解服務</HeritageLink>
         <HeritageLink href={heritagePageHref("home", "contact")}>聯絡 XK</HeritageLink>
@@ -476,10 +477,10 @@ export function HeritagePortfolio() {
     <HeritageSection id="portfolio-introduction" title={page.introduction.title} description={page.introduction.description} eyebrow="ABOUT THE PORTFOLIO">
       <p className="htg-reading">先瀏覽品牌展示、提案與自家服務推廣，了解各案的設計與實作範圍。第三方模板與技術展示規劃預設收合，可依需要展開閱讀。</p>
     </HeritageSection>
-    <HeritageSection id="website-cases" title="品牌網站展示案例" eyebrow="BRAND WEBSITE SHOWCASES" description="從餐飲、送禮到網站服務與工業製造，探索品牌資訊的不同呈現方式。各項標示品牌展示、品牌提案或自家服務推廣性質，可先閱讀作品介紹，再前往展示網站。" variant="surface">
+    <HeritageSection id="website-cases" title={websiteCopy.portfolio.websiteCases.title} eyebrow={websiteCopy.portfolio.websiteCases.eyebrow} description={websiteCopy.portfolio.websiteCases.description} variant="surface">
       <div className="htg-stack">{brands.map((showcase, index) => <HeritageWebsiteEntry key={showcase.id} showcase={showcase} number={index + 1} />)}</div>
     </HeritageSection>
-    <HeritageSection id="website-samples" title="網站模板範例" eyebrow="WEBSITE TEMPLATE SAMPLES" description="參考工作室、簡潔形象、產品 App 與餐廳的頁面安排。這些範例採用第三方模板，各卡片均標示原始來源；素材待整理的項目暫停外連。">
+    <HeritageSection id="website-samples" title={websiteCopy.portfolio.websiteSamples.title} eyebrow={websiteCopy.portfolio.websiteSamples.eyebrow} description={websiteCopy.portfolio.websiteSamples.description}>
       <ul className="htg-status-line" aria-label="模板可用狀態">{templates.map((showcase) => <li key={showcase.id}>{showcase.title}：{portfolio.stateLabels[showcase.availability ?? "available"]}</li>)}</ul>
       <details className="htg-disclosure">
         <summary className="htg-disclosure-summary">查看 {templates.length} 個第三方模板範例</summary>

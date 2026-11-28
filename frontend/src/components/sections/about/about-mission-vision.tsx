@@ -1,3 +1,4 @@
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/sections/section-heading";
@@ -13,8 +14,8 @@ export function AboutMissionVision() {
         <Container>
           <SectionHeading
             id="mission-title"
-            eyebrow="OUR MISSION"
-            title="我們的使命"
+            eyebrow={websiteCopy.about.mission.eyebrow}
+            title={websiteCopy.about.mission.title}
             titleLang="zh-TW"
             description={mission.statement}
           />
@@ -37,14 +38,14 @@ export function AboutMissionVision() {
         <Container className="grid gap-8 md:grid-cols-[1fr_1.3fr] md:gap-16">
           <SectionHeading
             id="vision-title"
-            eyebrow="OUR VISION"
-            title="我們的願景"
+            eyebrow={websiteCopy.about.vision.eyebrow}
+            title={websiteCopy.about.vision.title}
             titleLang="zh-TW"
             description={vision.statement}
             className="mb-0 sm:mb-0"
           />
           <div className="min-w-0">
-            <p className="type-body-sm mb-5 font-semibold text-secondary">發展方向</p>
+            <p className="type-body-sm mb-5 font-semibold text-secondary">{websiteCopy.about.vision.directions}</p>
             <ol className="divide-y border-y">
               {vision.directions.map((direction, index) => (
                 <li key={direction} className="flex min-w-0 gap-4 py-5 sm:gap-6">
@@ -54,7 +55,7 @@ export function AboutMissionVision() {
               ))}
             </ol>
             <p className="type-body-sm mt-5 text-muted-foreground">
-              以上為品牌逐步發展的方向。
+              {websiteCopy.about.vision.note}
             </p>
           </div>
         </Container>

@@ -1,3 +1,4 @@
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
@@ -14,17 +15,17 @@ export function HomeFeaturedShowcases() {
       <Container>
         <SectionHeading
           id="featured-websites-title"
-          eyebrow="FEATURED WEBSITE SHOWCASES"
-          title="精選網站展示"
+          eyebrow={websiteCopy.home.featuredWebsites.eyebrow}
+          title={websiteCopy.home.featuredWebsites.title}
           titleLang="zh-TW"
-          description="透過餐飲、禮品與工業製造的自製展示案例，了解品牌故事、產品與服務可以如何呈現。各案例的展示性質與使用限制皆於卡片說明。"
+          description={websiteCopy.home.featuredWebsites.description}
         />
         <div className="grid auto-rows-fr gap-6 md:grid-cols-2 lg:grid-cols-3">
           {featuredWebsiteShowcases.map((showcase) => <WebsiteShowcaseCard key={showcase.id} showcase={showcase} />)}
         </div>
         <div className="mt-8">
           <Button asChild variant="outline" className="w-full sm:w-auto">
-            <Link href="/portfolio#website-cases">查看全部作品<ArrowUpRight aria-hidden="true" /></Link>
+            <Link href="/portfolio#website-cases">{websiteCopy.home.featuredWebsites.more}<ArrowUpRight aria-hidden="true" /></Link>
           </Button>
         </div>
       </Container>

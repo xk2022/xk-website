@@ -1,3 +1,4 @@
+import websiteCopy from "./content/website-copy.json" with { type: "json" };
 import { verifiedContactChannels, type ContactChannel } from "@/config/contact";
 import { serviceCategories, type ServiceId } from "@/config/services";
 import { siteConfig } from "@/config/site";
@@ -146,19 +147,19 @@ export const contactServiceLinks: readonly ContactServiceLink[] = contactService
 export const contactPage = {
   availability: contactAvailability,
   metadata: {
-    title: "聯絡我們 | Xplore Kaleidoscope",
-    description: "了解如何與 Xplore Kaleidoscope（XK）討論網站、Java 企業系統、系統整合與 AI 應用需求，查看已確認的聯絡資訊與合作準備事項。",
+    title: websiteCopy.contact.metadata.title,
+    description: websiteCopy.contact.metadata.description,
     path: "/contact",
   },
   hero: {
-    title: "從需求摘要開始，討論合適的方案。",
-    englishTitle: "Contact XK",
-    description: `透過 Email 與 ${siteConfig.name}（${siteConfig.abbreviation}）說明專案目標、現況與希望討論的範圍，後續再釐清需求並確認方案與報價。`,
+    title: websiteCopy.contact.hero.title,
+    englishTitle: websiteCopy.contact.hero.englishTitle,
+    description: `${websiteCopy.contact.hero.descriptionPrefix}${siteConfig.name}（${siteConfig.abbreviation}）${websiteCopy.contact.hero.descriptionSuffix}`,
     secondaryCta: { label: "比較服務方案", href: "/services#service-plans" },
   },
   channels: {
-    title: "透過 Email，開始討論您的專案。",
-    description: "使用以下商務信箱提供需求摘要；信件由您的郵件程式寄出，本站不會代為提交或顯示寄送成功。",
+    title: websiteCopy.contact.channels.title,
+    description: websiteCopy.contact.channels.description,
     emptyTitle: "正式聯絡管道確認中",
     emptyDescription: "目前尚未提供可公開的正式聯絡管道；可先了解服務與品牌，後續依確認資訊更新。",
     fallbackLinks: [
@@ -168,8 +169,8 @@ export const contactPage = {
     ],
   },
   preparation: {
-    title: "先整理這三件事，讓詢價更清楚。",
-    description: "可從以下三個方向準備，不需要先選好全部技術，也請勿分享帳密或敏感資料。",
+    title: websiteCopy.contact.preparation.title,
+    description: websiteCopy.contact.preparation.description,
     servicesLabel: "依需求了解相關技術服務",
     items: [
       { title: "商業目標", description: "目前想解決什麼問題？希望改善哪個流程，或讓哪些資訊更容易理解？" },
@@ -178,8 +179,8 @@ export const contactPage = {
     ],
   },
   process: {
-    title: "寄出需求後，如何確認下一步？",
-    description: "以 Email 往返確認需求與方案，實際回覆安排、討論方式與交付條件依個別情況確認。",
+    title: websiteCopy.contact.process.title,
+    description: websiteCopy.contact.process.description,
     steps: [
       { title: "寄出需求摘要", description: "以 Email 說明目標、目前狀況與需求範圍，必要時附上可公開的參考網址。" },
       { title: "釐清需求與範圍", description: "透過回信確認對需求的理解、需要補充的資訊與優先順序，再視情況安排進一步討論。" },
@@ -187,8 +188,8 @@ export const contactPage = {
     ],
   },
   dataNote: {
-    title: "分享需求前，先留意資訊範圍。",
-    description: "本頁提供商務 Email 與需求整理表單；寄信與後續回覆在您選擇的郵件服務中進行。",
+    title: websiteCopy.contact.dataNote.title,
+    description: websiteCopy.contact.dataNote.description,
     notes: [
       "本頁表單只整理與預覽內容，不會直接提交、寄信或確認送達；請在郵件程式中自行寄出。",
       "表單內容只保留於目前頁面；重新整理或離開後需重新填寫，本站不會將輸入寫入瀏覽器持久儲存。",
@@ -198,8 +199,8 @@ export const contactPage = {
     ],
   },
   cta: {
-    title: "從方案範圍，準備更清楚的詢價。",
-    description: "先比較服務方向與影響費用的因素，再以 Email 說明您的目標；實際報價與交付條件會依確認需求討論。",
+    title: websiteCopy.contact.cta.title,
+    description: websiteCopy.contact.cta.description,
     links: [
       { label: "比較服務方案", href: "/services#service-plans" },
       { label: "了解報價評估方式", href: "/services#pricing-guide" },

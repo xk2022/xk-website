@@ -1,0 +1,17 @@
+{
+  "pages": {
+    "home": "首頁",
+    "about": "關於 XK",
+    "services": "服務項目",
+    "solutions": "解決方案",
+    "portfolio": "作品展示",
+    "contact": "聯絡我們",
+    "quotation": "方案試算"
+  },
+  "directory": "網站目錄",
+  "collection": "設計系列",
+  "gateway": "返回萬花筒共同入口",
+  "projectSuffix": "｜技術規劃",
+  "showcaseSuffix": "｜作品介紹",
+  "privacyPending": "隱私權政策（待確認）"
+}

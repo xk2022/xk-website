@@ -1,3 +1,4 @@
+import websiteCopy from "./content/website-copy.json" with { type: "json" };
 import type { ServiceId } from "@/config/services";
 import { siteConfig } from "@/config/site";
 
@@ -378,27 +379,27 @@ export const solutionsValuePrinciples = [
 export const solutionsPage = {
   directionLabel: "依需求規劃的方案方向",
   hero: {
-    title: "從企業需求出發，規劃合適的數位解決方案。",
-    englishTitle: "Digital Solutions for Business",
-    description: `${siteConfig.abbreviation} 從企業的資訊、系統與工作流程需求出發，結合網站、Java、API 整合與 AI 應用能力，協助評估適合的數位解決方案方向。`,
+    title: websiteCopy.solutions.hero.title,
+    englishTitle: websiteCopy.solutions.hero.englishTitle,
+    description: `${siteConfig.abbreviation} ${websiteCopy.solutions.hero.descriptionSuffix}`,
     primaryCta: { label: "探索解決方案", href: "#solutions-overview" },
     secondaryCta: { label: "了解技術服務", href: "/services" },
   },
   challenges: {
-    title: "先理解問題，再選擇合適的技術。",
-    description: "從網站資訊、內部管理、資料交換到知識查詢，整理企業可能需要討論的需求與限制。",
+    title: websiteCopy.solutions.challenges.title,
+    description: websiteCopy.solutions.challenges.description,
   },
   overview: {
-    title: "以企業需求，找到方案的起點。",
-    description: "四個方向可依實際需求組合。以下是能力與規劃的介紹，實作範圍及合作方式需個別確認。",
+    title: websiteCopy.solutions.overview.title,
+    description: websiteCopy.solutions.overview.description,
   },
   details: {
-    title: "從情境到實施，逐步確認方向。",
-    description: "先理解需要改善的流程，再評估技術與執行範圍。改善目標是討論方向，需依實際條件驗證。",
+    title: websiteCopy.solutions.details.title,
+    description: websiteCopy.solutions.details.description,
   },
   technology: {
-    title: "讓每一項技術，都回到實際需求。",
-    description: "依同一份方案資料對照需求、相關能力與 Services；技術選擇以使用情境及既有系統限制為依據。",
+    title: websiteCopy.solutions.technology.title,
+    description: websiteCopy.solutions.technology.description,
     support: {
       title: "共同支援：部署與維護規劃",
       description: "各方向可依應用需求評估運行環境、交付流程及後續維護範圍，支援條件需個別確認。",
@@ -407,20 +408,20 @@ export const solutionsPage = {
     },
   },
   combinations: {
-    title: "依需求組合能力，銜接不同環節。",
-    description: "以下為需求組合示例，用於說明規劃方式，不代表已交付的客戶案例或固定套餐。",
+    title: websiteCopy.solutions.combinations.title,
+    description: websiteCopy.solutions.combinations.description,
   },
   approach: {
-    title: "讓需求、範圍與下一步持續清楚。",
-    description: "沿用需求了解、規劃、開發、測試交付與後續改善五階段；報價、工期、交付與支援條件依個別專案確認。",
+    title: websiteCopy.solutions.approach.title,
+    description: websiteCopy.solutions.approach.description,
   },
   value: {
-    title: "以清楚溝通，連結需求與技術。",
-    description: "理解問題、整合能力與重視維護，是 XK 規劃合作的原則。",
+    title: websiteCopy.solutions.value.title,
+    description: websiteCopy.solutions.value.description,
   },
   cta: {
-    title: "從理解需求，開始規劃下一步。",
-    description: "可以先整理目前問題與希望改善的流程，再依需求確認範圍與合作方式。正式聯絡資訊與合作準備事項，請查看聯絡頁。",
+    title: websiteCopy.solutions.cta.title,
+    description: websiteCopy.solutions.cta.description,
     primaryCta: { label: "前往聯絡資訊", href: "/contact" },
     secondaryCta: { label: "了解服務", href: "/services" },
     aboutLink: { label: "認識 XK", href: "/about" },

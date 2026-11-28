@@ -150,6 +150,8 @@ src/lib/design-collection/            規劃中的 href、metadata、內容 adap
 
 ## 6. 風格切換與個資
 
+> 2026-11-29 共同入口調整：下列同頁 Switcher 契約保留為 DC-006 歷史設計；現行官網不再在 Header 後顯示風格切換列。Header 僅導覽目前套版；Footer 僅列當前套版的公開頁目錄，以及單一返回 `/` 萬花筒入口連結。Gallery 保留獨立展示頁，不在三套頁尾展開其他網站目錄。既有 URL、SEO、資料與個資邊界不變。
+
 - `resolveDesignHref` 以 style ID、page key、經 registry 核准的 slug 與 anchor 決定 URL；名稱是規劃 API，不是已存在 export。所有 Header、Footer、服務／作品／詢價 CTA 用同一份對照，不能到處拼接字串。
 - 外部案例、來源署名、mailto 等目的地不加系列前綴；只有同 origin 且屬已知公開 page key 的站內目的地可轉換。共享資料中的原 href 保留，由 adapter 明確解析成邏輯目的地，不能任意改寫未知 URL。
 - 同頁可用時保留內容位置；只在對應頁宣告同名語意 anchor 時保留 hash。沒有對應頁時，明標「查看 Heritage 首頁（此頁尚未提供該風格）」，或呈現不可操作文字，不默默丟到另一頁。

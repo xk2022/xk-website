@@ -387,6 +387,37 @@ class Smoke:
             return next((route["path"] for route in self.presentation_routes if route["styleId"] == current["styleId"] and route["canonicalPath"] == path), path)
         return path
 
+    def scoped_navigation(self, path, doc, style=None):
+        policy = self.design_contract["navigationScope"]
+        if style is None:
+            identity = self.design_identity(path) or {}
+            style = identity.get("styleId", policy["galleryChromeStyle"] if path == self.design_contract["collectionRoute"]["path"] else "modern")
+        style_routes = self.design_contract[style + "Routes"]
+        expected_header = {route["path"] for route in style_routes if route["pageKey"] in policy["headerPageKeys"][style]}
+        expected_footer = {route["path"] for route in style_routes} | {self.design_contract["gatewayPath"]}
+        if style == "modern" and self.data["privacyPolicy"]["status"] == "approved":
+            expected_footer.add("/privacy")
+        switchers = [element for element in doc.all() if "data-design-switcher" in element.attrs
+                     or "data-design-switcher-target" in element.attrs or element.attrs.get("aria-label") == "網站設計風格"
+                     or "design-style-switcher" in element.attrs.get("class", "").split()]
+        self.check(f"{path} has no rendered design style switcher", 0, len(switchers))
+
+        def landmark_links(name):
+            links = [(urlsplit(urljoin(self.route_url(path), anchor.attrs.get("href", ""))), anchor.text().strip())
+                     for element in doc.all(name) for anchor in element.all("a")]
+            return [(url, text) for url, text in links if (url.scheme, url.netloc) == self.origin
+                    or (url.scheme in {"http", "https"} and url.hostname in {"www.xplorekaleidoscope.com", "xplorekaleidoscope.com"})]
+
+        def internal_path(url):
+            return url.path.rstrip("/") or "/"
+
+        header_links = landmark_links("header")
+        footer_links = landmark_links("footer")
+        self.check(f"{path} Header links exactly to current-style primary pages", sorted(expected_header), sorted({internal_path(url) for url, _ in header_links}))
+        self.check(f"{path} Footer lists only current-style routes plus root gateway", sorted(expected_footer), sorted({internal_path(url) for url, _ in footer_links}))
+        gateway_links = [(text, url.query, url.fragment) for url, text in footer_links if internal_path(url) == self.design_contract["gatewayPath"]]
+        self.check(f"{path} Footer has one explicitly labelled root gateway link", [(policy["gatewayLabel"], "", "")], gateway_links)
+
     def uses_legacy_project_path(self, url):
         website_origins = {self.origin, ("https", "www.xplorekaleidoscope.com"), ("https", "xplorekaleidoscope.com"), ("https", "xk2022.github.io")}
         normalized = urlsplit(normalized_absolute_http_url(url.geturl()) or url.geturl())
@@ -769,6 +800,7 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
                 self.links_and_resources(path, doc)
                 continue
             self.check(f"{path} has one complete Modern frame and skip destination", [], modern_frame_errors(doc))
+            self.scoped_navigation(path, doc)
             self.links_and_resources(path, doc)
             self.enquiry_markup(path, doc)
             if any(route["path"] == path for route in self.design_contract["heritageRoutes"]):
@@ -784,10 +816,6 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
             if identity:
                 for anchor in self.design_contract["semanticAnchors"][identity["pageKey"]]:
                     self.check(f"{path} retains exactly one semantic #{anchor} anchor", 1, len([element for element in doc.all() if element.attrs.get("id") == anchor]))
-            footer = doc.all("footer")
-            footer_urls = [urlsplit(urljoin(self.route_url(path), anchor.attrs.get("href", ""))) for element in footer for anchor in element.all("a")]
-            footer_paths = {url.path.rstrip("/") or "/" for url in footer_urls if (url.scheme, url.netloc) == self.origin}
-            self.check(f"{path} Footer lists every published route including Quotation and Design Collection", [], [page["path"] for page in self.public_pages if page["path"] not in footer_paths])
             if path == self.design_contract["collectionRoute"]["path"]:
                 for anchor in self.design_contract["collectionRoute"]["anchors"]:
                     self.check(f"Gallery has exactly one declared #{anchor} landmark", 1, len([element for element in doc.all() if element.attrs.get("id") == anchor]))
@@ -863,6 +891,7 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
                                              "notes": "This is not browser acceptance. Separate browser tests must verify one Header, main, Footer, h1 and skip link after recovery, with no runtime/console errors."})
                     else:
                         self.check(f"{path} 404 has one frame without nested Header/Footer", [], modern_frame_errors(doc))
+                        self.scoped_navigation(path, doc, "modern")
         robots = self.fetch(self.base + "robots.txt")
         self.check("Protected robots HTTP status", 200, robots["status"])
         lines = [re.sub(r"^([^:]+):\s*", lambda match: match[1].lower() + ": ", line.split("#")[0].strip()) for line in robots["body"].decode("utf-8").splitlines() if line.split("#")[0].strip()]

@@ -1,24 +1,25 @@
+import websiteCopy from "./content/website-copy.json" with { type: "json" };
 import { Code2, Handshake, Layers3, Target, Workflow, Wrench } from "lucide-react";
 
 /** About-page copy is based on the confirmed Task 004 brief, not biographies. */
 export const aboutPage = {
-  titleLines: ["探索可能性，", "創造數位價值。"],
-  description: "Xplore Kaleidoscope（XK）整合網站開發、Java 企業系統、系統架構與 AI 應用技術，協助企業將商業需求轉化為可靠、可擴充且具實際價值的數位解決方案。",
+  titleLines: websiteCopy.about.hero.titleLines,
+  description: websiteCopy.about.hero.description,
   whoWeAre: {
-    introduction: "XK 是以軟體工程、系統整合與人工智慧應用為核心的數位技術品牌。",
-    description: "我們關注企業在數位轉型過程中面臨的實際問題，從網站建置、企業後端系統、API 整合到 AI 應用，提供符合業務需求的技術服務。",
+    introduction: websiteCopy.about.whoWeAre.introduction,
+    description: websiteCopy.about.whoWeAre.description,
     operatingModel: "XK 透過直接的技術溝通，釐清需求、規劃方案並推進實作，重視每個階段的品質與合作體驗。",
     priorities: ["技術品質", "商業需求理解", "系統可維護性", "架構擴充能力", "長期合作價值"],
   },
   engineeringApproach: {
-    eyebrow: "ENGINEERING APPROACH",
-    title: "技術理念與實作方向",
-    introduction: "以軟體工程整合網站、企業系統與 AI 應用，讓技術選擇回應實際商業需求。",
-    description: "從需求釐清、架構規劃到實作與持續改善，重視清楚溝通、可維護性與可擴充設計。",
+    eyebrow: websiteCopy.about.engineeringApproach.eyebrow,
+    title: websiteCopy.about.engineeringApproach.title,
+    introduction: websiteCopy.about.engineeringApproach.introduction,
+    description: websiteCopy.about.engineeringApproach.description,
   },
   mission: {
-    statement: "讓技術成為企業創造價值的工具。",
-    description: "我們希望透過可靠的軟體工程、現代化系統架構與 AI 技術，協助企業改善營運流程、提升工作效率，並建立能持續成長的數位能力。",
+    statement: websiteCopy.about.mission.statement,
+    description: websiteCopy.about.mission.description,
     pillars: [
       { title: "可靠的軟體工程", description: "重視技術品質與可維護性，建立適合實際需求的軟體基礎。", Icon: Wrench },
       { title: "連結營運與技術", description: "從商業問題出發，讓系統整合與 AI 應用服務日常工作。", Icon: Workflow },
@@ -26,7 +27,7 @@ export const aboutPage = {
     ],
   },
   vision: {
-    statement: "逐步發展成整合網站開發、企業系統、AI 應用與自動化服務的整合型 AI 網路公司。",
+    statement: websiteCopy.about.vision.statement,
     directions: ["建立可靠的數位技術服務。", "將成熟的 AI 解決方案標準化。", "發展自主 AI SaaS 產品。", "協助更多台灣及海外企業創造數位價值。"],
   },
 } as const;

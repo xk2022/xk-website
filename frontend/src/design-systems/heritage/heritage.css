@@ -136,9 +136,11 @@
 .heritage-theme .htg-footer-logo { display: block; width: 100%; height: auto; }
 .heritage-theme .htg-footer-slogan { font-size: 1.25rem; font-weight: 600; line-height: 1.6; }
 .heritage-theme .htg-footer-introduction p + p { margin-top: 0.75rem; font-size: 0.875rem; }
-.heritage-theme .htg-footer-directories { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 0.6fr); gap: 2.5rem; padding-block: 2.5rem; }
+.heritage-theme .htg-footer-directories { padding-block: 2.5rem; }
 .heritage-theme .htg-footer-directories h2 { font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem; }
-.heritage-theme .htg-footer-directories ul { list-style: none; margin: 0; padding: 0; }
+.heritage-theme .htg-footer-directories ul { list-style: none; margin: 0; padding: 0; columns: 3 15rem; column-gap: 2.5rem; }
+.heritage-theme .htg-footer-directories li { break-inside: avoid; }
+.heritage-theme .htg-footer-gateway { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; text-underline-offset: 0.25rem; }
 .heritage-theme .htg-footer-directories a { display: inline-flex; align-items: center; min-height: 2.75rem; max-width: 100%; padding-block: 0.5rem; font-size: 0.875rem; text-decoration: underline; text-underline-offset: 0.25rem; }
 .heritage-theme .htg-footer a:hover { text-decoration-thickness: 2px; }
 .heritage-theme .htg-footer :focus-visible { outline-color: #FFFFFF; }

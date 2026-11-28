@@ -1,0 +1,274 @@
+{
+  "home": {
+    "services": {
+      "eyebrow": "SERVICES / WEB · JAVA · AI",
+      "title": "Our Services",
+      "description": "從常見需求出發，規劃服務與交付內容；實際範圍依個別專案確認。",
+      "labels": {
+        "need": "常見需求",
+        "solution": "XK 方案",
+        "deliverables": "可規劃交付",
+        "more": "了解完整服務"
+      }
+    },
+    "technologies": {
+      "eyebrow": "TECHNOLOGY / CONNECTED CAPABILITIES",
+      "title": "Technology Capabilities",
+      "description": "以合適的技術與架構，實作企業所需的服務。",
+      "note": "XK 依照不同專案需求，選擇適合的技術與架構，提供具備擴充性及可維護性的數位解決方案。"
+    },
+    "whyXk": {
+      "eyebrow": "OUR APPROACH / BUILT FOR VALUE",
+      "title": "Why Xplore Kaleidoscope",
+      "description": "從技術實作到商業價值，提供完整的數位解決方案。"
+    },
+    "solutions": {
+      "eyebrow": "SOLUTIONS / FROM NEED TO DIRECTION",
+      "title": "Digital Solutions for Business",
+      "description": "依照企業需求探索方案方向；實作範圍與交付內容依個別專案確認。",
+      "more": "了解解決方案",
+      "details": "了解方案方向"
+    },
+    "featuredWebsites": {
+      "eyebrow": "FEATURED WEBSITE SHOWCASES",
+      "title": "精選網站展示",
+      "description": "透過餐飲、禮品與工業製造的自製展示案例，了解品牌故事、產品與服務可以如何呈現。各案例的展示性質與使用限制皆於卡片說明。",
+      "more": "查看全部作品"
+    },
+    "introduction": {
+      "eyebrow": "ABOUT XPLORE KALEIDOSCOPE",
+      "title": "讓技術成為企業成長的力量",
+      "paragraphs": [
+        "Xplore Kaleidoscope 整合網站開發、Java 企業系統、系統架構與 AI 應用技術，協助企業建立穩定、可擴充且符合實際營運需求的數位解決方案。",
+        "從網站建置、系統整合到 AI 應用，我們重視技術品質、實際效益與長期維護，讓數位技術真正創造商業價值。"
+      ]
+    },
+    "contact": {
+      "eyebrow": "LET'S BUILD SOMETHING VALUABLE",
+      "title": "從專案需求，開始規劃下一步。",
+      "description": "無論是企業網站、Java 系統開發、系統整合或 AI 應用，先整理目標、現況與討論範圍，讓後續的詢價與交流更清楚。",
+      "labels": {
+        "preparation": "先整理專案需求",
+        "inquiry": "開始專案詢價",
+        "contact": "查看聯絡資訊"
+      }
+    },
+    "hero": {
+      "eyebrow": "XPLORE KALEIDOSCOPE",
+      "title": "整合網站、企業系統與 AI，打造真正有價值的數位解決方案。",
+      "description": "從企業網站、Java 系統開發到 AI 應用整合，協助企業建立穩定、可擴充且符合實際營運需求的數位服務。",
+      "serviceLabels": [
+        "Website Development",
+        "Java Enterprise",
+        "AI Solutions"
+      ],
+      "portfolioNote": "探索品牌網站展示、網站範例與技術規劃，了解不同情境的網站呈現方式。"
+    }
+  },
+  "about": {
+    "approach": {
+      "eyebrow": "OUR APPROACH",
+      "title": "我們的工作方式",
+      "description": "先理解問題，再選擇技術；以清楚的階段，讓規劃、實作與交付保持連貫。"
+    },
+    "capabilities": {
+      "eyebrow": "CORE CAPABILITIES",
+      "title": "核心技術能力",
+      "description": "從網站到企業系統，從系統整合到 AI 應用，連結不同需求所需的技術能力。",
+      "note": "以上為 XK 可提供的技術服務能力，不代表每項技術都已部署於目前官網。"
+    },
+    "commitment": {
+      "eyebrow": "OUR COMMITMENT",
+      "title": "我們重視的不只是交付，更是長期價值。",
+      "description": "以清楚的服務理念，思考每一次技術選擇與合作。"
+    },
+    "whoWeAre": {
+      "eyebrow": "WHO WE ARE",
+      "title": "我們是誰",
+      "priorities": "我們重視",
+      "introduction": "XK 是以軟體工程、系統整合與人工智慧應用為核心的數位技術品牌。",
+      "description": "我們關注企業在數位轉型過程中面臨的實際問題，從網站建置、企業後端系統、API 整合到 AI 應用，提供符合業務需求的技術服務。"
+    },
+    "mission": {
+      "eyebrow": "OUR MISSION",
+      "title": "我們的使命",
+      "statement": "讓技術成為企業創造價值的工具。",
+      "description": "我們希望透過可靠的軟體工程、現代化系統架構與 AI 技術，協助企業改善營運流程、提升工作效率，並建立能持續成長的數位能力。"
+    },
+    "vision": {
+      "eyebrow": "OUR VISION",
+      "title": "我們的願景",
+      "note": "以上為品牌逐步發展的方向。",
+      "directions": "發展方向",
+      "statement": "逐步發展成整合網站開發、企業系統、AI 應用與自動化服務的整合型 AI 網路公司。"
+    },
+    "nextStep": {
+      "eyebrow": "EXPLORE WHAT COMES NEXT",
+      "title": "讓我們一起探索下一個數位可能。",
+      "description": "無論是企業網站、Java 系統、系統整合或 AI 應用，都可以從理解需求開始。"
+    },
+    "hero": {
+      "eyebrow": "ABOUT XPLORE KALEIDOSCOPE",
+      "titleLines": [
+        "探索可能性，",
+        "創造數位價值。"
+      ],
+      "description": "Xplore Kaleidoscope（XK）整合網站開發、Java 企業系統、系統架構與 AI 應用技術，協助企業將商業需求轉化為可靠、可擴充且具實際價值的數位解決方案。"
+    },
+    "founder": {
+      "focus": "專注領域"
+    },
+    "engineeringApproach": {
+      "eyebrow": "ENGINEERING APPROACH",
+      "title": "技術理念與實作方向",
+      "introduction": "以軟體工程整合網站、企業系統與 AI 應用，讓技術選擇回應實際商業需求。",
+      "description": "從需求釐清、架構規劃到實作與持續改善，重視清楚溝通、可維護性與可擴充設計。"
+    }
+  },
+  "portfolio": {
+    "websiteCases": {
+      "eyebrow": "BRAND WEBSITE SHOWCASES",
+      "title": "品牌網站展示案例",
+      "description": "從餐飲、送禮到網站服務與工業製造，探索品牌資訊的不同呈現方式。各項標示品牌展示、品牌提案或自家服務推廣性質，可先閱讀作品介紹，再前往展示網站。"
+    },
+    "websiteSamples": {
+      "eyebrow": "WEBSITE TEMPLATE SAMPLES",
+      "title": "網站模板範例",
+      "description": "參考工作室、簡潔形象、產品 App 與餐廳的頁面安排。這些範例採用第三方模板，各卡片均標示原始來源；素材待整理的項目暫停外連。"
+    },
+    "hero": {
+      "title": "從不同情境，看見網站的可能。",
+      "englishTitle": "Explore Our Work",
+      "description": "瀏覽品牌網站展示與一頁式網站範例，探索不同產業的內容安排與介面風格；也能進一步了解企業系統與整合技術的展示規劃。"
+    },
+    "introduction": {
+      "title": "找到與需求相近的展示方向。",
+      "description": "從品牌情境、網站風格到技術規劃，依需求選擇瀏覽。每項作品皆標示展示性質，幫助您理解目前可瀏覽的內容與範圍。"
+    },
+    "projects": {
+      "title": "技術展示規劃",
+      "description": "以下三個自製技術專案目前皆為 Planned／規劃中，與上方可瀏覽的網站展示分開呈現。各介紹頁說明規劃方向與目前進度。"
+    },
+    "technology": {
+      "title": "技術依情境規劃，進度依證據標示。",
+      "description": "以下技術對應三個規劃中的技術專案，不代表上方網站展示使用的技術。各專案分開標示已實作內容與未來方向。"
+    },
+    "transparency": {
+      "title": "讓展示的範圍與狀態保持清楚。",
+      "description": "品牌展示、模板範例與技術規劃各有不同用途。瀏覽時可依作品標示，了解設計情境、來源與功能範圍。"
+    },
+    "cta": {
+      "title": "從理解需求，開始討論技術方向。",
+      "description": "可先了解現有服務，或前往聯絡資訊確認可用管道，再依實際需求討論範圍與合作方式。"
+    }
+  },
+  "services": {
+    "hero": {
+      "titleLines": [
+        "我們提供的",
+        "數位技術服務"
+      ],
+      "englishTitle": "Our Services",
+      "description": "Xplore Kaleidoscope（XK）整合 Web、Java 與 AI 技術，從品牌網站、企業系統到跨系統整合，協助企業建立符合實際需求的數位解決方案。"
+    },
+    "overview": {
+      "title": "從需求出發，連結每一項技術。",
+      "description": "五類服務可獨立規劃，也能依企業需求組合。從使用者看見的介面，到系統、資料與部署流程，選擇適合當前階段的技術範圍。"
+    },
+    "websiteGuide": {
+      "title": "一頁式網站，聚焦品牌與主題",
+      "description": "適合品牌介紹、商品或活動焦點；頁面內容與呈現方式依實際需求確認。可先瀏覽網站範例與品牌展示，了解不同情境的網站安排。"
+    },
+    "integration": {
+      "title": "以需求組合服務，形成完整方案。",
+      "description": "服務之間可以相互配合。以下以常見需求說明組合方式，實際範圍將在了解需求後共同確認。"
+    },
+    "process": {
+      "title": "讓合作的每一步，都有清楚的方向。",
+      "description": "先理解需求，再確認方案與交付範圍，從開發、測試到後續改善持續溝通。工期、報價與合作條件依個別專案確認。"
+    },
+    "cta": {
+      "title": "從一個需求，開始探索數位可能。",
+      "description": "無論是企業網站、Java 系統、系統整合、AI 應用或部署規劃，都可以從理解問題與目標開始。"
+    }
+  },
+  "solutions": {
+    "hero": {
+      "title": "從企業需求出發，規劃合適的數位解決方案。",
+      "englishTitle": "Digital Solutions for Business",
+      "descriptionSuffix": "從企業的資訊、系統與工作流程需求出發，結合網站、Java、API 整合與 AI 應用能力，協助評估適合的數位解決方案方向。"
+    },
+    "challenges": {
+      "title": "先理解問題，再選擇合適的技術。",
+      "description": "從網站資訊、內部管理、資料交換到知識查詢，整理企業可能需要討論的需求與限制。"
+    },
+    "overview": {
+      "title": "以企業需求，找到方案的起點。",
+      "description": "四個方向可依實際需求組合。以下是能力與規劃的介紹，實作範圍及合作方式需個別確認。"
+    },
+    "details": {
+      "title": "從情境到實施，逐步確認方向。",
+      "description": "先理解需要改善的流程，再評估技術與執行範圍。改善目標是討論方向，需依實際條件驗證。"
+    },
+    "technology": {
+      "title": "讓每一項技術，都回到實際需求。",
+      "description": "依同一份方案資料對照需求、相關能力與 Services；技術選擇以使用情境及既有系統限制為依據。"
+    },
+    "combinations": {
+      "title": "依需求組合能力，銜接不同環節。",
+      "description": "以下為需求組合示例，用於說明規劃方式，不代表已交付的客戶案例或固定套餐。"
+    },
+    "approach": {
+      "title": "讓需求、範圍與下一步持續清楚。",
+      "description": "沿用需求了解、規劃、開發、測試交付與後續改善五階段；報價、工期、交付與支援條件依個別專案確認。"
+    },
+    "value": {
+      "title": "以清楚溝通，連結需求與技術。",
+      "description": "理解問題、整合能力與重視維護，是 XK 規劃合作的原則。"
+    },
+    "cta": {
+      "title": "從理解需求，開始規劃下一步。",
+      "description": "可以先整理目前問題與希望改善的流程，再依需求確認範圍與合作方式。正式聯絡資訊與合作準備事項，請查看聯絡頁。"
+    }
+  },
+  "contact": {
+    "metadata": {
+      "title": "聯絡我們 | Xplore Kaleidoscope",
+      "description": "了解如何與 Xplore Kaleidoscope（XK）討論網站、Java 企業系統、系統整合與 AI 應用需求，查看已確認的聯絡資訊與合作準備事項。"
+    },
+    "hero": {
+      "title": "從需求摘要開始，討論合適的方案。",
+      "englishTitle": "Contact XK",
+      "descriptionPrefix": "透過 Email 與 ",
+      "descriptionSuffix": "說明專案目標、現況與希望討論的範圍，後續再釐清需求並確認方案與報價。"
+    },
+    "channels": {
+      "title": "透過 Email，開始討論您的專案。",
+      "description": "使用以下商務信箱提供需求摘要；信件由您的郵件程式寄出，本站不會代為提交或顯示寄送成功。"
+    },
+    "preparation": {
+      "title": "先整理這三件事，讓詢價更清楚。",
+      "description": "可從以下三個方向準備，不需要先選好全部技術，也請勿分享帳密或敏感資料。"
+    },
+    "process": {
+      "title": "寄出需求後，如何確認下一步？",
+      "description": "以 Email 往返確認需求與方案，實際回覆安排、討論方式與交付條件依個別情況確認。"
+    },
+    "dataNote": {
+      "title": "分享需求前，先留意資訊範圍。",
+      "description": "本頁提供商務 Email 與需求整理表單；寄信與後續回覆在您選擇的郵件服務中進行。"
+    },
+    "cta": {
+      "title": "從方案範圍，準備更清楚的詢價。",
+      "description": "先比較服務方向與影響費用的因素，再以 Email 說明您的目標；實際報價與交付條件會依確認需求討論。"
+    }
+  },
+  "quotation": {
+    "hero": {
+      "eyebrow": "01 / DIGITAL SOLUTION ESTIMATOR",
+      "title": "數位服務方案試算",
+      "description": "依需求選擇網站、系統與 AI 整合方向，先整理服務範圍，再討論合適的方案。",
+      "priceNote": "本頁價格僅供參考試算，參考數值待審閱；實際範圍、費用與合作條件需另行確認，不構成正式報價、訂單或付款承諾。"
+    }
+  }
+}

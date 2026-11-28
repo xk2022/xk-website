@@ -1,3 +1,4 @@
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/sections/section-heading";
@@ -13,9 +14,9 @@ export function HomeTechnologies() {
       <Container>
         <SectionHeading
           id="technologies-title"
-          eyebrow="TECHNOLOGY / CONNECTED CAPABILITIES"
-          title="Technology Capabilities"
-          description="以合適的技術與架構，實作企業所需的服務。"
+          eyebrow={websiteCopy.home.technologies.eyebrow}
+          title={websiteCopy.home.technologies.title}
+          description={websiteCopy.home.technologies.description}
         />
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {technologyGroups.map(({ name, description, items }, index) => (
@@ -35,7 +36,7 @@ export function HomeTechnologies() {
           ))}
         </div>
         <p className="type-body-sm mt-6 max-w-3xl text-muted-foreground">
-          XK 依照不同專案需求，選擇適合的技術與架構，提供具備擴充性及可維護性的數位解決方案。
+          {websiteCopy.home.technologies.note}
         </p>
       </Container>
     </Section>

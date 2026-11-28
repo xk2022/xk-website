@@ -51,7 +51,9 @@ Contact 是 `email-draft` 本機預覽／複製／開啟郵件草稿，不是收
 
 Quotation 唯一保存 key 為 `xk:quotation:v1`，只含 version、serviceId、buildId、addonIds、complexity；個人欄位留在記憶體。不得新增風格偏好 key、cookie、sessionStorage、query 或 hash 來帶稱呼、Email、專案名稱、訊息。改 ID 時同步 sanitizer／fixture，讓舊或未知選項安全失效；勿清除使用者其他網站儲存。
 
-[StyleSwitcher](../../frontend/src/components/design-collection/shared/style-switcher-client.tsx) 只取 server 產生的輕量導航模型，Client 不載入整份商業 DTO／server-only builder。`navigation.ts` 的 `resolveStyleSwitch(model, pathname, hash, targetStyleId)` 保留 page key／合法 slug；hash 只有來源與目標都宣告時才保留，query 不轉送。Gallery／未知頁的 fallback 需明示前往真正首頁，current 項目保持可見文字與 aria-current。
+2026-11-29 起，三套 Header 不再掛載 StyleSwitcher；Footer 只列當前套版的公開路由及單一返回 `/` 萬花筒共同入口連結。共同導航文字取自 [design-navigation.json](../../frontend/src/config/design-navigation.json)，路由仍由 registry 解析。[StyleSwitcher](../../frontend/src/components/design-collection/shared/style-switcher-client.tsx) 與 `navigation.ts` 的 `resolveStyleSwitch` 保留為歷史 DC-006 的可測契約，並非現行頁面導航入口。Gallery 本身仍展示三套設計，不改變路由或 SEO。
+
+共用頁面文字維護於 [website-copy.json](../../frontend/src/config/content/website-copy.json)，包含主要頁面 hero、共用區塊標題、描述及部分 CTA。修改同一份資料即可同步三套呈現；既有 typed config 仍負責業務資料、圖示、合法目的地與公開狀態。各風格元件及 Design System 保持獨立，請勿把版型 CSS 或價格資料複製到文案 JSON。
 
 每份 Frame 的 switcher 位於 Header 後、唯一 main 前，使用真連結以保留新分頁／中鍵／歷史行為；不要改成全域 pathname 換主題。改動後實測原生手機選單展開時直接點 switcher、Tab／Escape／外部點擊、back／forward、同頁 hash 及 deep link。Contact／Quotation 的 style/page 變化、Activity 與 bfcache 必須清空個人 state、被保留的 DOM 個人欄位值及草稿 href，維持可見提示；僅有 remount key 不算驗證。拒絕 storage／Clipboard 時仍能手動操作。重用控制項時保留 fixture 中的 ID、label／for 及 aria 關聯；不要在同一可見頁重複掛載同一表單造成 ID 衝突。
 

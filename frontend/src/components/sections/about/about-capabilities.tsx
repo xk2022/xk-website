@@ -1,3 +1,4 @@
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/sections/section-heading";
@@ -9,10 +10,10 @@ export function AboutCapabilities() {
       <Container>
         <SectionHeading
           id="capabilities-title"
-          eyebrow="CORE CAPABILITIES"
-          title="核心技術能力"
+          eyebrow={websiteCopy.about.capabilities.eyebrow}
+          title={websiteCopy.about.capabilities.title}
           titleLang="zh-TW"
-          description="從網站到企業系統，從系統整合到 AI 應用，連結不同需求所需的技術能力。"
+          description={websiteCopy.about.capabilities.description}
         />
         <ol className="divide-y border-y">
           {aboutCapabilities.map(({ id, name, title, items }) => (
@@ -33,7 +34,7 @@ export function AboutCapabilities() {
           ))}
         </ol>
         <p className="type-body-sm mt-6 max-w-3xl text-muted-foreground">
-          以上為 XK 可提供的技術服務能力，不代表每項技術都已部署於目前官網。
+          {websiteCopy.about.capabilities.note}
         </p>
       </Container>
     </Section>

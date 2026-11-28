@@ -1,14 +1,15 @@
+import websiteCopy from "./content/website-copy.json" with { type: "json" };
 import { BrainCircuit, Code2, Globe, Network, Settings, type LucideIcon } from "lucide-react";
 
 import type { ServiceId } from "@/config/services";
 import { solutionDefinitions, type SolutionId } from "@/config/solutions";
 
 export const homepageHero = {
-  eyebrow: "XPLORE KALEIDOSCOPE",
-  title: "整合網站、企業系統與 AI，打造真正有價值的數位解決方案。",
-  description: "從企業網站、Java 系統開發到 AI 應用整合，協助企業建立穩定、可擴充且符合實際營運需求的數位服務。",
-  serviceLabels: ["Website Development", "Java Enterprise", "AI Solutions"],
-  portfolioNote: "探索品牌網站展示、網站範例與技術規劃，了解不同情境的網站呈現方式。",
+  eyebrow: websiteCopy.home.hero.eyebrow,
+  title: websiteCopy.home.hero.title,
+  description: websiteCopy.home.hero.description,
+  serviceLabels: websiteCopy.home.hero.serviceLabels,
+  portfolioNote: websiteCopy.home.hero.portfolioNote,
 } as const;
 
 type HomepageService = {

@@ -321,3 +321,7 @@ DC-006 [PR #44](https://github.com/xk2022/xk-website/pull/44) 已合併並部署
 ## Repository 整理與授權部署｜2026-11-27
 
 使用者已明確授權同 [PR #45](https://github.com/xk2022/xk-website/pull/45) 合併與部署，並要求依公司最新規範整理前端工作區及 README。[目錄與操作](../03_engineering/repository-layout.md)／[本次紀錄](../reports/repository-organization-2026-11-27.md) 說明 `frontend/`、CI 及不可變歷史證據引用。此授權不把 DC-007/R01 效能 FAIL、網路未知或真人讀屏 BLOCKED 改成完成；本機、PR CI、合併、main CI、部署與公開驗證各自記錄。
+
+## DC-009｜2026-11-29
+
+[三套官網內容對齊與獨立導覽](dc009.md)：共用 JSON、獨立版型、取消 Header 風格切換與限制 Footer 目錄；保留成功的萬花筒共同入口及原公開 URL。

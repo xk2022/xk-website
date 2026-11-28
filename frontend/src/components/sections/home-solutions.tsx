@@ -1,3 +1,4 @@
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
@@ -17,9 +18,9 @@ export function HomeSolutions() {
       <Container>
         <SectionHeading
           id="solutions-title"
-          eyebrow="SOLUTIONS / FROM NEED TO DIRECTION"
-          title="Digital Solutions for Business"
-          description="依照企業需求探索方案方向；實作範圍與交付內容依個別專案確認。"
+          eyebrow={websiteCopy.home.solutions.eyebrow}
+          title={websiteCopy.home.solutions.title}
+          description={websiteCopy.home.solutions.description}
         />
         <div className="divide-y border-y">
           {solutionDirections.map(({ title, englishName, description, href }, index) => (
@@ -37,7 +38,7 @@ export function HomeSolutions() {
               </div>
               <p className="type-body max-w-lg text-muted-foreground">{description}</p>
               <span className="type-body-sm inline-flex min-h-11 items-center gap-2 font-semibold text-secondary">
-                了解方案方向
+                {websiteCopy.home.solutions.details}
                 <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
               </span>
             </Link>
@@ -46,7 +47,7 @@ export function HomeSolutions() {
         <div className="mt-8">
           <Button asChild variant="outline" className="w-full sm:w-auto">
             <Link href="/solutions">
-              了解解決方案 <ArrowUpRight aria-hidden="true" />
+              {websiteCopy.home.solutions.more} <ArrowUpRight aria-hidden="true" />
             </Link>
           </Button>
         </div>

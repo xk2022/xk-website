@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import test from "node:test";
 import { normalizeDesignPathname, resolveStyleSwitch } from "../src/lib/design-collection/navigation.ts";
 import { resolveDesignContentHref } from "../src/lib/design-collection/routes.ts";
@@ -7,6 +8,19 @@ import { resolveDesignContentHref } from "../src/lib/design-collection/routes.ts
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/design-collection-contract.json", import.meta.url)));
 const names = { modern: "Modern 現代專業", heritage: "Heritage 懷舊復古", luxury: "Luxury 奢華精品" };
 const styles = Object.keys(names);
+// The server-only marker is intentionally empty in Next.js's server resolver.
+// Test the server model in the equivalent Node-only context, without weakening
+// the app import boundary or changing package resolution in production.
+const serverMarker = registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier === "server-only" && context.parentURL?.endsWith("/src/lib/design-collection/navigation-model.ts")) {
+      return nextResolve(new URL("../node_modules/next/dist/compiled/server-only/empty.js", import.meta.url).href, context);
+    }
+    return nextResolve(specifier, context);
+  },
+});
+const { getDesignHeaderItems, getDesignDirectoryGroups, navigationCopy } = await import("../src/lib/design-collection/navigation-model.ts");
+serverMarker.deregister();
 const routeRows = styles.flatMap((styleId) => fixture[`${styleId}Routes`].map((row) => ({
   path: row.path, styleId, pageKey: row.pageKey,
   slug: ["technical-project", "brand-showcase"].includes(row.pageKey) ? row.path.split("/").at(-1) : null,
@@ -83,3 +97,33 @@ test("DC6-NAV only strict single-trailing-slash paths are normalized", () => {
   for (const path of ["/about?x=1", "/about#mission", "/about//", "//about", "/a/../about", "/%61bout", "/about\n", "/about\t", null]) assert.equal(normalizeDesignPathname(path), null);
 });
 test("DC6-NAV all decisions leave the public model unchanged", () => assert.equal(JSON.stringify(model), before));
+
+test("DC-NAV-SCOPE shared navigation copy matches the approved labels", () => {
+  assert.deepEqual(navigationCopy.pages, fixture.navigationScope.pageLabels);
+  assert.equal(navigationCopy.gateway, fixture.navigationScope.gatewayLabel);
+});
+for (const style of styles) {
+  test(`DC-NAV-SCOPE ${style}: Header has current-style primary routes only`, () => {
+    const keys = fixture.navigationScope.headerPageKeys[style];
+    const actual = getDesignHeaderItems(style, "about", keys);
+    const expected = keys.map((pageKey) => ({
+      href: routeRows.find((row) => row.styleId === style && row.pageKey === pageKey).path,
+      label: fixture.navigationScope.pageLabels[pageKey], pageKey, current: pageKey === "about",
+    }));
+    assert.deepEqual(actual, expected);
+    assert.ok(getDesignHeaderItems(style).every(({ pageKey }) => pageKey !== "collection"));
+  });
+  test(`DC-NAV-SCOPE ${style}: Footer model exposes exactly its own 16 pages; shared gateway is separate`, () => {
+    const groups = getDesignDirectoryGroups(style);
+    assert.equal(groups.length, 1);
+    assert.equal(groups[0].id, style);
+    const expected = fixture[`${style}Routes`].map(({ path }) => path).sort();
+    assert.deepEqual(groups[0].entries.map(({ href }) => href).sort(), expected);
+    assert.equal(groups[0].entries.length, 16);
+    for (const { pageKey, path } of fixture[`${style}Routes`]) {
+      const entry = groups[0].entries.find(({ href }) => href === path);
+      assert.ok(entry?.label);
+      if (Object.hasOwn(fixture.navigationScope.pageLabels, pageKey)) assert.equal(entry.label, fixture.navigationScope.pageLabels[pageKey]);
+    }
+  });
+}
