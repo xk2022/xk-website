@@ -325,3 +325,7 @@ DC-006 [PR #44](https://github.com/xk2022/xk-website/pull/44) 已合併並部署
 ## DC-009｜2026-11-29
 
 [三套官網內容對齊與獨立導覽](dc009.md)：共用 JSON、獨立版型、取消 Header 風格切換與限制 Footer 目錄；保留成功的萬花筒共同入口及原公開 URL。
+
+## OW-001～OW-007｜官網與 Showcase 整合（2026-11-29）
+
+[整合規劃與任務總覽](ow-roadmap.md)：官方網站保留精選案例的商業價值與詢價動線，完整展示、公開開發歷程及互動 Demo 由 Showcase 承擔。七張任務卡皆為 PLANNED，未開始實作；Showcase SC 任務由獨立工作線負責。
