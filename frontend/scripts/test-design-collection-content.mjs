@@ -63,6 +63,12 @@ test("DC-CONTENT-01: one style-neutral snapshot has the eight content domains", 
   for (const style of ["modern", "heritage", "luxury"]) assert.equal(Object.hasOwn(content, style), false);
 });
 
+test("OW005-10: all styles share the readonly, initially empty approved featured catalog", () => {
+  assert.deepEqual(getDesignContent().portfolio.featuredCases, []);
+  assert.ok(Object.isFrozen(getDesignContent().portfolio.featuredCases));
+  assert.deepEqual(content.portfolio.settings.featuredIds, ["march-tangbao", "hongjia-birdnest", "honest-diecut"]);
+});
+
 test("DC-CONTENT-25: primary page copy is shared through the style-neutral JSON contract", () => {
   assert.deepEqual(Object.keys(websiteCopy).sort(), ["about", "contact", "home", "portfolio", "quotation", "services", "solutions"]);
   assert.deepEqual(home.homepageHero, websiteCopy.home.hero);
