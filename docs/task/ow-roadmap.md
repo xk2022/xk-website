@@ -20,7 +20,7 @@
 
 | ID | 任務 | 前置 | 狀態 |
 | --- | --- | --- | --- |
-| [OW-001](ow001.md) | 責任與資訊架構 | 無；參照 SC-001 路由決議 | PLANNED |
+| [OW-001](ow001.md) | 責任與資訊架構 | 無；參照 SC-001 路由決議 | DESIGN_READY／待 Owner 核准 |
 | [OW-002](ow002.md) | Portfolio 精選案例頁 | OW-001、005 | PLANNED |
 | [OW-003](ow003.md) | 三套首頁精選案例 | OW-001、005 | PLANNED |
 | [OW-004](ow004.md) | Solutions 與案例關聯 | OW-001、005 | PLANNED |
