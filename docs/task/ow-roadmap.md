@@ -24,7 +24,7 @@
 | [OW-002](ow002.md) | Portfolio 精選案例頁 | OW-001、005 | PLANNED |
 | [OW-003](ow003.md) | 三套首頁精選案例 | OW-001、005 | PLANNED |
 | [OW-004](ow004.md) | Solutions 與案例關聯 | OW-001、005 | PLANNED |
-| [OW-005](ow005.md) | 共用 JSON 與連結契約 | OW-001、SC-001／002 已核准契約 | PLANNED |
+| [OW-005](ow005.md) | 共用 JSON 與連結契約 | OW-001、SC-001／002 已核准契約 | PROPOSAL_READY／BLOCKED |
 | [OW-006](ow006.md) | 跨站導流與詢價 | OW-002～004；SC-005／006 對接 | PLANNED |
 | [OW-007](ow007.md) | SEO、連結及發布驗收 | OW-002～006、Showcase 目標已公開驗證 | PLANNED |
 
