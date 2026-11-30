@@ -39,12 +39,16 @@ async function verifyCrossSiteMarkup(page) {
     assert.deepEqual(link.forbiddenAttributes, []);
   }
   if (relevant.length) {
-    // Home uses content-visibility:auto: offscreen sections are omitted from
-    // main.innerText until rendered. Scroll to the actual notice before reading it.
+    // Home uses content-visibility:auto: the whole section must enter
+    // the viewport before its children acquire their real layout boxes.
+    const homeSection = page.locator("#featured-websites");
+    if (await homeSection.count()) {
+      await homeSection.evaluate(element => element.scrollIntoView({ block: "start" }));
+      await page.waitForFunction(() => document.querySelector("#featured-websites p")?.checkVisibility({ contentVisibilityAuto: true }));
+    }
     const notice = page.locator("main").getByText(navigationPolicy.externalNote, { exact: true }).first();
-    await notice.scrollIntoViewIfNeeded();
-    assert.ok(await notice.isVisible());
-    assert.equal(await notice.innerText(), navigationPolicy.externalNote);
+    await notice.evaluate(element => element.scrollIntoView({ block: "center" }));
+    await page.waitForFunction(note => [...document.querySelectorAll("main p")].some(element => element.textContent === note && element.checkVisibility({ contentVisibilityAuto: true }) && element.innerText === note), navigationPolicy.externalNote);
     await page.evaluate(() => window.scrollTo(0, 0));
   }
 }
