@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { presentationLabels, showcaseDetailPath, showcaseStateLabels, type WebsiteShowcase } from "@/config/website-showcases";
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
+import { crossSiteLinkProps } from "@/lib/design-collection/cross-site-navigation";
 
 type WebsiteShowcaseCardProps = {
   showcase: WebsiteShowcase;
@@ -80,16 +81,15 @@ export function WebsiteShowcaseCard({ showcase, headingLevel = "h3", summaryMode
           </Button>}
           {showcase.href ? <Button asChild variant="outline" className="w-full">
             <a
-              href={showcase.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${summaryMode ? (showcase.presentation === "service-preview" ? labels.servicePreview : labels.showcase) : "開啟展示網站"}：${showcase.title}（另開分頁）`}
+              {...(showcase.kind === "brand-demo" ? crossSiteLinkProps(showcase.href) : { href: showcase.href, target: "_blank", rel: "noopener noreferrer" })}
+              aria-label={`${summaryMode ? (showcase.presentation === "service-preview" ? labels.servicePreview : labels.showcase) : "開啟展示網站"}：${showcase.title}（${showcase.kind === "brand-demo" ? websiteCopy.portfolio.crossSite.externalLabel : "另開分頁"}）`}
             >
               {summaryMode ? (showcase.presentation === "service-preview" ? labels.servicePreview : labels.showcase) : "開啟展示網站"}<ArrowUpRight aria-hidden="true" />
             </a>
           </Button> : (
             <p className="type-body-sm text-center font-medium text-muted-foreground">{state === "reference-only" ? "素材待整理，暫停外連" : "展示網站準備中"}</p>
           )}
+          {showcase.kind === "brand-demo" && showcase.href && <p className="type-caption text-muted-foreground">{websiteCopy.portfolio.crossSite.externalNote}</p>}
         </CardFooter>
       </Card>
     </article>

@@ -9,6 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { crossSiteLinkProps, showcaseRootHref } from "@/lib/design-collection/cross-site-navigation";
 
 export function WebsiteShowcaseGallery() {
   const additionalCases = getPortfolioAdditionalCases();
@@ -43,13 +44,14 @@ export function WebsiteShowcaseGallery() {
                 </CardContent>
                 <CardFooter className="mt-auto flex-col items-stretch gap-3 border-t p-6">
                   <Button asChild variant="outline"><Link href="/solutions">{labels.solution}</Link></Button>
-                  {entry.approvedPublicUrl && <Button asChild><a href={entry.approvedPublicUrl}>{labels.showcase}</a></Button>}
+                  {entry.approvedPublicUrl && <><Button asChild><a {...crossSiteLinkProps(entry.approvedPublicUrl)}>{labels.showcase}</a></Button><p className="type-caption text-muted-foreground">{websiteCopy.portfolio.crossSite.externalNote}</p></>}
                 </CardFooter>
               </Card>
             </article>)}
           </div>
           <div className="mt-8">
-            <Button asChild size="lg"><a href="https://showcase.xplorekaleidoscope.com/">{labels.hubLink}</a></Button>
+            <Button asChild size="lg"><a {...crossSiteLinkProps(showcaseRootHref)}>{labels.hubLink}</a></Button>
+            <p className="type-caption mt-3 text-muted-foreground">{websiteCopy.portfolio.crossSite.externalNote}</p>
           </div>
         </Container>
       </Section>

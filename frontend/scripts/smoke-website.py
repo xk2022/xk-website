@@ -423,6 +423,25 @@ class Smoke:
             self.check(f"{path} {landmark} renames the existing Portfolio route", True,
                        bool(labels) and all(text == policy["pageLabels"]["portfolio"] for text in labels))
 
+    def cross_site_navigation(self, path, doc):
+        policy = self.design_contract["crossSiteNavigation"]
+        hub = self.design_contract["portfolioSummary"]
+        destinations = {href: "showcase" for href in [hub["hubHref"], *hub["approvedHubUrls"]]}
+        destinations[policy["servicePreviewHref"]] = "service-preview"
+        hosts = {urlsplit(href).hostname for href in destinations}
+        links = []
+        for anchor in doc.all("a"):
+            attrs = anchor.attrs
+            href = attrs.get("href", "")
+            if urlsplit(urljoin(self.route_url(path), href)).hostname not in hosts and "data-cross-site-cta" not in attrs:
+                continue
+            links.append(attrs)
+            self.check(f"{path} approved exact cross-site URL {href}", True, href in destinations)
+            self.check(f"{path} correct cross-site CTA marker {href}", destinations.get(href), attrs.get("data-cross-site-cta"))
+            self.check(f"{path} native same-tab CTA without data transfer {href}", ["noreferrer", []], [attrs.get("rel"), [attr for attr in ["target", "ping", "download", "onclick"] if attr in attrs]])
+        if links:
+            self.check(f"{path} explains external same-tab behavior and browser return", True, policy["externalNote"] in doc.text())
+
     def portfolio_summary_scope(self, path, doc):
         policy = self.design_contract["portfolioSummary"]
         home_policy = self.design_contract["homeFeatured"]
@@ -920,6 +939,7 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
             self.metadata(path, doc)
             self.portfolio_summary_scope(path, doc)
             self.solution_case_scope(path, doc)
+            self.cross_site_navigation(path, doc)
             if path == self.design_contract["gatewayPath"]:
                 self.check("Gateway has no header/footer or form and a single main/h1", [0, 0, 0, 1, 1], [len(doc.all(tag)) for tag in ["header", "footer", "form", "main", "h1"]])
                 links = [anchor.attrs.get("href", "").rstrip("/") for anchor in doc.all("a")]

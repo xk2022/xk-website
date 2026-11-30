@@ -2,6 +2,7 @@ import "server-only";
 
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { getDesignContent, getDesignProject, getHomeFeaturedCases, getPortfolioAdditionalCases, getSolutionCaseRelations } from "@/lib/design-collection/content";
+import { crossSiteLinkProps } from "@/lib/design-collection/cross-site-navigation";
 import { heritageDetailHref, heritageHref, heritagePageHref } from "./heritage-links";
 import { HeritageBadge, HeritageHero, HeritageLink, HeritageList, HeritageSection } from "./heritage-ui";
 import { HeritageChapters, HeritageFeaturedCaseEntry, HeritageInquiry, HeritagePlans, HeritageProcess, HeritageProjectEntry, HeritageServiceLinks, HeritageWebsiteEntry } from "./heritage-content-shared";
@@ -74,8 +75,9 @@ export function HeritageHome() {
       </div>
       <div className="htg-actions">
         <HeritageLink href={heritagePageHref("portfolio", "website-cases")}>{websiteCopy.home.featuredWebsites.more}</HeritageLink>
-        <HeritageLink href="https://showcase.xplorekaleidoscope.com/">{websiteCopy.home.featuredWebsites.hubLink}</HeritageLink>
+        <HeritageLink {...crossSiteLinkProps(websiteCopy.portfolio.crossSite.hubHref)}>{websiteCopy.home.featuredWebsites.hubLink}</HeritageLink>
       </div>
+      <p className="htg-note">{websiteCopy.portfolio.crossSite.externalNote}</p>
     </HeritageSection>
 
     <HeritageSection id="technologies" title={websiteCopy.home.technologies.title} eyebrow={websiteCopy.home.technologies.eyebrow} description={websiteCopy.home.technologies.description}>
@@ -400,8 +402,9 @@ export function HeritageSolutions() {
               <p>{entry.summary}</p>
               {entry.kind !== "candidate" && (entry.detailSlug || entry.showcaseUrl) && <div className="htg-actions">
                 {entry.detailSlug && <HeritageLink href={heritageDetailHref("brand-showcase", entry.detailSlug)} aria-label={`${caseCopy.detail}：${entry.title}`}>{caseCopy.detail}</HeritageLink>}
-                {entry.showcaseUrl && <HeritageLink href={entry.showcaseUrl} aria-label={`${caseCopy.hub}：${entry.title}`}>{caseCopy.hub}</HeritageLink>}
+                {entry.showcaseUrl && <HeritageLink {...crossSiteLinkProps(entry.showcaseUrl)} aria-label={`${caseCopy.hub}：${entry.title}（${websiteCopy.portfolio.crossSite.externalLabel}）`}>{caseCopy.hub}</HeritageLink>}
               </div>}
+              {entry.kind !== "candidate" && entry.showcaseUrl && <p className="htg-note">{websiteCopy.portfolio.crossSite.externalNote}</p>}
             </li>)}</ul>}
           </section>
           <div className="htg-actions">
@@ -498,7 +501,8 @@ export function HeritagePortfolio() {
     </HeritageHero>
     <HeritageSection id="portfolio-introduction" title={page.introduction.title} description={page.introduction.description} eyebrow="ABOUT THE PORTFOLIO">
       <p className="htg-reading">{copy.legacyIntro}</p>
-      <div className="htg-actions"><HeritageLink href="https://showcase.xplorekaleidoscope.com/" primary>{copy.hubLink}</HeritageLink></div>
+      <div className="htg-actions"><HeritageLink {...crossSiteLinkProps(websiteCopy.portfolio.crossSite.hubHref)} primary>{copy.hubLink}</HeritageLink></div>
+      <p className="htg-note">{websiteCopy.portfolio.crossSite.externalNote}</p>
     </HeritageSection>
     <HeritageSection id="website-cases" title={websiteCopy.portfolio.websiteCases.title} eyebrow={websiteCopy.portfolio.websiteCases.eyebrow} description={websiteCopy.portfolio.websiteCases.description} variant="surface">
       <div className="htg-stack">

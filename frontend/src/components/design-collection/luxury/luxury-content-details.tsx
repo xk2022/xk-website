@@ -2,7 +2,9 @@ import "server-only";
 
 import { notFound } from "next/navigation";
 
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { getDesignContent, getDesignProject, getDesignWebsiteShowcase } from "@/lib/design-collection/content";
+import { crossSiteLinkProps } from "@/lib/design-collection/cross-site-navigation";
 import { luxuryHref, luxuryPageHref } from "./luxury-links";
 import { LuxuryBadge, LuxuryDisclosure, LuxuryHero, LuxuryLink, LuxurySection } from "./luxury-ui";
 import { LuxuryChapterLinks, LuxuryInquiry, LuxuryPreview, LuxuryServiceLinks, LuxuryTextList } from "./luxury-content-shared";
@@ -134,8 +136,9 @@ export function LuxuryBrandShowcase({ slug }: { slug: string; }) {
       <LuxuryPreview image={showcase.image} caption={`${showcase.title}展示網站的實際預覽。`} />
       <div className="lx-work-info lx-stack">
         <h3>展示網站來源</h3>
-        <LuxuryLink href={showcase.href} target="_blank" rel="noopener noreferrer"
-          aria-label={`${showcase.href}，開啟展示網站來源：${showcase.title}（另開分頁）`}>{showcase.href}</LuxuryLink>
+        <LuxuryLink {...crossSiteLinkProps(showcase.href)}
+          aria-label={`${showcase.href}，開啟展示網站來源：${showcase.title}（${websiteCopy.portfolio.crossSite.externalLabel}）`}>{showcase.href}</LuxuryLink>
+        <p className="lx-note">{websiteCopy.portfolio.crossSite.externalNote}</p>
       </div>
     </LuxurySection>
     <LuxurySection id="showcase-implementation" title="設計取捨與實作範圍" description="以下整理目前展示網站可觀察的內容安排與已實作功能。" eyebrow="DESIGN & IMPLEMENTATION">
@@ -160,6 +163,8 @@ export function LuxuryBrandShowcase({ slug }: { slug: string; }) {
         <p>從展示的內容安排延伸了解網站服務，或查看目前可公開的聯絡資訊與需求準備方式。</p>
         <LuxuryServiceLinks ids={[websiteService.id]} />
         <div className="lx-actions">
+          <LuxuryLink href={luxuryPageHref("solutions")}>{websiteCopy.portfolio.crossSite.solutionLabel}</LuxuryLink>
+          <LuxuryLink href={luxuryPageHref("quotation")}>{websiteCopy.portfolio.crossSite.quotationLabel}</LuxuryLink>
           <LuxuryLink href={luxuryPageHref("contact")}>查看聯絡資訊</LuxuryLink>
           <LuxuryLink href={luxuryPageHref("portfolio", "website-cases")}>返回品牌網站展示</LuxuryLink>
           <LuxuryInquiry />

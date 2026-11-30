@@ -45,6 +45,23 @@ const {
   getSolutionCaseRelations,
 } = await import("../src/lib/design-collection/content.ts");
 const content = getDesignContent();
+const { crossSiteLinkProps, officialReturnDestinations, officialReturnHref } = await import("../src/lib/design-collection/cross-site-navigation.ts");
+
+test("OW006: cross-site links admit exact approved routes only and no contextual data transfer", () => {
+  const { portfolioSummary, crossSiteNavigation } = designContract;
+  for (const href of [portfolioSummary.hubHref, ...portfolioSummary.approvedHubUrls]) {
+    assert.deepEqual(crossSiteLinkProps(href), { href, rel: "noreferrer", "data-cross-site-cta": "showcase" });
+  }
+  const href = crossSiteNavigation.servicePreviewHref;
+  assert.deepEqual(crossSiteLinkProps(href), { href, rel: "noreferrer", "data-cross-site-cta": "service-preview" });
+  for (const invalid of [portfolioSummary.hubHref + "unapproved/", portfolioSummary.hubHref + "?name=example", portfolioSummary.hubHref + "#context", href + "?email=test", href + "other/", "https://example.test/", "https://showcase.xplorekaleidoscope.com", "//showcase.xplorekaleidoscope.com/", "http://showcase.xplorekaleidoscope.com/", "https://showcase.xplorekaleidoscope.com:443/"]) {
+    assert.throws(() => crossSiteLinkProps(invalid), TypeError);
+  }
+  assert.deepEqual(officialReturnDestinations, crossSiteNavigation.returnDestinations);
+  for (const [key, expected] of Object.entries(crossSiteNavigation.returnDestinations)) assert.equal(officialReturnHref(key), expected);
+  assert.throws(() => officialReturnHref("unapproved"), TypeError);
+  assert.equal(websiteCopy.portfolio.crossSite.externalNote, crossSiteNavigation.externalNote);
+});
 
 // Independent acceptance facts: do not derive order, states or prices from adapter output.
 const serviceIds = ["website-development", "java-enterprise", "system-integration", "ai-automation", "cloud-infrastructure"];

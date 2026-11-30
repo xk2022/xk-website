@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { getInquiryAction } from "@/config/inquiry";
 import { getDesignContent, type DesignContent } from "@/lib/design-collection/content";
+import { crossSiteLinkProps } from "@/lib/design-collection/cross-site-navigation";
 import { heritageDetailHref, heritageHref, heritagePageHref } from "./heritage-links";
 import { HeritageBadge, HeritageLink, HeritageList, HeritageSection } from "./heritage-ui";
 
@@ -93,9 +94,12 @@ export function HeritageWebsiteEntry({ showcase, number, caseSummary = false, ho
         <p className="htg-note">{showcase.note}</p>
         <div className="htg-actions">
           {available && showcase.kind === "brand-demo" && showcase.detail && <HeritageLink href={heritageDetailHref("brand-showcase", showcase.id)}>查看作品介紹</HeritageLink>}
-          {available && showcase.href && <HeritageLink href={showcase.href} target="_blank" rel="noopener noreferrer" aria-label={`${externalLabel}：${showcase.title}（另開分頁）`}>{externalLabel}</HeritageLink>}
+          {available && showcase.href && (showcase.kind === "brand-demo" ?
+            <HeritageLink {...crossSiteLinkProps(showcase.href)} aria-label={`${externalLabel}：${showcase.title}（${websiteCopy.portfolio.crossSite.externalLabel}）`}>{externalLabel}</HeritageLink> :
+            <HeritageLink href={showcase.href} target="_blank" rel="noopener noreferrer" aria-label={`${externalLabel}：${showcase.title}（另開分頁）`}>{externalLabel}</HeritageLink>)}
           {caseSummary && <HeritageLink href={heritagePageHref("solutions")} aria-label={`${copy.solution}：${showcase.title}`}>{copy.solution}</HeritageLink>}
         </div>
+        {available && showcase.href && showcase.kind === "brand-demo" && <p className="htg-note">{websiteCopy.portfolio.crossSite.externalNote}</p>}
         {showcase.attribution && <HeritageLink href={showcase.attribution.href} target="_blank" rel="noopener noreferrer" aria-label={`查看${showcase.title}的模板來源：${showcase.attribution.label}（另開分頁）`}>模板來源：{showcase.attribution.label}</HeritageLink>}
       </div>
     </div>
@@ -121,9 +125,10 @@ export function HeritageFeaturedCaseEntry({ entry, homeSummary = false }: { entr
           <div><dt>{copy.value}</dt><dd>{entry.valueSummary}</dd></div>
         </dl>}
         <div className="htg-actions">
-          {entry.approvedPublicUrl && <HeritageLink href={entry.approvedPublicUrl} target="_blank" rel="noopener noreferrer" aria-label={`${copy.showcase}：${entry.title}（另開分頁）`}>{copy.showcase}</HeritageLink>}
+          {entry.approvedPublicUrl && <HeritageLink {...crossSiteLinkProps(entry.approvedPublicUrl)} aria-label={`${copy.showcase}：${entry.title}（${websiteCopy.portfolio.crossSite.externalLabel}）`}>{copy.showcase}</HeritageLink>}
           <HeritageLink href={heritagePageHref("solutions")} aria-label={`${copy.solution}：${entry.title}`}>{copy.solution}</HeritageLink>
         </div>
+        {entry.approvedPublicUrl && <p className="htg-note">{websiteCopy.portfolio.crossSite.externalNote}</p>}
       </div>
     </div>
   </article>;

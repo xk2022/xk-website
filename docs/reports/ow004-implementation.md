@@ -26,3 +26,7 @@
 | OW004-05 | 實際三套五寬 Solutions、Home／Portfolio 回歸、鍵盤、axe、focus 及原詢價路徑 | PENDING：PR CI 45 組驗證，證據明列於同 PR；本機無 Chromium，未以靜態結果冒稱真實瀏覽器通過 |
 
 所有本機正式指令經 runner 保留真實 exit receipts（/tmp/ow004）。本卡不改 Hub、不自動合併／部署；PR CI 最終結果及 artifact 識別碼記錄同一 PR。回復以 revert 本卡，不須變更原 URL、案例 registry 或外站。
+
+## 後續核准紀錄
+
+2026-11-30：PR #56 的 CI run 46347616061 成功；45/45 瀏覽器組合、90 次 axe 掃描無 violations，32 項 color-contrast incomplete 保留人工檢查。artifact 15345067244，SHA-256 `725ac80a209bff81a95a2add805a0c046d3a25b17ba28505bc7b2f8a82373358`。依下一步授權已合併，merge commit `5eb21c7e58ce88bbc005b8059e777607774c3e0a`。

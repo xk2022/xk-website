@@ -164,6 +164,13 @@
         "archived": "已封存"
       }
     },
+    "crossSite": {
+      "externalNote": "外部網站，同頁開啟；可使用瀏覽器返回。",
+      "externalLabel": "外站",
+      "solutionLabel": "了解解決方案",
+      "quotationLabel": "方案試算",
+      "hubHref": "https://showcase.xplorekaleidoscope.com/"
+    },
     "projects": {
       "title": "技術展示規劃",
       "description": "以下三個自製技術專案目前皆為 Planned／規劃中，與上方可瀏覽的網站展示分開呈現。各介紹頁說明規劃方向與目前進度。"
