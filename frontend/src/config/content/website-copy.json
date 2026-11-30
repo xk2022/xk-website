@@ -30,10 +30,12 @@
       "details": "了解方案方向"
     },
     "featuredWebsites": {
-      "eyebrow": "FEATURED WEBSITE SHOWCASES",
-      "title": "精選網站展示",
-      "description": "透過餐飲、禮品與工業製造的自製展示案例，了解品牌故事、產品與服務可以如何呈現。各案例的展示性質與使用限制皆於卡片說明。",
-      "more": "查看全部作品"
+      "eyebrow": "FEATURED CASE STUDIES",
+      "title": "精選案例",
+      "description": "從餐飲、禮品與工業製造的代表情境，探索品牌資訊與商業需求如何轉化為數位方案。精選摘要保留展示性質與限制；更多作品及互動展示請前往 Showcase。",
+      "more": "查看全部精選案例",
+      "hubLink": "探索 Showcase",
+      "heroLink": "查看精選案例"
     },
     "introduction": {
       "eyebrow": "ABOUT XPLORE KALEIDOSCOPE",

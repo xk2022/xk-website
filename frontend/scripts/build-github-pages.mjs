@@ -232,17 +232,57 @@ function verifyScopedNavigation(html, path, label) {
 function verifyPortfolioSummaryScope(html, pagePath, contentPath, label) {
   const markup = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
   const policy = designContract.portfolioSummary;
+  const homePolicy = designContract.homeFeatured;
   const isPortfolio = contentPath === "/portfolio";
+  const isHome = contentPath === "/modern";
   const tags = markup.match(/<[a-z][\w-]*\b[^>]*>/gi) ?? [];
   const summaryTags = tags.filter(tag => tagAttribute(tag, "data-case-summary") !== undefined);
   assert.deepEqual(summaryTags.map(tag => [tagAttribute(tag, "data-showcase-id"), tagAttribute(tag, "data-case-summary")]), isPortfolio ? showcaseContract.brandOrder.map(id => [id, "true"]) : [], `${label} compact legacy cards must appear only on Portfolio, in the reviewed order.`);
-  assert.deepEqual(tags.map(tag => tagAttribute(tag, "data-featured-case-id")).filter(id => id !== undefined), isPortfolio ? policy.approvedFeaturedIds : [], `${label} must not fabricate unapproved catalog entries.`);
-  const anchors = [...markup.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map(([tag, content]) => ({
+  const homeTags = tags.filter(tag => tagAttribute(tag, "data-home-case-summary") !== undefined);
+  const expectedHome = [...homePolicy.legacyFeaturedIds, ...homePolicy.approvedFeaturedIds];
+  assert.deepEqual(homeTags.map(tag => [tagAttribute(tag, "data-showcase-id") ?? tagAttribute(tag, "data-featured-case-id"), tagAttribute(tag, "data-home-case-summary")]), isHome ? expectedHome.map(id => [id, "true"]) : [], `${label} concise home cards must appear only on Home in reviewed order.`);
+  assert.deepEqual(tags.map(tag => tagAttribute(tag, "data-featured-case-id")).filter(id => id !== undefined), isPortfolio ? policy.approvedFeaturedIds : isHome ? homePolicy.approvedFeaturedIds : [], `${label} must not fabricate unapproved catalog entries.`);
+  const anchorsIn = (source) => [...source.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map(([tag, content]) => ({
     href: decodePublicText(tagAttribute(tag, "href") ?? ""),
     text: decodePublicText(content.replace(/<[^>]*>/g, "")).trim(),
   }));
+  const anchors = anchorsIn(markup);
   const hubLinks = anchors.filter(({ href }) => href === policy.hubHref);
-  assert.deepEqual(hubLinks.map(({ text }) => text), isPortfolio ? [policy.hubLabel] : [], `${label} complete Showcase handoff must be explicitly labelled and scoped to Portfolio.`);
+  assert.deepEqual(hubLinks.map(({ text }) => text), isPortfolio ? [policy.hubLabel] : isHome ? [homePolicy.hubLabel] : [], `${label} complete Showcase handoff must be explicitly labelled and scoped to Portfolio or Home.`);
+  if (isHome) {
+    assert.ok(expectedHome.length <= homePolicy.maximumCases, `${label} home cards must remain selective.`);
+    const section = [...markup.matchAll(/<section\b[^>]*>[\s\S]*?<\/section>/g)].map(([element]) => element)
+      .find(element => tagAttribute(element.match(/^<section\b[^>]*>/)?.[0], "id") === homePolicy.sectionId);
+    assert.ok(section, `${label} missing featured home section.`);
+    const sectionLinks = anchorsIn(section);
+    const links = sectionLinks.filter(({ text }) => text === homePolicy.moreLabel).map(({ href }) => new URL(href, siteConfig.url));
+    assert.deepEqual(links.map(url => `${url.pathname.replace(/\/$/, "")}${url.hash}`), [`${basePath}${presentationHref("/portfolio", pagePath)}${homePolicy.portfolioHash}`], `${label} requires one same-style all-cases CTA inside Home featured section.`);
+    assert.deepEqual(sectionLinks.filter(({ href }) => href === policy.hubHref).map(({ text }) => text), [homePolicy.hubLabel], `${label} Showcase handoff must be inside Home featured section.`);
+    const approved = new Set([policy.hubHref, ...homePolicy.legacyFeaturedIds.map(id => websiteShowcases.find(entry => entry.id === id).href)]);
+    const hubDestinations = anchors.filter(({ href }) => {
+      try { return new URL(href, siteConfig.url).hostname === new URL(policy.hubHref).hostname; } catch { return false; }
+    }).map(({ href }) => href);
+    assert.deepEqual([...new Set(hubDestinations)].sort(), [...approved].sort(), `${label} may expose only the reviewed Home Hub destinations.`);
+    for (const id of homePolicy.legacyFeaturedIds) {
+      const card = [...section.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(([article]) => article)
+        .find(article => tagAttribute(article.match(/^<article\b[^>]*>/)?.[0], "data-showcase-id") === id);
+      const entry = websiteShowcases.find(({ id: entryId }) => entryId === id);
+      assert.ok(card, `${label} missing reviewed Home case ${id}.`);
+      const cardTag = card.match(/^<article\b[^>]*>/)?.[0];
+      assert.equal(tagAttribute(cardTag, "data-showcase-state"), entry.availability ?? "available");
+      assert.equal(tagAttribute(cardTag, "data-showcase-presentation"), entry.presentation);
+      const plainText = decodePublicText(card.replace(/<[^>]*>/g, ""));
+      for (const text of [entry.title, entry.category, entry.summary, entry.note, presentationLabels[entry.presentation], showcaseStateLabels[entry.availability ?? "available"]]) assert.ok(plainText.includes(text), `${label} ${id} retains reviewed concise content: ${text}.`);
+      const listItems = [...card.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(([, item]) => decodePublicText(item.replace(/<[^>]*>/g, "")).trim());
+      assert.ok(entry.highlights.every(highlight => !listItems.includes(highlight)), `${label} ${id} detailed highlights stay on the case pages.`);
+      const image = card.match(/<img\b[^>]*>/)?.[0];
+      assert.equal(tagAttribute(image, "src"), basePath + entry.image.src);
+      assert.equal(tagAttribute(image, "alt"), entry.image.alt);
+      const cardLinks = anchorsIn(card);
+      assert.ok(cardLinks.some(({ href }) => href.replace(/\/$/, "") === basePath + presentationHref(showcaseDetailPath(id), pagePath)), `${label} ${id} must preserve same-style detail route.`);
+      assert.ok(cardLinks.some(({ href }) => href === entry.href), `${label} ${id} must preserve reviewed public Demo URL.`);
+    }
+  }
   if (isPortfolio) {
     const approved = new Set([policy.hubHref, ...policy.approvedHubUrls]);
     const hubDestinations = anchors.filter(({ href }) => {

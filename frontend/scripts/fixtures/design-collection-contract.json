@@ -43,6 +43,16 @@
       "https://showcase.xplorekaleidoscope.com/qiangang-windows/"
     ]
   },
+  "homeFeatured": {
+    "sectionId": "featured-websites",
+    "legacyFeaturedIds": ["march-tangbao", "hongjia-birdnest", "honest-diecut"],
+    "approvedFeaturedIds": [],
+    "maximumCases": 6,
+    "portfolioHash": "#website-cases",
+    "moreLabel": "查看全部精選案例",
+    "hubLabel": "探索 Showcase",
+    "hubHref": "https://showcase.xplorekaleidoscope.com/"
+  },
   "contentPageKeys": ["home", "about", "services", "solutions", "portfolio", "technical-project", "brand-showcase", "contact", "quotation"],
   "semanticAnchors": {
     "home": ["main-content", "about", "brand", "services", "service-plans", "featured-websites", "technologies", "why-xk", "solutions", "contact", "service-website-development", "service-java-enterprise", "service-system-integration", "service-ai-solutions", "service-maintenance"],

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import designContract from "./fixtures/design-collection-contract.json" with { type: "json" };
 
 // Discrete test-only tools installed outside the app dependency graph.
 const toolRoot = process.env.OW_BROWSER_TOOLS;
@@ -20,18 +21,26 @@ const styles = [
 ];
 const widths = [320, 375, 768, 1440, 1920];
 const ids = ["march-tangbao", "hongjia-birdnest", "yupinyuan-bento", "campaign-website-design", "honest-diecut", "qiangang-windows"];
+const homePolicy = designContract.homeFeatured;
+const homeIds = homePolicy.legacyFeaturedIds;
+const pageKinds = ["portfolio", "home"];
+const expectedCount = styles.length * widths.length * pageKinds.length;
 const results = [];
 const browser = await chromium.launch({ headless: true });
 try {
   for (const style of styles) {
+    for (const pageKind of pageKinds) {
     for (const width of widths) {
       const page = await browser.newPage({ viewport: { width, height: 1000 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
       const errors = [];
       page.on("pageerror", error => errors.push(String(error)));
       page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
-      const row = { style: style.id, width, status: "FAIL", checks: [], errors };
+      const row = { style: style.id, pageKind, width, status: "FAIL", checks: [], errors };
+      const isHome = pageKind === "home";
+      const screenshotName = `${isHome ? "home-" : ""}${style.id}-${width}`;
       try {
-        const response = await page.goto(new URL(style.prefix + "/portfolio/", origin).href, { waitUntil: "networkidle" });
+        const route = isHome ? (style.prefix || "/modern") + "/" : style.prefix + "/portfolio/";
+        const response = await page.goto(new URL(route, origin).href, { waitUntil: "networkidle" });
         assert.equal(response.status(), 200);
         await page.evaluate(() => document.fonts.ready);
         const main = page.locator("main");
@@ -39,23 +48,55 @@ try {
         assert.equal(await main.count(), 1);
         assert.equal(await main.locator("h1").count(), 1);
         assert.equal(await page.locator("footer").count(), 1);
-        assert.deepEqual(await main.locator('[data-case-summary="true"]').evaluateAll(items => items.map(item => item.getAttribute("data-showcase-id"))), ids);
+        const caseIds = isHome ? homeIds : ids;
+        const marker = isHome ? "data-home-case-summary" : "data-case-summary";
+        const otherMarker = isHome ? "data-case-summary" : "data-home-case-summary";
+        assert.deepEqual(await main.locator(`[${marker}="true"]`).evaluateAll(items => items.map(item => item.getAttribute("data-showcase-id"))), caseIds);
+        assert.equal(await main.locator(`[${otherMarker}]`).count(), 0);
         assert.equal(await main.locator("[data-featured-case-id]").count(), 0);
-        assert.equal(await main.getByRole("link", { name: "探索完整 Showcase", exact: true }).getAttribute("href"), "https://showcase.xplorekaleidoscope.com/");
+        const hubLabel = isHome ? homePolicy.hubLabel : "探索完整 Showcase";
+        const hubHref = homePolicy.hubHref;
+        assert.equal(await main.getByRole("link", { name: hubLabel, exact: true }).getAttribute("href"), hubHref);
+        let more;
+        if (isHome) {
+          const section = main.locator(`#${homePolicy.sectionId}`);
+          assert.equal(await section.count(), 1);
+          assert.equal(await section.getByRole("link", { name: hubLabel, exact: true }).getAttribute("href"), hubHref);
+          more = section.getByRole("link", { name: homePolicy.moreLabel, exact: true });
+          const moreUrl = new URL(await more.getAttribute("href"), origin);
+          assert.equal(moreUrl.pathname.replace(/\/$/, ""), style.prefix + "/portfolio");
+          assert.equal(moreUrl.hash, homePolicy.portfolioHash);
+          for (const id of designContract.semanticAnchors.home) assert.equal(await main.locator(`[id="${id}"]`).count() + (id === "main-content" && await main.getAttribute("id") === id ? 1 : 0), 1, `missing semantic home anchor ${id}`);
+          row.checks.push("home anchors and both approved CTA destinations");
+          row.imageDecodeMs = [];
+        }
         // Scroll each card before decoding lazily loaded, real exported images.
-        for (const id of ids) {
+        for (const id of caseIds) {
           const card = main.locator(`[data-showcase-id="${id}"]`);
           await card.scrollIntoViewIfNeeded();
           const image = card.locator("img");
+          const decodeStart = Date.now();
           await image.evaluate(async img => { await img.decode(); assertImage(img); function assertImage(element) { if (!element.naturalWidth) throw new Error("undecoded image"); } });
-          assert.ok(await card.getByText("商業需求", { exact: true }).isVisible());
-          assert.ok(await card.getByText("展示價值", { exact: true }).isVisible());
-          const solution = card.getByRole("link", { name: /了解方案/ });
-          assert.equal(new URL(await solution.getAttribute("href"), origin).pathname.replace(/\/$/, ""), style.prefix + "/solutions");
-          await solution.focus();
-          assert.ok(await solution.evaluate(element => element === document.activeElement));
+          if (isHome) {
+            row.imageDecodeMs.push({ id, elapsedMs: Date.now() - decodeStart });
+            const detail = card.getByRole("link", { name: /查看作品介紹/ });
+            assert.equal(new URL(await detail.getAttribute("href"), origin).pathname.replace(/\/$/, ""), `${style.prefix}/portfolio/showcases/${id}`);
+            await detail.focus();
+            assert.ok(await detail.evaluate(element => element === document.activeElement));
+          } else {
+            assert.ok(await card.getByText("商業需求", { exact: true }).isVisible());
+            assert.ok(await card.getByText("展示價值", { exact: true }).isVisible());
+            const solution = card.getByRole("link", { name: /了解方案/ });
+            assert.equal(new URL(await solution.getAttribute("href"), origin).pathname.replace(/\/$/, ""), style.prefix + "/solutions");
+            await solution.focus();
+            assert.ok(await solution.evaluate(element => element === document.activeElement));
+          }
         }
-        row.checks.push("frame", "six case summaries", "decoded images", "same-style focusable CTA");
+        row.checks.push("frame", isHome ? "three reviewed home cases" : "six case summaries", "decoded images", "same-style focusable CTA");
+        if (isHome) row.navigation = await page.evaluate(() => {
+          const navigation = performance.getEntriesByType("navigation")[0];
+          return { domContentLoadedMs: navigation.domContentLoadedEventEnd, loadMs: navigation.loadEventEnd, resourceTransferBytes: performance.getEntriesByType("resource").reduce((total, entry) => total + entry.transferSize, 0), imageResourceCount: performance.getEntriesByType("resource").filter(entry => entry.initiatorType === "img").length };
+        });
         await page.evaluate(() => scrollTo(0, 0));
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         assert.ok(overflow <= 1, `horizontal overflow ${overflow}px`);
@@ -83,7 +124,7 @@ try {
         assert.deepEqual(audit.violations, []);
         // Exercise native disclosures by keyboard, leaving their content available for audit.
         const summaries = main.locator("details > summary");
-        assert.ok(await summaries.count() >= 3);
+        if (!isHome) assert.ok(await summaries.count() >= 3);
         for (const summary of await summaries.all()) {
           await summary.focus();
           await page.keyboard.press("Enter");
@@ -99,22 +140,33 @@ try {
         row.checks.push("axe default and expanded", "keyboard disclosures", "no console errors");
         if ([375, 1440].includes(width)) {
           await page.evaluate(() => scrollTo(0, 0));
-          await page.screenshot({ path: resolve(evidence, `${style.id}-${width}.png`), fullPage: true });
+          await page.screenshot({ path: resolve(evidence, `${screenshotName}.png`), fullPage: true });
+        }
+        if (isHome) {
+          await more.focus();
+          assert.ok(await more.evaluate(element => element === document.activeElement));
+          await Promise.all([
+            page.waitForURL(url => url.pathname.replace(/\/$/, "") === style.prefix + "/portfolio" && url.hash === homePolicy.portfolioHash),
+            page.keyboard.press("Enter"),
+          ]);
+          await page.locator("#website-cases").waitFor({ state: "attached" });
+          row.checks.push("keyboard all-cases CTA reached actual same-style anchored portfolio");
         }
         row.status = "PASS";
       } catch (error) {
         row.failure = String(error);
-        await page.screenshot({ path: resolve(evidence, `${style.id}-${width}-FAIL.png`), fullPage: true }).catch(() => {});
+        await page.screenshot({ path: resolve(evidence, `${screenshotName}-FAIL.png`), fullPage: true }).catch(() => {});
       } finally {
         results.push(row);
         await page.close();
         console.log(JSON.stringify(row));
       }
     }
+    }
   }
 } finally {
   await browser.close();
-  await writeFile(resolve(evidence, "results.json"), JSON.stringify({ expected: 15, browser: browser.version(), results }, null, 2) + "\n");
+  await writeFile(resolve(evidence, "results.json"), JSON.stringify({ expected: expectedCount, browser: browser.version(), results }, null, 2) + "\n");
 }
-assert.equal(results.length, 15);
-assert.equal(results.filter(row => row.status === "PASS").length, 15);
+assert.equal(results.length, expectedCount);
+assert.equal(results.filter(row => row.status === "PASS").length, expectedCount);

@@ -425,16 +425,40 @@ class Smoke:
 
     def portfolio_summary_scope(self, path, doc):
         policy = self.design_contract["portfolioSummary"]
+        home_policy = self.design_contract["homeFeatured"]
         is_portfolio = self.content_path(path) == "/portfolio"
+        is_home = self.content_path(path) == "/modern"
         summary_tags = [(element.attrs.get("data-showcase-id"), element.attrs["data-case-summary"])
                         for element in doc.all() if "data-case-summary" in element.attrs]
         expected = [(item, "true") for item in self.contract["brandOrder"]] if is_portfolio else []
         self.check(f"{path} compact legacy cards scoped to Portfolio and reviewed order", expected, summary_tags)
+        expected_home = home_policy["legacyFeaturedIds"] + home_policy["approvedFeaturedIds"]
+        home_tags = [(element.attrs.get("data-showcase-id", element.attrs.get("data-featured-case-id")), element.attrs["data-home-case-summary"])
+                     for element in doc.all() if "data-home-case-summary" in element.attrs]
+        self.check(f"{path} concise cards scoped to Home and reviewed order", [(item, "true") for item in expected_home] if is_home else [], home_tags)
         featured_ids = [element.attrs["data-featured-case-id"] for element in doc.all() if "data-featured-case-id" in element.attrs]
-        self.check(f"{path} no fabricated unapproved catalog entries", policy["approvedFeaturedIds"] if is_portfolio else [], featured_ids)
+        self.check(f"{path} no fabricated unapproved catalog entries", policy["approvedFeaturedIds"] if is_portfolio else home_policy["approvedFeaturedIds"] if is_home else [], featured_ids)
         anchors = [(anchor.attrs.get("href"), anchor.text().strip()) for anchor in doc.all("a")]
         hub_labels = [text for href, text in anchors if href == policy["hubHref"]]
-        self.check(f"{path} full Showcase handoff is explicitly labelled and scoped", [policy["hubLabel"]] if is_portfolio else [], hub_labels)
+        self.check(f"{path} full Showcase handoff is explicitly labelled and scoped", [policy["hubLabel"]] if is_portfolio else [home_policy["hubLabel"]] if is_home else [], hub_labels)
+        if is_home:
+            self.check(f"{path} selective home case limit", True, len(expected_home) <= home_policy["maximumCases"])
+            sections = [element for element in doc.all("section") if element.attrs.get("id") == home_policy["sectionId"]]
+            self.check(f"{path} exactly one featured section", 1, len(sections))
+            if sections:
+                section = sections[0]
+                section_links = [(anchor.attrs.get("href", ""), anchor.text().strip()) for anchor in section.all("a")]
+                more = [urlsplit(urljoin(self.route_url(path), href)) for href, label in section_links if label == home_policy["moreLabel"]]
+                expected_more = self.base_path + self.presentation_href("/portfolio", path) + home_policy["portfolioHash"]
+                self.check(f"{path} same-style all-cases CTA within featured section", [expected_more], [url.path.rstrip("/") + "#" + url.fragment for url in more])
+                self.check(f"{path} Hub CTA inside featured section", [home_policy["hubLabel"]], [label for href, label in section_links if href == home_policy["hubHref"]])
+                self.check(f"{path} reviewed cards are within featured section", home_policy["legacyFeaturedIds"],
+                           [item.attrs["data-showcase-id"] for item in section.all("article") if "data-showcase-id" in item.attrs])
+            config = self.data["showcases"]
+            approved = {home_policy["hubHref"], *(entry["href"] for entry in config["websiteShowcases"] if entry["id"] in home_policy["legacyFeaturedIds"])}
+            hub = urlsplit(home_policy["hubHref"]).hostname
+            hub_destinations = [href for href, _ in anchors if href and urlsplit(urljoin(self.route_url(path), href)).hostname == hub]
+            self.check(f"{path} only reviewed Home Hub destinations", sorted(approved), sorted(set(hub_destinations)))
         if is_portfolio:
             approved = {policy["hubHref"], *policy["approvedHubUrls"]}
             hub = urlsplit(policy["hubHref"]).hostname
@@ -669,6 +693,12 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
             else:
                 detail = self.base_path + self.presentation_href("/portfolio/showcases/" + item_id, path)
                 self.check(f"{path} {item_id} internal detail link", True, detail in hrefs or detail + "/" in hrefs)
+                if content_path == "/modern":
+                    text = card.text()
+                    self.check(f"{path} {item_id} retains shared concise case copy and boundary", [],
+                               [value for value in [entry["title"], entry["category"], entry["summary"], entry["note"]] if value not in text])
+                    self.check(f"{path} {item_id} detailed highlights are not repeated in Home", [],
+                               [item.text().strip() for item in card.all("li") if item.text().strip() in entry["highlights"]])
                 if content_path == "/portfolio":
                     policy = self.design_contract["portfolioSummary"]
                     text = card.text()

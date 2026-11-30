@@ -232,6 +232,19 @@ export function getPortfolioAdditionalCases() {
     && (entry.approvedPublicUrl === null || !legacyUrls.has(entry.approvedPublicUrl)));
 }
 
+/** Keep reviewed legacy highlights, then add only ranked, evidenced public cases. */
+export function getHomeFeaturedCases() {
+  const legacy = content.portfolio.settings.featuredIds.flatMap(id => {
+    const entry = content.portfolio.websiteShowcases.find(showcase => showcase.id === id);
+    return entry && entry.href && entry.image && (entry.availability ?? "available") === "available" ? [entry] : [];
+  }).slice(0, 6);
+  const additional = getPortfolioAdditionalCases().filter(entry => entry.homepageRank !== null
+    && entry.image !== null && entry.approvedPublicUrl !== null
+    && (entry.status === "approved-demo" || entry.status === "released"))
+    .slice(0, Math.max(0, 6 - legacy.length));
+  return { legacy, additional };
+}
+
 export function getDesignService(id: string) {
   return content.services.categories.find((entry) => entry.id === id);
 }

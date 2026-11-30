@@ -1,7 +1,7 @@
 import "server-only";
 
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
-import { getDesignContent, getDesignProject, getPortfolioAdditionalCases } from "@/lib/design-collection/content";
+import { getDesignContent, getDesignProject, getHomeFeaturedCases, getPortfolioAdditionalCases } from "@/lib/design-collection/content";
 import { heritageDetailHref, heritageHref, heritagePageHref } from "./heritage-links";
 import { HeritageBadge, HeritageHero, HeritageLink, HeritageList, HeritageSection } from "./heritage-ui";
 import { HeritageChapters, HeritageFeaturedCaseEntry, HeritageInquiry, HeritagePlans, HeritageProcess, HeritageProjectEntry, HeritageServiceLinks, HeritageWebsiteEntry } from "./heritage-content-shared";
@@ -9,8 +9,8 @@ import { HeritageChapters, HeritageFeaturedCaseEntry, HeritageInquiry, HeritageP
 export { HeritageTechnicalProject, HeritageBrandShowcase } from "./heritage-content-details";
 
 export function HeritageHome() {
-  const { home, site, services, portfolio, contact } = getDesignContent();
-  const featured = portfolio.websiteShowcases.filter((entry) => portfolio.settings.featuredIds.some((id) => id === entry.id));
+  const { home, site, services, contact } = getDesignContent();
+  const { legacy, additional } = getHomeFeaturedCases();
   return <div className="htg-page" data-deferred-sections>
     <HeritageHero id="home-hero" title={home.hero.title} description={home.hero.description} eyebrow={home.hero.eyebrow}>
       <p className="htg-kicker" lang="en">READING INDEX</p>
@@ -26,7 +26,7 @@ export function HeritageHome() {
       <p lang="en">{site.slogan}</p>
       <HeritageList items={home.hero.serviceLabels} />
       <p className="htg-note">從數位入口到企業系統，以整合思維連結每個技術環節。</p>
-      <HeritageLink href={heritagePageHref("portfolio")}>查看作品展示</HeritageLink>
+      <HeritageLink href={heritagePageHref("portfolio")}>{websiteCopy.home.featuredWebsites.heroLink}</HeritageLink>
     </HeritageHero>
 
     <HeritageSection id="about" title={websiteCopy.home.introduction.title} eyebrow={websiteCopy.home.introduction.eyebrow}>
@@ -68,8 +68,14 @@ export function HeritageHome() {
     <HeritagePlans />
 
     <HeritageSection id="featured-websites" title={websiteCopy.home.featuredWebsites.title} eyebrow={websiteCopy.home.featuredWebsites.eyebrow} description={websiteCopy.home.featuredWebsites.description} variant="surface">
-      <div className="htg-stack">{featured.map((showcase, index) => <HeritageWebsiteEntry key={showcase.id} showcase={showcase} number={index + 1} />)}</div>
-      <HeritageLink href={heritagePageHref("portfolio", "website-cases")}>{websiteCopy.home.featuredWebsites.more}</HeritageLink>
+      <div className="htg-stack">
+        {legacy.map((showcase, index) => <HeritageWebsiteEntry key={showcase.id} showcase={showcase} number={index + 1} homeSummary />)}
+        {additional.map((entry) => <HeritageFeaturedCaseEntry key={entry.caseId} entry={entry} homeSummary />)}
+      </div>
+      <div className="htg-actions">
+        <HeritageLink href={heritagePageHref("portfolio", "website-cases")}>{websiteCopy.home.featuredWebsites.more}</HeritageLink>
+        <HeritageLink href="https://showcase.xplorekaleidoscope.com/">{websiteCopy.home.featuredWebsites.hubLink}</HeritageLink>
+      </div>
     </HeritageSection>
 
     <HeritageSection id="technologies" title={websiteCopy.home.technologies.title} eyebrow={websiteCopy.home.technologies.eyebrow} description={websiteCopy.home.technologies.description}>

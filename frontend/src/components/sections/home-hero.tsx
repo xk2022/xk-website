@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { homepageHero } from "@/config/homepage";
 import { inquiryAction } from "@/config/inquiry";
 import { siteConfig } from "@/config/site";
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 
 export function HomeHero() {
   return (
@@ -36,7 +37,7 @@ export function HomeHero() {
             {inquiryAction.description}
           </p>
           <Link href="/portfolio" aria-describedby="home-portfolio-note" className="type-body-sm mt-4 inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-secondary underline-offset-4 hover:underline">
-            查看作品展示 <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
+            {websiteCopy.home.featuredWebsites.heroLink} <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
           </Link>
           <p id="home-portfolio-note" className="type-caption mt-1 max-w-xl text-foreground">
             {homepageHero.portfolioNote}

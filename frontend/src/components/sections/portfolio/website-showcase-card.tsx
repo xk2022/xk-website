@@ -11,15 +11,16 @@ type WebsiteShowcaseCardProps = {
   showcase: WebsiteShowcase;
   headingLevel?: "h2" | "h3";
   summaryMode?: boolean;
+  homeSummary?: boolean;
 };
 
-export function WebsiteShowcaseCard({ showcase, headingLevel = "h3", summaryMode = false }: WebsiteShowcaseCardProps) {
+export function WebsiteShowcaseCard({ showcase, headingLevel = "h3", summaryMode = false, homeSummary = false }: WebsiteShowcaseCardProps) {
   const state = showcase.availability ?? "available";
   const hasDetail = showcase.kind === "brand-demo" && state === "available" && showcase.detail;
   const labels = websiteCopy.portfolio.caseSummary;
 
   return (
-    <article className="min-w-0" data-showcase-id={showcase.id} data-showcase-state={state} data-showcase-presentation={showcase.presentation} data-case-summary={summaryMode ? "true" : undefined}>
+    <article className="min-w-0" data-showcase-id={showcase.id} data-showcase-state={state} data-showcase-presentation={showcase.presentation} data-case-summary={summaryMode ? "true" : undefined} data-home-case-summary={homeSummary ? "true" : undefined}>
       <Card className="h-full gap-0 overflow-hidden p-0">
         {showcase.image ? <Image
           src={showcase.image.src}
@@ -51,7 +52,7 @@ export function WebsiteShowcaseCard({ showcase, headingLevel = "h3", summaryMode
           {summaryMode ? <dl className="type-body-sm space-y-4">
             <div><dt className="font-semibold text-primary">{labels.problem}</dt><dd className="mt-1 text-muted-foreground">{showcase.detail?.context ?? showcase.summary}</dd></div>
             <div><dt className="font-semibold text-primary">{labels.value}</dt><dd className="mt-1">{showcase.summary}</dd></div>
-          </dl> : showcase.highlights.length > 0 && <ul className="type-body-sm list-disc space-y-2 pl-5 text-muted-foreground">
+          </dl> : !homeSummary && showcase.highlights.length > 0 && <ul className="type-body-sm list-disc space-y-2 pl-5 text-muted-foreground">
             {showcase.highlights.map((highlight) => <li key={highlight} className="break-words">{highlight}</li>)}
           </ul>}
           <p className="type-body-sm break-words text-muted-foreground">{showcase.note}</p>
