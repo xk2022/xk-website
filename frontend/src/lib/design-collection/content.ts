@@ -12,6 +12,9 @@ import { contactPage, contactAvailability, contactServiceLinks } from "@/config/
 import { contactInquiry } from "@/config/contact-inquiry";
 import { inquiryAction, inquiryEmailTemplate } from "@/config/inquiry";
 import { quotationCatalog, quotationSources } from "@/config/quotation";
+import featuredCases from "@/config/content/featured-cases.json" with { type: "json" };
+import showcaseLinks from "@/config/content/showcase-link-contract.json" with { type: "json" };
+import { selectFeaturedCases } from "./featured-cases";
 
 type ReadonlyDto<T> = T extends readonly (infer Item)[]
   ? readonly ReadonlyDto<Item>[]
@@ -156,6 +159,10 @@ const content = copyReadonly({
   },
   portfolio: {
     page: portfolioPage,
+    featuredCases: selectFeaturedCases(featuredCases, showcaseLinks, {
+      solutions: solutionDefinitions.map(({ id }) => id),
+      services: serviceCategories.map(({ id }) => id),
+    }),
     projects: portfolioProjects.map(({ slug, title, category, type, summary, businessContext, challenges,
       proposedSolution, proposedArchitecture, plannedFeatures, futureFeatures, implementedFeatures,
       plannedTechnologies, futureTechnologies, implementedTechnologies, businessValue, status,

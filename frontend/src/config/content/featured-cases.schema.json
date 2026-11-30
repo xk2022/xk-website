@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Official featured case catalog v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "cases"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "cases": { "type": "array", "items": { "$ref": "#/$defs/case" } }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "status": { "enum": ["planned", "in-development", "approved-demo", "released", "archived"] },
+    "url": { "type": "string", "pattern": "^https://showcase\\.xplorekaleidoscope\\.com/(?:[a-z0-9]+(?:-[a-z0-9]+)*/)+$" },
+    "timestamp": { "type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$" },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalogId", "demoRefs"],
+      "properties": {
+        "catalogId": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "demoRefs": { "$ref": "#/$defs/ids" }
+      },
+      "if": { "properties": { "catalogId": { "type": "null" } } },
+      "then": { "properties": { "demoRefs": { "minItems": 1 } } }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "alt", "rights"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^/(?:images|brand)/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:png|jpe?g|webp|avif|svg)$" },
+        "alt": { "$ref": "#/$defs/text" },
+        "rights": { "$ref": "#/$defs/text" }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caseId", "title", "industry", "problemSummary", "valueSummary", "status", "visibility", "image", "relatedSolutionIds", "relatedServiceIds", "showcaseRef", "approvedPublicUrl", "verifiedAt", "homepageRank"],
+      "properties": {
+        "caseId": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/text" },
+        "industry": { "$ref": "#/$defs/text" },
+        "problemSummary": { "$ref": "#/$defs/text" },
+        "valueSummary": { "$ref": "#/$defs/text" },
+        "status": { "$ref": "#/$defs/status" },
+        "visibility": { "enum": ["draft", "public"] },
+        "image": { "anyOf": [{ "$ref": "#/$defs/image" }, { "type": "null" }] },
+        "relatedSolutionIds": { "$ref": "#/$defs/ids" },
+        "relatedServiceIds": { "$ref": "#/$defs/ids" },
+        "showcaseRef": { "anyOf": [{ "$ref": "#/$defs/reference" }, { "type": "null" }] },
+        "approvedPublicUrl": { "anyOf": [{ "$ref": "#/$defs/url" }, { "type": "null" }] },
+        "verifiedAt": { "anyOf": [{ "$ref": "#/$defs/timestamp" }, { "type": "null" }] },
+        "homepageRank": { "type": ["integer", "null"], "minimum": 1, "maximum": 6 }
+      }
+    }
+  }
+}

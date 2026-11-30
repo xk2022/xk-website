@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Approved public Showcase subset v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "sourceCommit", "entries"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "sourceCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["catalogId", "demoRefs", "status", "visibility", "url", "verifiedAt", "approval"],
+        "properties": {
+          "catalogId": { "anyOf": [{ "$ref": "featured-cases.schema.json#/$defs/id" }, { "type": "null" }] },
+          "demoRefs": { "$ref": "featured-cases.schema.json#/$defs/ids" },
+          "status": { "enum": ["approved-demo", "released"] },
+          "visibility": { "const": "public" },
+          "url": { "$ref": "featured-cases.schema.json#/$defs/url" },
+          "verifiedAt": { "$ref": "featured-cases.schema.json#/$defs/timestamp" },
+          "approval": { "$ref": "featured-cases.schema.json#/$defs/text" }
+        }
+      }
+    }
+  }
+}
