@@ -1,7 +1,7 @@
 import "server-only";
 
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
-import { getDesignContent, getDesignProject, getHomeFeaturedCases, getPortfolioAdditionalCases } from "@/lib/design-collection/content";
+import { getDesignContent, getDesignProject, getHomeFeaturedCases, getPortfolioAdditionalCases, getSolutionCaseRelations } from "@/lib/design-collection/content";
 import { luxuryDetailHref, luxuryHref, luxuryPageHref } from "./luxury-links";
 import { LuxuryBadge, LuxuryDisclosure, LuxuryHero, LuxuryLink, LuxurySection } from "./luxury-ui";
 import { LuxuryChapterLinks, LuxuryCooperation, LuxuryFeaturedCaseWork, LuxuryInquiry, LuxuryServiceLinks, LuxuryServicePlans, LuxuryTechnicalCard, LuxuryTextList, LuxuryWebsiteWork } from "./luxury-content-shared";
@@ -289,6 +289,8 @@ export function LuxurySolutions() {
         const reference = solutions.showcases.find(({ solutionId }) => solutionId === solution.id);
         const project = reference && getDesignProject(reference.slug);
         if (!reference || !project) throw new Error(`Missing Luxury related technical plan: ${solution.id}`);
+        const caseRelations = getSolutionCaseRelations(solution.id);
+        const caseCopy = websiteCopy.solutions.caseRelations;
         return <article key={solution.id} id={solution.anchor} aria-labelledby={`${solution.anchor}-title`} className="lx-story lx-stack" data-solution-status={solution.status}>
           <p lang="en">{solution.englishTitle}</p>
           <h3 id={`${solution.anchor}-title`}>{solution.title}</h3>
@@ -319,7 +321,6 @@ export function LuxurySolutions() {
           </LuxuryDisclosure>
           {solution.id === "digital-presence" && <div className="lx-note">
             <h4>品牌網站展示</h4>
-            <p>從{portfolio.websiteShowcases.filter((showcase) => portfolio.settings.featuredIds.some((id) => id === showcase.id)).map(({ title }) => title).join("、")}的品牌展示，了解品牌故事、商品資訊與企業介紹的網站呈現；網站範例則提供不同主題的版面參考。</p>
             <div className="lx-actions">
               <LuxuryLink href={luxuryPageHref("portfolio", "website-cases")}>查看展示案例</LuxuryLink>
               <LuxuryLink href={luxuryPageHref("portfolio", "website-samples")}>瀏覽網站範例</LuxuryLink>
@@ -331,6 +332,19 @@ export function LuxurySolutions() {
             <LuxuryBadge>{portfolio.page.statusLabels[project.status]}</LuxuryBadge>
             <LuxuryLink href={luxuryDetailHref("technical-project", project.slug)}>{project.title}</LuxuryLink>
           </div>
+          <section className="lx-stack" data-solution-case-group={solution.id} aria-labelledby={`${solution.anchor}-cases-title`}>
+            <h4 id={`${solution.anchor}-cases-title`}>{caseCopy.title}</h4>
+            {!caseRelations.some((entry) => entry.kind !== "candidate") && <p className="lx-note">{caseCopy.pending}</p>}
+            {caseRelations.length > 0 && <ul className="lx-stack">{caseRelations.map((entry) => <li key={entry.caseId} className="lx-stack" data-solution-case-id={entry.caseId} data-solution-case-kind={entry.kind}>
+              <h5>{entry.title}</h5>
+              <LuxuryBadge>{entry.statusLabel}</LuxuryBadge>
+              <p>{entry.summary}</p>
+              {entry.kind !== "candidate" && (entry.detailSlug || entry.showcaseUrl) && <div className="lx-actions">
+                {entry.detailSlug && <LuxuryLink href={luxuryDetailHref("brand-showcase", entry.detailSlug)} aria-label={`${caseCopy.detail}：${entry.title}`}>{caseCopy.detail}</LuxuryLink>}
+                {entry.showcaseUrl && <LuxuryLink href={entry.showcaseUrl} aria-label={`${caseCopy.hub}：${entry.title}`}>{caseCopy.hub}</LuxuryLink>}
+              </div>}
+            </li>)}</ul>}
+          </section>
           <LuxuryLink href={luxuryHref(solution.cta.href)} aria-label={`${solution.cta.label}：${solution.title}`}>{solution.cta.label}</LuxuryLink>
         </article>;
       })}</div>

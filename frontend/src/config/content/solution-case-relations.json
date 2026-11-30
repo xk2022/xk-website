@@ -1,0 +1,23 @@
+{
+  "legacy": [
+    { "solutionId": "digital-presence", "caseId": "march-tangbao", "serviceIds": ["website-development"] },
+    { "solutionId": "digital-presence", "caseId": "hongjia-birdnest", "serviceIds": ["website-development"] },
+    { "solutionId": "digital-presence", "caseId": "honest-diecut", "serviceIds": ["website-development"] }
+  ],
+  "candidates": [
+    { "caseId": "xk-shop", "title": "XK SHOP｜品牌電商營運平台", "summary": "自主產品的電商流程規劃；尚未核准階段 Demo 或代表圖。", "relations": [
+      { "solutionId": "enterprise-management", "serviceIds": ["java-enterprise"] },
+      { "solutionId": "system-integration", "serviceIds": ["system-integration"] }
+    ] },
+    { "caseId": "little-me-shop", "title": "Little Me｜服飾電商情境", "summary": "探索商城、商品規格與店主管理的應用情境；跨系統驗收與案例關聯待核准。", "relations": [
+      { "solutionId": "enterprise-management", "serviceIds": ["java-enterprise"] }
+    ] },
+    { "caseId": "logistics", "title": "XK Logistics｜貨運物流管理", "summary": "以運輸管理、派車與資料銜接為討論方向；本方案關聯待核准，不代表正式導入。", "relations": [
+      { "solutionId": "enterprise-management", "serviceIds": ["java-enterprise"] },
+      { "solutionId": "system-integration", "serviceIds": ["system-integration"] }
+    ] },
+    { "caseId": "rotaract", "title": "Rotaract｜組織治理平台", "summary": "以組織管理、角色與治理流程為展示方向；本方案關聯待核准。", "relations": [
+      { "solutionId": "enterprise-management", "serviceIds": ["java-enterprise"] }
+    ] }
+  ]
+}

@@ -15,6 +15,10 @@ import { quotationCatalog, quotationSources } from "@/config/quotation";
 import featuredCases from "@/config/content/featured-cases.json" with { type: "json" };
 import showcaseLinks from "@/config/content/showcase-link-contract.json" with { type: "json" };
 import { selectFeaturedCases } from "./featured-cases";
+import relationInput from "@/config/content/solution-case-relations.json" with { type: "json" };
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
+import { buildSolutionCaseRelations } from "./solution-case-relations";
+import type { SolutionId } from "@/config/solutions";
 
 type ReadonlyDto<T> = T extends readonly (infer Item)[]
   ? readonly ReadonlyDto<Item>[]
@@ -222,6 +226,17 @@ export type DesignContent = typeof content;
 /** One style-neutral, immutable snapshot; hrefs retain their original destinations. */
 export function getDesignContent(): DesignContent {
   return content;
+}
+
+const solutionCaseRelations = copyReadonly(buildSolutionCaseRelations(
+  relationInput, content.solutions.definitions, content.portfolio.websiteShowcases,
+  content.portfolio.featuredCases,
+  { candidate: websiteCopy.solutions.caseRelations.candidate, presentation: content.portfolio.presentationLabels,
+    approvedStatus: websiteCopy.portfolio.caseSummary.approvedStatus },
+));
+
+export function getSolutionCaseRelations(solutionId: SolutionId) {
+  return solutionCaseRelations[solutionId] ?? [];
 }
 
 /** Keep existing published detail identities; new approved rows must not duplicate legacy cards. */

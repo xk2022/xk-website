@@ -13,7 +13,7 @@
     "test:fonts": "node scripts/test-font-assets.mjs",
     "build:pages": "node scripts/build-github-pages.mjs",
     "test:smoke": "python3 scripts/smoke-website.py",
-    "test:design-collection": "node --import ./scripts/register-test-aliases.mjs scripts/test-design-collection-routes.mjs && node --import ./scripts/register-test-aliases.mjs scripts/test-design-collection-metadata.mjs && node --import ./scripts/register-test-aliases.mjs scripts/test-design-collection-content.mjs && node --import ./scripts/register-test-aliases.mjs scripts/test-design-collection-contracts.mjs && node --import ./scripts/register-test-aliases.mjs scripts/test-design-collection-navigation.mjs && node --import ./scripts/register-test-aliases.mjs scripts/test-featured-cases.mjs"
+    "test:design-collection": "node --import ./scripts/register-test-aliases.mjs scripts/test-design-collection-routes.mjs && node --import ./scripts/register-test-aliases.mjs scripts/test-design-collection-metadata.mjs && node --import ./scripts/register-test-aliases.mjs scripts/test-design-collection-content.mjs && node --import ./scripts/register-test-aliases.mjs scripts/test-design-collection-contracts.mjs && node --import ./scripts/register-test-aliases.mjs scripts/test-design-collection-navigation.mjs && node --import ./scripts/register-test-aliases.mjs scripts/test-featured-cases.mjs && node --import ./scripts/register-test-aliases.mjs scripts/test-solution-case-relations.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

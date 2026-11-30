@@ -1,7 +1,7 @@
 import "server-only";
 
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
-import { getDesignContent, getDesignProject, getHomeFeaturedCases, getPortfolioAdditionalCases } from "@/lib/design-collection/content";
+import { getDesignContent, getDesignProject, getHomeFeaturedCases, getPortfolioAdditionalCases, getSolutionCaseRelations } from "@/lib/design-collection/content";
 import { heritageDetailHref, heritageHref, heritagePageHref } from "./heritage-links";
 import { HeritageBadge, HeritageHero, HeritageLink, HeritageList, HeritageSection } from "./heritage-ui";
 import { HeritageChapters, HeritageFeaturedCaseEntry, HeritageInquiry, HeritagePlans, HeritageProcess, HeritageProjectEntry, HeritageServiceLinks, HeritageWebsiteEntry } from "./heritage-content-shared";
@@ -342,6 +342,8 @@ export function HeritageSolutions() {
         const reference = solutions.showcases.find(({ solutionId }) => solutionId === solution.id);
         const project = reference ? getDesignProject(reference.slug) : undefined;
         if (!reference || !project) throw new Error(`Missing Heritage solution plan: ${solution.id}`);
+        const caseRelations = getSolutionCaseRelations(solution.id);
+        const caseCopy = websiteCopy.solutions.caseRelations;
         return <article key={solution.id} id={solution.anchor} className="htg-editorial-card" aria-labelledby={`${solution.anchor}-title`} data-solution-status={solution.status}>
           <div className="htg-detail-layout">
             <div className="htg-stack">
@@ -376,7 +378,6 @@ export function HeritageSolutions() {
               <HeritageServiceLinks ids={solution.serviceIds} />
               {solution.id === "digital-presence" && <div className="htg-note">
                 <h4>品牌網站展示</h4>
-                <p>從{portfolio.websiteShowcases.filter((showcase) => portfolio.settings.featuredIds.some((id) => id === showcase.id)).map(({ title }) => title).join("、")}的品牌展示，了解品牌故事、商品資訊與企業介紹的網站呈現；網站範例則提供不同主題的版面參考。</p>
                 <div className="htg-actions">
                   <HeritageLink href={heritagePageHref("portfolio", "website-cases")}>查看展示案例</HeritageLink>
                   <HeritageLink href={heritagePageHref("portfolio", "website-samples")}>瀏覽網站範例</HeritageLink>
@@ -390,6 +391,19 @@ export function HeritageSolutions() {
               </div>
             </div>
           </div>
+          <section className="htg-stack htg-rule" data-solution-case-group={solution.id} aria-labelledby={`${solution.anchor}-cases-title`}>
+            <h4 id={`${solution.anchor}-cases-title`}>{caseCopy.title}</h4>
+            {!caseRelations.some((entry) => entry.kind !== "candidate") && <p className="htg-note">{caseCopy.pending}</p>}
+            {caseRelations.length > 0 && <ul className="htg-stack">{caseRelations.map((entry) => <li key={entry.caseId} className="htg-stack" data-solution-case-id={entry.caseId} data-solution-case-kind={entry.kind}>
+              <h5>{entry.title}</h5>
+              <HeritageBadge>{entry.statusLabel}</HeritageBadge>
+              <p>{entry.summary}</p>
+              {entry.kind !== "candidate" && (entry.detailSlug || entry.showcaseUrl) && <div className="htg-actions">
+                {entry.detailSlug && <HeritageLink href={heritageDetailHref("brand-showcase", entry.detailSlug)} aria-label={`${caseCopy.detail}：${entry.title}`}>{caseCopy.detail}</HeritageLink>}
+                {entry.showcaseUrl && <HeritageLink href={entry.showcaseUrl} aria-label={`${caseCopy.hub}：${entry.title}`}>{caseCopy.hub}</HeritageLink>}
+              </div>}
+            </li>)}</ul>}
+          </section>
           <div className="htg-actions">
             <HeritageLink href={heritageHref(solution.cta.href)} aria-label={`${solution.title}：${solution.cta.label}`}>{solution.cta.label}</HeritageLink>
           </div>

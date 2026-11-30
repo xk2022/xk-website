@@ -20,3 +20,7 @@
 | OW003-05 | Chrome 五寬、鍵盤、axe、圖片與效能樣本、實際首頁 CTA | PENDING：PR CI 30 組（15 首頁及 15 Portfolio 回歸），結果以精確 head CI、log、artifact 記錄在同 PR；本機缺 Chromium 仍不冒稱通過 |
 
 全部本機長命令經 runner 取得真實退出回執；原資料允許／限制不改。PR CI、合併、main deployment 分開記錄，OW-003 未取得合併／部署授權。回復可 revert PR，既有 Portfolio、來源資料、網域及原公開路徑不受影響。
+
+## 2026-11-30 遠端補記（追加）
+
+PR #55 head `2d89cc655c2669aa7d7058a2c96dd13c77338d30`，[CI run 46340948788](https://github.com/xk2022/xk-website/actions/runs/46340948788) 全過。實際 Chromium 30/30 PASS（首頁 15、Portfolio 15），axe 預設／展開共 60 次、零 violations；24 rows 有 color-contrast incomplete，保留人工待判讀。首頁 DCL 26.9–40.9 ms、load 104.9–128.7 ms、3–4 img resources、解碼 5–69 ms，僅為診斷而非基準。證據 [artifact 15341852549](https://github.com/xk2022/xk-website/actions/runs/46340948788/artifacts/15341852549) 包含 12 張截圖及 results.json，SHA256 `93c13461017fc39736e14820fdfd453da5243813802e88f71bdb1ae70603af78`。使用者指示執行上一輪明確建議的下一步，PR 已合併為 `72c2f8d6581c1932530a940c2e991cecd2ac8d34`；初始 pending 與未授權敘述為原時點，不改寫歷史。

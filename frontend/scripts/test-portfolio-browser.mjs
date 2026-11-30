@@ -23,7 +23,8 @@ const widths = [320, 375, 768, 1440, 1920];
 const ids = ["march-tangbao", "hongjia-birdnest", "yupinyuan-bento", "campaign-website-design", "honest-diecut", "qiangang-windows"];
 const homePolicy = designContract.homeFeatured;
 const homeIds = homePolicy.legacyFeaturedIds;
-const pageKinds = ["portfolio", "home"];
+const pageKinds = ["portfolio", "home", "solutions"];
+const solutionPolicy = designContract.solutionCases;
 const expectedCount = styles.length * widths.length * pageKinds.length;
 const results = [];
 const browser = await chromium.launch({ headless: true });
@@ -37,9 +38,10 @@ try {
       page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
       const row = { style: style.id, pageKind, width, status: "FAIL", checks: [], errors };
       const isHome = pageKind === "home";
-      const screenshotName = `${isHome ? "home-" : ""}${style.id}-${width}`;
+      const isSolutions = pageKind === "solutions";
+      const screenshotName = `${isHome ? "home-" : isSolutions ? "solutions-" : ""}${style.id}-${width}`;
       try {
-        const route = isHome ? (style.prefix || "/modern") + "/" : style.prefix + "/portfolio/";
+        const route = isHome ? (style.prefix || "/modern") + "/" : style.prefix + (isSolutions ? "/solutions/" : "/portfolio/");
         const response = await page.goto(new URL(route, origin).href, { waitUntil: "networkidle" });
         assert.equal(response.status(), 200);
         await page.evaluate(() => document.fonts.ready);
@@ -48,6 +50,57 @@ try {
         assert.equal(await main.count(), 1);
         assert.equal(await main.locator("h1").count(), 1);
         assert.equal(await page.locator("footer").count(), 1);
+        let more;
+        let solutionDetail;
+        if (isSolutions) {
+          assert.equal(await main.locator("[data-case-summary], [data-home-case-summary], [data-featured-case-id]").count(), 0);
+          for (const id of designContract.semanticAnchors.solutions) assert.equal(await main.locator(`[id="${id}"]`).count() + (id === "main-content" && await main.getAttribute("id") === id ? 1 : 0), 1, `missing semantic Solutions anchor ${id}`);
+          const groups = main.locator("[data-solution-case-group]");
+          assert.deepEqual(await groups.evaluateAll(items => items.map(item => item.getAttribute("data-solution-case-group"))), Object.keys(solutionPolicy.groups));
+          for (const [id, expected] of Object.entries(solutionPolicy.groups)) {
+            const article = main.locator(`#solution-${id}`);
+            const group = article.locator(`[data-solution-case-group="${id}"]`);
+            assert.equal(await group.count(), 1);
+            assert.ok(await group.getByRole("heading", { name: solutionPolicy.heading, exact: true }).isVisible());
+            assert.deepEqual(await group.locator("[data-solution-case-id]").evaluateAll(items => items.map(item => [item.getAttribute("data-solution-case-id"), item.getAttribute("data-solution-case-kind")])), expected.map(row => [row.id, row.kind]));
+            if (expected.every(({ kind }) => kind === "candidate")) assert.ok(await group.getByText(solutionPolicy.emptyLabel, { exact: true }).isVisible());
+            for (const entry of expected) {
+              const card = group.locator(`[data-solution-case-id="${entry.id}"]`);
+              await card.scrollIntoViewIfNeeded();
+              if (entry.kind === "candidate") {
+                assert.ok(await card.getByText(solutionPolicy.candidateLabel, { exact: true }).isVisible());
+                assert.equal(await card.locator("a, button").count(), 0);
+              } else {
+                const detail = card.getByRole("link", { name: /查看案例摘要/ });
+                const external = card.getByRole("link", { name: /查看 Showcase/ });
+                assert.equal(new URL(await detail.getAttribute("href"), origin).pathname.replace(/\/$/, ""), `${style.prefix}/portfolio/showcases/${entry.id}`);
+                assert.equal(await external.getAttribute("href"), entry.hubHref);
+                await detail.focus();
+                assert.ok(await detail.evaluate(element => element === document.activeElement));
+                await external.focus();
+                assert.ok(await external.evaluate(element => element === document.activeElement));
+                if (!solutionDetail) solutionDetail = detail;
+              }
+            }
+            const homePath = style.prefix || "/modern";
+            const inquiry = article.locator('a[href]').filter({ hasText: /討論.*需求/ });
+            assert.equal(await inquiry.count(), 1);
+            const destination = new URL(await inquiry.getAttribute("href"), origin);
+            assert.equal(destination.pathname.replace(/\/$/, ""), homePath);
+            assert.equal(destination.hash, "#contact");
+            await inquiry.focus();
+            assert.ok(await inquiry.evaluate(element => element === document.activeElement));
+          }
+          const reviewedLinks = Object.values(solutionPolicy.groups).flat().filter(({ kind }) => kind === "legacy").map(({ hubHref }) => hubHref).sort();
+          assert.deepEqual(await main.locator('a[href^="https://showcase.xplorekaleidoscope.com/"]').evaluateAll(items => items.map(item => item.getAttribute("href")).sort()), reviewedLinks);
+          // No new preview images are rendered in this case index; check actual page images.
+          for (const image of await main.locator("img").all()) {
+            await image.scrollIntoViewIfNeeded();
+            await image.evaluate(async img => { await img.decode(); if (!img.naturalWidth) throw new Error("undecoded image"); });
+          }
+          row.checks.push("frame", "four reviewed solution groups and anchors", "candidate no-link gates", "same-style detail and inquiry focus", "original Hub destinations");
+        } else {
+        assert.equal(await main.locator("[data-solution-case-group], [data-solution-case-id]").count(), 0);
         const caseIds = isHome ? homeIds : ids;
         const marker = isHome ? "data-home-case-summary" : "data-case-summary";
         const otherMarker = isHome ? "data-case-summary" : "data-home-case-summary";
@@ -57,7 +110,6 @@ try {
         const hubLabel = isHome ? homePolicy.hubLabel : "探索完整 Showcase";
         const hubHref = homePolicy.hubHref;
         assert.equal(await main.getByRole("link", { name: hubLabel, exact: true }).getAttribute("href"), hubHref);
-        let more;
         if (isHome) {
           const section = main.locator(`#${homePolicy.sectionId}`);
           assert.equal(await section.count(), 1);
@@ -97,6 +149,7 @@ try {
           const navigation = performance.getEntriesByType("navigation")[0];
           return { domContentLoadedMs: navigation.domContentLoadedEventEnd, loadMs: navigation.loadEventEnd, resourceTransferBytes: performance.getEntriesByType("resource").reduce((total, entry) => total + entry.transferSize, 0), imageResourceCount: performance.getEntriesByType("resource").filter(entry => entry.initiatorType === "img").length };
         });
+        }
         await page.evaluate(() => scrollTo(0, 0));
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         assert.ok(overflow <= 1, `horizontal overflow ${overflow}px`);
@@ -124,7 +177,7 @@ try {
         assert.deepEqual(audit.violations, []);
         // Exercise native disclosures by keyboard, leaving their content available for audit.
         const summaries = main.locator("details > summary");
-        if (!isHome) assert.ok(await summaries.count() >= 3);
+        if (pageKind === "portfolio") assert.ok(await summaries.count() >= 3);
         for (const summary of await summaries.all()) {
           await summary.focus();
           await page.keyboard.press("Enter");
@@ -151,6 +204,16 @@ try {
           ]);
           await page.locator("#website-cases").waitFor({ state: "attached" });
           row.checks.push("keyboard all-cases CTA reached actual same-style anchored portfolio");
+        } else if (isSolutions) {
+          assert.ok(solutionDetail);
+          await solutionDetail.focus();
+          assert.ok(await solutionDetail.evaluate(element => element === document.activeElement));
+          await Promise.all([
+            page.waitForURL(url => url.pathname.replace(/\/$/, "") === style.prefix + "/portfolio/showcases/march-tangbao"),
+            page.keyboard.press("Enter"),
+          ]);
+          await page.locator("#showcase-overview").waitFor({ state: "attached" });
+          row.checks.push("keyboard representative CTA reached actual same-style detail page");
         }
         row.status = "PASS";
       } catch (error) {
