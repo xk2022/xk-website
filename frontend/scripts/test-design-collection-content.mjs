@@ -16,6 +16,7 @@ import * as contactInquiry from "../src/config/contact-inquiry.ts";
 import * as inquiry from "../src/config/inquiry.ts";
 import * as quotation from "../src/config/quotation.ts";
 import websiteCopy from "../src/config/content/website-copy.json" with { type: "json" };
+import designContract from "./fixtures/design-collection-contract.json" with { type: "json" };
 
 // Capture sources, including Lucide objects, before the adapter is evaluated.
 const originalState = new Map();
@@ -39,6 +40,7 @@ const {
   getDesignSolution,
   getDesignProject,
   getDesignWebsiteShowcase,
+  getPortfolioAdditionalCases,
 } = await import("../src/lib/design-collection/content.ts");
 const content = getDesignContent();
 
@@ -67,6 +69,20 @@ test("OW005-10: all styles share the readonly, initially empty approved featured
   assert.deepEqual(getDesignContent().portfolio.featuredCases, []);
   assert.ok(Object.isFrozen(getDesignContent().portfolio.featuredCases));
   assert.deepEqual(content.portfolio.settings.featuredIds, ["march-tangbao", "hongjia-birdnest", "honest-diecut"]);
+});
+
+test("OW002-01: all three portfolios use the reviewed case summary labels and current empty catalogue", () => {
+  const policy = designContract.portfolioSummary;
+  const labels = websiteCopy.portfolio.caseSummary;
+  assert.deepEqual([labels.problem, labels.value, labels.solution, labels.showcase, labels.servicePreview, labels.hubLink],
+    [policy.problemLabel, policy.valueLabel, policy.solutionLabel, policy.legacyShowcaseLabel, policy.campaignLabel, policy.hubLabel]);
+  assert.deepEqual(getPortfolioAdditionalCases().map(({ caseId }) => caseId), policy.approvedFeaturedIds);
+  assert.equal(content.portfolio.page.hero.title, websiteCopy.portfolio.hero.title);
+  assert.deepEqual(content.portfolio.websiteShowcases.filter(({ kind }) => kind === "brand-demo").map(({ id }) => id), brandIds);
+  for (const showcase of content.portfolio.websiteShowcases.filter(({ kind }) => kind === "brand-demo")) {
+    assert.ok(showcase.detail?.context?.trim());
+    assert.ok(showcase.summary.trim() && showcase.note.trim());
+  }
 });
 
 test("DC-CONTENT-25: primary page copy is shared through the style-neutral JSON contract", () => {

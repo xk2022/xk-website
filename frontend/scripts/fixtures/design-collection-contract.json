@@ -15,7 +15,7 @@
     },
     "pageLabels": {
       "home": "首頁", "about": "關於 XK", "services": "服務項目", "solutions": "解決方案",
-      "portfolio": "作品展示", "contact": "聯絡我們", "quotation": "方案試算"
+      "portfolio": "精選案例", "contact": "聯絡我們", "quotation": "方案試算"
     }
   },
   "heritageLogos": {
@@ -26,6 +26,23 @@
   "namespace": "/design-collection",
   "technicalProjectSlugs": ["corporate-website", "enterprise-management", "integration-hub"],
   "brandShowcaseSlugs": ["march-tangbao", "hongjia-birdnest", "yupinyuan-bento", "campaign-website-design", "honest-diecut", "qiangang-windows"],
+  "portfolioSummary": {
+    "problemLabel": "商業需求",
+    "valueLabel": "展示價值",
+    "solutionLabel": "了解方案",
+    "legacyShowcaseLabel": "查看 Showcase",
+    "campaignLabel": "開啟服務預覽",
+    "hubHref": "https://showcase.xplorekaleidoscope.com/",
+    "hubLabel": "探索完整 Showcase",
+    "approvedFeaturedIds": [],
+    "approvedHubUrls": [
+      "https://showcase.xplorekaleidoscope.com/march-tangbao/",
+      "https://showcase.xplorekaleidoscope.com/hongjia-birdnest/",
+      "https://showcase.xplorekaleidoscope.com/yupinyuan-bento/",
+      "https://showcase.xplorekaleidoscope.com/honest/",
+      "https://showcase.xplorekaleidoscope.com/qiangang-windows/"
+    ]
+  },
   "contentPageKeys": ["home", "about", "services", "solutions", "portfolio", "technical-project", "brand-showcase", "contact", "quotation"],
   "semanticAnchors": {
     "home": ["main-content", "about", "brand", "services", "service-plans", "featured-websites", "technologies", "why-xk", "solutions", "contact", "service-website-development", "service-java-enterprise", "service-system-integration", "service-ai-solutions", "service-maintenance"],

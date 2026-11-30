@@ -220,6 +220,56 @@ function verifyScopedNavigation(html, path, label) {
   assert.deepEqual(footerPaths, expectedFooter.sort(), `${label} Footer must list exactly current-style pages and the root gateway, without other styles or the Gallery.`);
   const gatewayLinks = footerLinks.filter((link) => internalPath(link) === designContract.gatewayPath);
   assert.deepEqual(gatewayLinks.map(({ text, url }) => [text, url.search, url.hash]), [[designContract.navigationScope.gatewayLabel, "", ""]], `${label} Footer must contain one explicitly labelled root gateway link.`);
+  const portfolioPath = styleRoutes.find(({ pageKey }) => pageKey === "portfolio").path;
+  for (const [landmark, links] of [["Header", landmarkLinks("header").filter(sameSite)], ["Footer", footerLinks]]) {
+    const portfolioLinks = links.filter((link) => internalPath(link) === portfolioPath);
+    assert.ok(portfolioLinks.length > 0 && portfolioLinks.every(({ text }) => text === designContract.navigationScope.pageLabels.portfolio), `${label} ${landmark} must label its existing Portfolio route as 精選案例.`);
+  }
+}
+
+// OW-002 keeps all current approved pages. Only the three Portfolio landing
+// pages acquire the concise case cards and the full-Hub handoff.
+function verifyPortfolioSummaryScope(html, pagePath, contentPath, label) {
+  const markup = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+  const policy = designContract.portfolioSummary;
+  const isPortfolio = contentPath === "/portfolio";
+  const tags = markup.match(/<[a-z][\w-]*\b[^>]*>/gi) ?? [];
+  const summaryTags = tags.filter(tag => tagAttribute(tag, "data-case-summary") !== undefined);
+  assert.deepEqual(summaryTags.map(tag => [tagAttribute(tag, "data-showcase-id"), tagAttribute(tag, "data-case-summary")]), isPortfolio ? showcaseContract.brandOrder.map(id => [id, "true"]) : [], `${label} compact legacy cards must appear only on Portfolio, in the reviewed order.`);
+  assert.deepEqual(tags.map(tag => tagAttribute(tag, "data-featured-case-id")).filter(id => id !== undefined), isPortfolio ? policy.approvedFeaturedIds : [], `${label} must not fabricate unapproved catalog entries.`);
+  const anchors = [...markup.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map(([tag, content]) => ({
+    href: decodePublicText(tagAttribute(tag, "href") ?? ""),
+    text: decodePublicText(content.replace(/<[^>]*>/g, "")).trim(),
+  }));
+  const hubLinks = anchors.filter(({ href }) => href === policy.hubHref);
+  assert.deepEqual(hubLinks.map(({ text }) => text), isPortfolio ? [policy.hubLabel] : [], `${label} complete Showcase handoff must be explicitly labelled and scoped to Portfolio.`);
+  if (isPortfolio) {
+    const approved = new Set([policy.hubHref, ...policy.approvedHubUrls]);
+    const hubDestinations = anchors.filter(({ href }) => {
+      try { return new URL(href, siteConfig.url).hostname === new URL(policy.hubHref).hostname; } catch { return false; }
+    }).map(({ href }) => href);
+    assert.ok(hubDestinations.every(href => approved.has(href)), `${label} must not invent a Showcase classification or case URL.`);
+    assert.deepEqual([...new Set(hubDestinations)].sort(), [...approved].sort(), `${label} must retain all six reviewed Hub destinations.`);
+    for (const id of showcaseContract.brandOrder) {
+      const card = [...markup.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(([article]) => article)
+        .find(article => tagAttribute(article.match(/^<article\b[^>]*>/)?.[0], "data-showcase-id") === id);
+      assert.ok(card, `${label} missing compact case ${id}.`);
+      const entry = websiteShowcases.find(({ id: entryId }) => entryId === id);
+      const plainText = decodePublicText(card.replace(/<[^>]*>/g, ""));
+      for (const text of [policy.problemLabel, policy.valueLabel, entry.summary, entry.note]) {
+        assert.ok(plainText.includes(text), `${label} ${id} must retain business summary and public boundaries: ${text}.`);
+      }
+      assert.ok([entry.detail?.context, entry.detail?.audience].some(text => text && plainText.includes(text)), `${label} ${id} business need must use existing supported context or audience.`);
+      const cardLinks = [...card.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map(([tag, content]) => ({
+        href: decodePublicText(tagAttribute(tag, "href") ?? ""),
+        text: decodePublicText(content.replace(/<[^>]*>/g, "")).trim(),
+      }));
+      const solution = basePath + presentationHref("/solutions", pagePath);
+      assert.deepEqual(cardLinks.filter(({ text }) => text === policy.solutionLabel).map(({ href }) => href.replace(/\/$/, "")), [solution], `${label} ${id} must provide one same-style solution CTA.`);
+      const externalLabel = id === "campaign-website-design" ? policy.campaignLabel : policy.legacyShowcaseLabel;
+      assert.deepEqual(cardLinks.filter(({ text }) => text === externalLabel).map(({ href }) => href), [entry.href], `${label} ${id} must keep the reviewed external destination with an accurate CTA.`);
+    }
+  }
 }
 
 function verifyMailtoHref(href, label) {
@@ -494,6 +544,10 @@ assert.ok(websiteShowcases.filter(({ kind }) => kind === "brand-demo").every(({ 
 assert.deepEqual(Object.fromEntries(websiteShowcases.map(({ id, presentation }) => [id, presentation])), showcaseContract.presentationById, "Showcase presentation classifications must match the reviewed fixture.");
 assert.deepEqual(showcaseSettings.brandOrder, showcaseContract.brandOrder, "The configured brand order must match the reviewed fixture.");
 assert.deepEqual(showcaseSettings.featuredIds, showcaseContract.featuredIds, "Featured showcases must match the independently reviewed selection.");
+const approvedFeatured = JSON.parse(readFileSync(join(root, "src/config/content/featured-cases.json"), "utf8"));
+const approvedShowcaseLinks = JSON.parse(readFileSync(join(root, "src/config/content/showcase-link-contract.json"), "utf8"));
+assert.deepEqual(approvedFeatured.cases.map(({ caseId }) => caseId), designContract.portfolioSummary.approvedFeaturedIds, "OW-002 must not introduce unapproved public catalog entries.");
+assert.deepEqual(approvedShowcaseLinks.entries, [], "OW-002 must not introduce unapproved Showcase link entries.");
 assert.deepEqual(showcaseSeoPages.map(({ path }) => path), expectedShowcasePaths, "Brand detail SEO pages must match all approved brand IDs.");
 assert.deepEqual(portfolioPages.slice(1).map(({ pagePath }) => pagePath.split("/").at(-1)), showcaseContract.technicalPlanSlugs, "Retain the three original technical plan routes.");
 const expectedPublicPaths = [...showcaseContract.existingPublicPaths, ...expectedShowcasePaths, quotationContract.path, designContract.collectionRoute.path, ...presentationRoutes.map(({ path }) => path), ...(privacyApproved ? ["/privacy"] : [])];
@@ -529,6 +583,7 @@ for (const [relativePath, pagePath, label] of exportedPages) {
   assert.equal(tagAttribute(html.match(/<html\b[^>]*>/)?.[0], "lang"), "zh-TW", `${label} HTML language is incorrect.`);
   verifyReferencedAssets(html, pagePath, label);
   verifySeoMetadata(html, getSeoPage(pagePath || "/"), label);
+  verifyPortfolioSummaryScope(html, pagePath, contentPath, label);
   if (!pagePath) {
     const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
     assert.doesNotMatch(visible, /<(?:header|footer|form|input|textarea|select)\b/i, "Gateway has no website chrome or forms.");

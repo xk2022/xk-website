@@ -417,6 +417,30 @@ class Smoke:
         self.check(f"{path} Footer lists only current-style routes plus root gateway", sorted(expected_footer), sorted({internal_path(url) for url, _ in footer_links}))
         gateway_links = [(text, url.query, url.fragment) for url, text in footer_links if internal_path(url) == self.design_contract["gatewayPath"]]
         self.check(f"{path} Footer has one explicitly labelled root gateway link", [(policy["gatewayLabel"], "", "")], gateway_links)
+        portfolio_path = next(route["path"] for route in style_routes if route["pageKey"] == "portfolio")
+        for landmark, links in [("Header", header_links), ("Footer", footer_links)]:
+            labels = [text for url, text in links if internal_path(url) == portfolio_path]
+            self.check(f"{path} {landmark} renames the existing Portfolio route", True,
+                       bool(labels) and all(text == policy["pageLabels"]["portfolio"] for text in labels))
+
+    def portfolio_summary_scope(self, path, doc):
+        policy = self.design_contract["portfolioSummary"]
+        is_portfolio = self.content_path(path) == "/portfolio"
+        summary_tags = [(element.attrs.get("data-showcase-id"), element.attrs["data-case-summary"])
+                        for element in doc.all() if "data-case-summary" in element.attrs]
+        expected = [(item, "true") for item in self.contract["brandOrder"]] if is_portfolio else []
+        self.check(f"{path} compact legacy cards scoped to Portfolio and reviewed order", expected, summary_tags)
+        featured_ids = [element.attrs["data-featured-case-id"] for element in doc.all() if "data-featured-case-id" in element.attrs]
+        self.check(f"{path} no fabricated unapproved catalog entries", policy["approvedFeaturedIds"] if is_portfolio else [], featured_ids)
+        anchors = [(anchor.attrs.get("href"), anchor.text().strip()) for anchor in doc.all("a")]
+        hub_labels = [text for href, text in anchors if href == policy["hubHref"]]
+        self.check(f"{path} full Showcase handoff is explicitly labelled and scoped", [policy["hubLabel"]] if is_portfolio else [], hub_labels)
+        if is_portfolio:
+            approved = {policy["hubHref"], *policy["approvedHubUrls"]}
+            hub = urlsplit(policy["hubHref"]).hostname
+            hub_destinations = [href for href, _ in anchors if href and urlsplit(urljoin(self.route_url(path), href)).hostname == hub]
+            self.check(f"{path} no invented Showcase classifications or case paths", [], [href for href in hub_destinations if href not in approved])
+            self.check(f"{path} retains all reviewed Hub destinations", sorted(approved), sorted(set(hub_destinations)))
 
     def uses_legacy_project_path(self, url):
         website_origins = {self.origin, ("https", "www.xplorekaleidoscope.com"), ("https", "xplorekaleidoscope.com"), ("https", "xk2022.github.io")}
@@ -452,13 +476,20 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         # Inventory moved route entries from the actual app tree; never keep an
         # obsolete pre-group path or silently omit a newly introduced boundary.
         sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / "src/app").rglob("*")) if path.suffix in {".ts", ".tsx", ".css"})
-        sources.extend(["scripts/fixtures/design-collection-contract.json", "src/config/design-collection.ts", "src/lib/design-collection/routes.ts", "src/lib/design-collection/metadata.ts"])
+        sources.extend(["scripts/fixtures/design-collection-contract.json", "src/config/design-collection.ts", "src/lib/design-collection/routes.ts", "src/lib/design-collection/metadata.ts",
+                        "src/config/content/website-copy.json", "src/config/content/featured-cases.json", "src/config/content/showcase-link-contract.json",
+                        "src/config/design-navigation.json"])
+        sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / "src/components/sections/portfolio").rglob("*")) if path.suffix in {".ts", ".tsx", ".css"})
         sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / "src/components/design-collection").rglob("*")) if path.suffix in {".ts", ".tsx", ".css"})
         sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / "src/design-systems").rglob("*")) if path.suffix in {".ts", ".tsx", ".css"})
         sources.extend(["src/config/navigation.ts", "src/components/layout/site-footer.tsx"])
         self.environment["sourceSha256"] = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in sources}
         config = self.data["showcases"]
         entries = config["websiteShowcases"]
+        self.check("OW-002 approved catalog remains empty until new publication authorization", self.design_contract["portfolioSummary"]["approvedFeaturedIds"],
+                   [entry["caseId"] for entry in json.loads((ROOT / "src/config/content/featured-cases.json").read_text())["cases"]])
+        self.check("OW-002 Showcase link approvals remain empty", [],
+                   json.loads((ROOT / "src/config/content/showcase-link-contract.json").read_text())["entries"])
         self.check("Independent approved www root deployment", APPROVED_PAGES_DEPLOYMENT, self.data["pagesDeployment"])
         self.check("Independent approved brand metadata origin", APPROVED_PAGES_DEPLOYMENT["origin"], self.data["siteConfig"]["url"])
         self.check("Smoke target uses the deployment root", APPROVED_PAGES_DEPLOYMENT["basePath"], self.base_path)
@@ -638,6 +669,20 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
             else:
                 detail = self.base_path + self.presentation_href("/portfolio/showcases/" + item_id, path)
                 self.check(f"{path} {item_id} internal detail link", True, detail in hrefs or detail + "/" in hrefs)
+                if content_path == "/portfolio":
+                    policy = self.design_contract["portfolioSummary"]
+                    text = card.text()
+                    self.check(f"{path} {item_id} business labels and reviewed summary/limitation", [],
+                               [value for value in [policy["problemLabel"], policy["valueLabel"], entry["summary"], entry["note"]] if value not in text])
+                    self.check(f"{path} {item_id} supported source for business need", True,
+                               any(value and value in text for value in [entry.get("detail", {}).get("context"), entry.get("detail", {}).get("audience")]))
+                    card_links = [(anchor.attrs.get("href", ""), anchor.text().strip()) for anchor in card.all("a")]
+                    solution = self.base_path + self.presentation_href("/solutions", path)
+                    self.check(f"{path} {item_id} one same-style solution CTA", [solution],
+                               [href.removesuffix("/") for href, label in card_links if label == policy["solutionLabel"]])
+                    external_label = policy["campaignLabel"] if item_id == "campaign-website-design" else policy["legacyShowcaseLabel"]
+                    self.check(f"{path} {item_id} accurate public external CTA", [entry["href"]],
+                               [href for href, label in card_links if label == external_label])
 
     def links_and_resources(self, path, doc):
         page_url = self.route_url(path)
@@ -792,6 +837,7 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         for path, doc in self.documents.items():
             content_path = self.content_path(path)
             self.metadata(path, doc)
+            self.portfolio_summary_scope(path, doc)
             if path == self.design_contract["gatewayPath"]:
                 self.check("Gateway has no header/footer or form and a single main/h1", [0, 0, 0, 1, 1], [len(doc.all(tag)) for tag in ["header", "footer", "form", "main", "h1"]])
                 links = [anchor.attrs.get("href", "").rstrip("/") for anchor in doc.all("a")]

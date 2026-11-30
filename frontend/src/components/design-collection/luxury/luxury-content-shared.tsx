@@ -3,6 +3,7 @@ import "server-only";
 import Image from "next/image";
 import type { ReactNode } from "react";
 
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { getInquiryAction } from "@/config/inquiry";
 import { getDesignContent, type DesignContent } from "@/lib/design-collection/content";
 import { luxuryDetailHref, luxuryHref, luxuryPageHref } from "./luxury-links";
@@ -10,6 +11,7 @@ import { LuxuryBadge, LuxuryDisclosure, LuxuryLink, LuxurySection } from "./luxu
 
 export type LuxuryWebsite = DesignContent["portfolio"]["websiteShowcases"][number];
 export type LuxuryProject = DesignContent["portfolio"]["projects"][number];
+type LuxuryFeaturedCase = DesignContent["portfolio"]["featuredCases"][number];
 
 export function LuxuryTextList({ items }: { items: readonly string[]; }) {
   return <ul className="lx-list">{items.map((item) => <li key={item}>{item}</li>)}</ul>;
@@ -61,12 +63,14 @@ export function LuxuryPreview({ image, caption }: { image: NonNullable<LuxuryWeb
 }
 
 /** Full-width image first; source, status and scope follow the original image. */
-export function LuxuryWebsiteWork({ showcase }: { showcase: LuxuryWebsite; }) {
+export function LuxuryWebsiteWork({ showcase, caseSummary = false }: { showcase: LuxuryWebsite; caseSummary?: boolean; }) {
   const { presentationLabels, stateLabels } = getDesignContent().portfolio;
+  const copy = websiteCopy.portfolio.caseSummary;
   const state = showcase.availability ?? "available";
   const available = state === "available" && showcase.image !== null && showcase.href !== null;
+  const externalLabel = caseSummary ? (showcase.href?.startsWith("https://showcase.xplorekaleidoscope.com/") ? copy.showcase : copy.servicePreview) : "開啟展示網站";
   return <article className="lx-work" data-showcase-id={showcase.id}
-    data-showcase-state={state} data-showcase-presentation={showcase.presentation}>
+    data-showcase-state={state} data-showcase-presentation={showcase.presentation} data-case-summary={caseSummary ? "true" : undefined}>
     {available && showcase.image && <LuxuryPreview image={showcase.image} caption={`${showcase.title}展示網站的實際預覽。`} />}
     <div className="lx-work-info lx-stack">
       <div className="lx-meta">
@@ -75,17 +79,44 @@ export function LuxuryWebsiteWork({ showcase }: { showcase: LuxuryWebsite; }) {
         <LuxuryBadge>{stateLabels[state]}</LuxuryBadge>
       </div>
       <h3>{showcase.title}</h3>
-      <p>{showcase.summary}</p>
-      <LuxuryTextList items={showcase.highlights} />
+      {caseSummary ? <dl className="lx-definition">
+        <div><dt>{copy.problem}</dt><dd>{showcase.detail?.context ?? showcase.summary}</dd></div>
+        <div><dt>{copy.value}</dt><dd>{showcase.summary}</dd></div>
+      </dl> : <><p>{showcase.summary}</p><LuxuryTextList items={showcase.highlights} /></>}
       <p className="lx-note">{showcase.note}</p>
       <div className="lx-actions">
         {available && showcase.kind === "brand-demo" && showcase.detail && <LuxuryLink href={luxuryDetailHref("brand-showcase", showcase.id)}>查看作品介紹</LuxuryLink>}
         {available && showcase.href && <LuxuryLink href={showcase.href} target="_blank" rel="noopener noreferrer"
-          aria-label={`開啟展示網站：${showcase.title}（另開分頁）`}>開啟展示網站</LuxuryLink>}
+          aria-label={`${externalLabel}：${showcase.title}（另開分頁）`}>{externalLabel}</LuxuryLink>}
+        {caseSummary && <LuxuryLink href={luxuryPageHref("solutions")} aria-label={`${copy.solution}：${showcase.title}`}>{copy.solution}</LuxuryLink>}
       </div>
       {!available && <p className="lx-note">{state === "reference-only" ? "素材待整理，暫停外連" : "展示網站準備中"}</p>}
       {showcase.attribution && <LuxuryLink href={showcase.attribution.href} target="_blank" rel="noopener noreferrer"
         aria-label={`模板來源：${showcase.attribution.label}，${showcase.title}（另開分頁）`}>模板來源：{showcase.attribution.label}</LuxuryLink>}
+    </div>
+  </article>;
+}
+
+/** Only approved, distinct catalogue entries reach this editorial work card. */
+export function LuxuryFeaturedCaseWork({ entry }: { entry: LuxuryFeaturedCase; }) {
+  const copy = websiteCopy.portfolio.caseSummary;
+  return <article className="lx-work" data-featured-case-id={entry.caseId}>
+    {entry.image && <figure className="lx-figure">
+      <div style={{ position: "relative", aspectRatio: "8 / 5" }}>
+        <Image src={entry.image.path} alt={entry.image.alt} fill sizes="(min-width: 1280px) 1200px, 100vw" unoptimized loading="lazy" style={{ objectFit: "contain" }} />
+      </div>
+    </figure>}
+    <div className="lx-work-info lx-stack">
+      <div className="lx-meta"><p>{entry.industry}</p><LuxuryBadge>{copy.approvedStatus[entry.status]}</LuxuryBadge></div>
+      <h3>{entry.title}</h3>
+      <dl className="lx-definition">
+        <div><dt>{copy.problem}</dt><dd>{entry.problemSummary}</dd></div>
+        <div><dt>{copy.value}</dt><dd>{entry.valueSummary}</dd></div>
+      </dl>
+      <div className="lx-actions">
+        {entry.approvedPublicUrl && <LuxuryLink href={entry.approvedPublicUrl} target="_blank" rel="noopener noreferrer" aria-label={`${copy.showcase}：${entry.title}（另開分頁）`}>{copy.showcase}</LuxuryLink>}
+        <LuxuryLink href={luxuryPageHref("solutions")} aria-label={`${copy.solution}：${entry.title}`}>{copy.solution}</LuxuryLink>
+      </div>
     </div>
   </article>;
 }
