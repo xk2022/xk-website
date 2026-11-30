@@ -1,10 +1,10 @@
 import "server-only";
 
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
-import { getDesignContent, getDesignProject } from "@/lib/design-collection/content";
+import { getDesignContent, getDesignProject, getPortfolioAdditionalCases } from "@/lib/design-collection/content";
 import { luxuryDetailHref, luxuryHref, luxuryPageHref } from "./luxury-links";
 import { LuxuryBadge, LuxuryDisclosure, LuxuryHero, LuxuryLink, LuxurySection } from "./luxury-ui";
-import { LuxuryChapterLinks, LuxuryCooperation, LuxuryInquiry, LuxuryServiceLinks, LuxuryServicePlans, LuxuryTechnicalCard, LuxuryTextList, LuxuryWebsiteWork } from "./luxury-content-shared";
+import { LuxuryChapterLinks, LuxuryCooperation, LuxuryFeaturedCaseWork, LuxuryInquiry, LuxuryServiceLinks, LuxuryServicePlans, LuxuryTechnicalCard, LuxuryTextList, LuxuryWebsiteWork } from "./luxury-content-shared";
 
 export { LuxuryTechnicalProject, LuxuryBrandShowcase } from "./luxury-content-details";
 
@@ -398,8 +398,10 @@ export function LuxurySolutions() {
 export function LuxuryPortfolio() {
   const { portfolio, site } = getDesignContent();
   const { page } = portfolio;
+  const copy = websiteCopy.portfolio.caseSummary;
   const brands = portfolio.websiteShowcases.filter((showcase) => showcase.kind === "brand-demo");
   const templates = portfolio.websiteShowcases.filter((showcase) => showcase.kind === "template");
+  const additionalCases = getPortfolioAdditionalCases();
   return <div className="lx-pages">
     <LuxuryHero id="portfolio-hero" title={page.hero.title} description={page.hero.description} eyebrow={page.hero.englishTitle}>
       <p lang="en">{site.tagline}</p>
@@ -410,11 +412,15 @@ export function LuxuryPortfolio() {
       </div>
     </LuxuryHero>
     <LuxurySection id="portfolio-introduction" title={page.introduction.title} description={page.introduction.description} eyebrow="ABOUT THE PORTFOLIO">
-      <LuxuryChapterLinks label="作品展示分類" items={[{ href: "#website-cases", label: "品牌網站展示案例" }, { href: "#website-samples", label: "第三方模板範例" }, { href: "#portfolio-projects", label: "技術展示規劃" }]} />
-      <p className="lx-note">先瀏覽品牌展示、提案與自家服務推廣，了解各案的設計與實作範圍。第三方模板與技術展示規劃預設收合，可依需要展開閱讀。</p>
+      <LuxuryChapterLinks label={copy.chapterLabel} items={[{ href: "#website-cases", label: websiteCopy.portfolio.websiteCases.title }, { href: "#website-samples", label: "第三方模板範例" }, { href: "#portfolio-projects", label: "技術展示規劃" }]} />
+      <p className="lx-note">{copy.legacyIntro}</p>
+      <div className="lx-actions"><LuxuryLink href="https://showcase.xplorekaleidoscope.com/" variant="button">{copy.hubLink}</LuxuryLink></div>
     </LuxurySection>
     <LuxurySection id="website-cases" title={websiteCopy.portfolio.websiteCases.title} eyebrow={websiteCopy.portfolio.websiteCases.eyebrow} description={websiteCopy.portfolio.websiteCases.description}>
-      <div className="lx-stack">{brands.map((showcase) => <LuxuryWebsiteWork key={showcase.id} showcase={showcase} />)}</div>
+      <div className="lx-stack">
+        {brands.map((showcase) => <LuxuryWebsiteWork key={showcase.id} showcase={showcase} caseSummary />)}
+        {additionalCases.map((entry) => <LuxuryFeaturedCaseWork key={entry.caseId} entry={entry} />)}
+      </div>
     </LuxurySection>
     <LuxurySection id="website-samples" title={websiteCopy.portfolio.websiteSamples.title} eyebrow={websiteCopy.portfolio.websiteSamples.eyebrow} description={websiteCopy.portfolio.websiteSamples.description}>
       <ul className="lx-list" aria-label="模板可用狀態">{templates.map((showcase) => <li key={showcase.id}>{showcase.title}：{portfolio.stateLabels[showcase.availability ?? "available"]}</li>)}</ul>
@@ -430,26 +436,28 @@ export function LuxuryPortfolio() {
       </LuxuryDisclosure>
     </LuxurySection>
     <LuxurySection id="portfolio-technology" title={page.technology.title} description={page.technology.description} eyebrow="TECHNOLOGY DIRECTIONS">
-      <div className="lx-stack">{portfolio.projects.map((project) => <article key={project.slug} className="lx-story lx-stack">
-        <h3 lang="en">{project.category}</h3>
-        <p lang="en">{project.title}</p>
-        <dl className="lx-definition">
-          <div>
-            <dt>規劃中技術</dt>
-            <dd>
-              <LuxuryTextList items={project.plannedTechnologies} />
-            </dd>
-          </div>
-          <div>
-            <dt>已實作技術</dt>
-            <dd>{project.implementedTechnologies.length ? <LuxuryTextList items={project.implementedTechnologies} /> : page.detail.emptyImplementation}</dd>
-          </div>{project.futureTechnologies.length > 0 && <div>
-            <dt>{page.detail.futureLabel}</dt>
-            <dd>
-              <LuxuryTextList items={project.futureTechnologies} />
-            </dd>
-          </div>}</dl>
-      </article>)}</div>
+      <LuxuryDisclosure title="展開規劃技術與實作界線">
+        <div className="lx-stack">{portfolio.projects.map((project) => <article key={project.slug} className="lx-story lx-stack">
+          <h3 lang="en">{project.category}</h3>
+          <p lang="en">{project.title}</p>
+          <dl className="lx-definition">
+            <div>
+              <dt>規劃中技術</dt>
+              <dd>
+                <LuxuryTextList items={project.plannedTechnologies} />
+              </dd>
+            </div>
+            <div>
+              <dt>已實作技術</dt>
+              <dd>{project.implementedTechnologies.length ? <LuxuryTextList items={project.implementedTechnologies} /> : page.detail.emptyImplementation}</dd>
+            </div>{project.futureTechnologies.length > 0 && <div>
+              <dt>{page.detail.futureLabel}</dt>
+              <dd>
+                <LuxuryTextList items={project.futureTechnologies} />
+              </dd>
+            </div>}</dl>
+        </article>)}</div>
+      </LuxuryDisclosure>
     </LuxurySection>
     <LuxurySection id="portfolio-transparency" title={page.transparency.title} description={page.transparency.description} eyebrow="STATUS AND EVIDENCE">
       <div className="lx-grid">{page.transparency.principles.map((principle) => <article key={principle.title} className="lx-story">

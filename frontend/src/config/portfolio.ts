@@ -294,7 +294,7 @@ export const portfolioPage = {
     title: websiteCopy.portfolio.hero.title,
     englishTitle: websiteCopy.portfolio.hero.englishTitle,
     description: websiteCopy.portfolio.hero.description,
-    primaryCta: { label: "瀏覽品牌展示", href: "#website-cases" },
+    primaryCta: { label: "瀏覽精選案例", href: "#website-cases" },
     secondaryCta: { label: "了解技術服務", href: "/services" },
   },
   introduction: {
@@ -338,6 +338,6 @@ export const portfolioPage = {
     planningLabel: "規劃中的功能與架構",
     futureLabel: "後續方向，尚未納入已實作範圍",
     businessValueLabel: "希望探索的改善方向，非已驗證成果",
-    backLink: { label: "返回作品展示", href: "/portfolio" },
+    backLink: { label: "返回精選案例", href: "/portfolio" },
   },
 } as const;

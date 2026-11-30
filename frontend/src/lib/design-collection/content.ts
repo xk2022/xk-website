@@ -224,6 +224,14 @@ export function getDesignContent(): DesignContent {
   return content;
 }
 
+/** Keep existing published detail identities; new approved rows must not duplicate legacy cards. */
+export function getPortfolioAdditionalCases() {
+  const legacyIds = new Set(content.portfolio.websiteShowcases.map(({ id }) => id));
+  const legacyUrls = new Set<string | null>(content.portfolio.websiteShowcases.map(({ href }) => href));
+  return content.portfolio.featuredCases.filter(entry => !legacyIds.has(entry.caseId)
+    && (entry.approvedPublicUrl === null || !legacyUrls.has(entry.approvedPublicUrl)));
+}
+
 export function getDesignService(id: string) {
   return content.services.categories.find((entry) => entry.id === id);
 }

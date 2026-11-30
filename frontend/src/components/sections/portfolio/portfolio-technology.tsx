@@ -10,7 +10,9 @@ export function PortfolioTechnology() {
     <Section id="portfolio-technology" aria-labelledby="portfolio-technology-title">
       <Container>
         <SectionHeading id="portfolio-technology-title" eyebrow="TECHNOLOGY DIRECTIONS" titleLang="zh-TW" {...portfolioPage.technology} />
-        <div className="grid gap-6 lg:grid-cols-3">
+        <details className="rounded-lg border bg-background">
+          <summary className="type-body-lg cursor-pointer rounded-lg px-6 py-5 font-semibold text-primary">展開規劃技術與實作界線</summary>
+          <div className="grid gap-6 border-t p-4 sm:p-6 lg:grid-cols-3">
           {portfolioProjects.map((project) => (
             <Card key={project.slug}>
               <CardHeader>
@@ -41,7 +43,8 @@ export function PortfolioTechnology() {
               </CardContent>
             </Card>
           ))}
-        </div>
+          </div>
+        </details>
       </Container>
     </Section>
   );

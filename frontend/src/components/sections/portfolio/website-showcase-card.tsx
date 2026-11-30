@@ -5,18 +5,21 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { presentationLabels, showcaseDetailPath, showcaseStateLabels, type WebsiteShowcase } from "@/config/website-showcases";
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 
 type WebsiteShowcaseCardProps = {
   showcase: WebsiteShowcase;
   headingLevel?: "h2" | "h3";
+  summaryMode?: boolean;
 };
 
-export function WebsiteShowcaseCard({ showcase, headingLevel = "h3" }: WebsiteShowcaseCardProps) {
+export function WebsiteShowcaseCard({ showcase, headingLevel = "h3", summaryMode = false }: WebsiteShowcaseCardProps) {
   const state = showcase.availability ?? "available";
   const hasDetail = showcase.kind === "brand-demo" && state === "available" && showcase.detail;
+  const labels = websiteCopy.portfolio.caseSummary;
 
   return (
-    <article className="min-w-0" data-showcase-id={showcase.id} data-showcase-state={state} data-showcase-presentation={showcase.presentation}>
+    <article className="min-w-0" data-showcase-id={showcase.id} data-showcase-state={state} data-showcase-presentation={showcase.presentation} data-case-summary={summaryMode ? "true" : undefined}>
       <Card className="h-full gap-0 overflow-hidden p-0">
         {showcase.image ? <Image
           src={showcase.image.src}
@@ -42,10 +45,13 @@ export function WebsiteShowcaseCard({ showcase, headingLevel = "h3" }: WebsiteSh
             {state === "available" && <span className="type-body-sm text-muted-foreground">{showcaseStateLabels[state]}</span>}
           </div>
           <CardTitle as={headingLevel} className="break-words">{showcase.title}</CardTitle>
-          <CardDescription className="type-body">{showcase.summary}</CardDescription>
+          {!summaryMode && <CardDescription className="type-body">{showcase.summary}</CardDescription>}
         </CardHeader>
         <CardContent className="space-y-5 px-6 pb-6">
-          {showcase.highlights.length > 0 && <ul className="type-body-sm list-disc space-y-2 pl-5 text-muted-foreground">
+          {summaryMode ? <dl className="type-body-sm space-y-4">
+            <div><dt className="font-semibold text-primary">{labels.problem}</dt><dd className="mt-1 text-muted-foreground">{showcase.detail?.context ?? showcase.summary}</dd></div>
+            <div><dt className="font-semibold text-primary">{labels.value}</dt><dd className="mt-1">{showcase.summary}</dd></div>
+          </dl> : showcase.highlights.length > 0 && <ul className="type-body-sm list-disc space-y-2 pl-5 text-muted-foreground">
             {showcase.highlights.map((highlight) => <li key={highlight} className="break-words">{highlight}</li>)}
           </ul>}
           <p className="type-body-sm break-words text-muted-foreground">{showcase.note}</p>
@@ -68,14 +74,17 @@ export function WebsiteShowcaseCard({ showcase, headingLevel = "h3" }: WebsiteSh
               查看作品介紹<ArrowUpRight aria-hidden="true" />
             </Link>
           </Button>}
+          {summaryMode && <Button asChild variant="outline" className="w-full">
+            <Link href="/solutions">{labels.solution}<ArrowUpRight aria-hidden="true" /></Link>
+          </Button>}
           {showcase.href ? <Button asChild variant="outline" className="w-full">
             <a
               href={showcase.href}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`開啟展示網站：${showcase.title}（另開分頁）`}
+              aria-label={`${summaryMode ? (showcase.presentation === "service-preview" ? labels.servicePreview : labels.showcase) : "開啟展示網站"}：${showcase.title}（另開分頁）`}
             >
-              開啟展示網站<ArrowUpRight aria-hidden="true" />
+              {summaryMode ? (showcase.presentation === "service-preview" ? labels.servicePreview : labels.showcase) : "開啟展示網站"}<ArrowUpRight aria-hidden="true" />
             </a>
           </Button> : (
             <p className="type-body-sm text-center font-medium text-muted-foreground">{state === "reference-only" ? "素材待整理，暫停外連" : "展示網站準備中"}</p>

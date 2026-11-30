@@ -21,10 +21,10 @@
 | ID | 任務 | 前置 | 狀態 |
 | --- | --- | --- | --- |
 | [OW-001](ow001.md) | 責任與資訊架構 | 無；參照 SC-001 路由決議 | COMPLETED／已合併 |
-| [OW-002](ow002.md) | Portfolio 精選案例頁 | OW-001、005 | PLANNED |
+| [OW-002](ow002.md) | Portfolio 精選案例頁 | OW-001、005 | IMPLEMENTED／待完整驗收及審閱 |
 | [OW-003](ow003.md) | 三套首頁精選案例 | OW-001、005 | PLANNED |
 | [OW-004](ow004.md) | Solutions 與案例關聯 | OW-001、005 | PLANNED |
-| [OW-005](ow005.md) | 共用 JSON 與連結契約 | OW-001、SC-001／002 已核准契約 | IMPLEMENTED／待 PR 審閱 |
+| [OW-005](ow005.md) | 共用 JSON 與連結契約 | OW-001、SC-001／002 已核准契約 | COMPLETED／已合併 |
 | [OW-006](ow006.md) | 跨站導流與詢價 | OW-002～004；SC-005／006 對接 | PLANNED |
 | [OW-007](ow007.md) | SEO、連結及發布驗收 | OW-002～006、Showcase 目標已公開驗證 | PLANNED |
 

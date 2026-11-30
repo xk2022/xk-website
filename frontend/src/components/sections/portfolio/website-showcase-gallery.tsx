@@ -4,8 +4,15 @@ import { Section } from "@/components/layout/section";
 import { WebsiteShowcaseCard } from "@/components/sections/portfolio/website-showcase-card";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { brandWebsiteShowcases, websiteSamples } from "@/config/website-showcases";
+import { getPortfolioAdditionalCases } from "@/lib/design-collection/content";
+import Image from "next/image";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 
 export function WebsiteShowcaseGallery() {
+  const additionalCases = getPortfolioAdditionalCases();
+  const labels = websiteCopy.portfolio.caseSummary;
   return (
     <>
       <Section id="website-cases" aria-labelledby="website-cases-title" className="scroll-mt-8">
@@ -18,7 +25,31 @@ export function WebsiteShowcaseGallery() {
             description={websiteCopy.portfolio.websiteCases.description}
           />
           <div className="grid auto-rows-fr gap-6 md:grid-cols-2">
-            {brandWebsiteShowcases.map((showcase) => <WebsiteShowcaseCard key={showcase.id} showcase={showcase} />)}
+            {brandWebsiteShowcases.map((showcase) => <WebsiteShowcaseCard key={showcase.id} showcase={showcase} summaryMode />)}
+            {additionalCases.map(entry => <article key={entry.caseId} data-featured-case-id={entry.caseId} className="min-w-0">
+              <Card className="h-full overflow-hidden p-0">
+                {entry.image && <div className="relative aspect-[8/5] bg-surface">
+                  <Image src={entry.image.path} alt={entry.image.alt} fill unoptimized sizes="(min-width: 768px) 50vw, 100vw" className="object-contain" />
+                </div>}
+                <CardHeader className="p-6">
+                  <p className="type-caption text-secondary">{entry.industry} · {labels.approvedStatus[entry.status]}</p>
+                  <CardTitle as="h3">{entry.title}</CardTitle>
+                </CardHeader>
+                <CardContent className="px-6 pb-6">
+                  <dl className="type-body-sm space-y-4">
+                    <div><dt className="font-semibold text-primary">{labels.problem}</dt><dd>{entry.problemSummary}</dd></div>
+                    <div><dt className="font-semibold text-primary">{labels.value}</dt><dd>{entry.valueSummary}</dd></div>
+                  </dl>
+                </CardContent>
+                <CardFooter className="mt-auto flex-col items-stretch gap-3 border-t p-6">
+                  <Button asChild variant="outline"><Link href="/solutions">{labels.solution}</Link></Button>
+                  {entry.approvedPublicUrl && <Button asChild><a href={entry.approvedPublicUrl}>{labels.showcase}</a></Button>}
+                </CardFooter>
+              </Card>
+            </article>)}
+          </div>
+          <div className="mt-8">
+            <Button asChild size="lg"><a href="https://showcase.xplorekaleidoscope.com/">{labels.hubLink}</a></Button>
           </div>
         </Container>
       </Section>
