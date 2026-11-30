@@ -5,6 +5,16 @@
   "styleStatus": {"modern": "implemented", "heritage": "implemented", "luxury": "implemented"},
   "styleHomePaths": {"modern": "/modern", "heritage": "/design-collection/heritage", "luxury": "/design-collection/luxury"},
   "gatewayPath": "/",
+  "crossSiteNavigation": {
+    "externalNote": "外部網站，同頁開啟；可使用瀏覽器返回。",
+    "servicePreviewHref": "https://web.xplorekaleidoscope.com/",
+    "returnDestinations": {
+      "gateway": "https://www.xplorekaleidoscope.com/",
+      "solutions": "https://www.xplorekaleidoscope.com/solutions/",
+      "quotation": "https://www.xplorekaleidoscope.com/quotation/",
+      "contact": "https://www.xplorekaleidoscope.com/contact/"
+    }
+  },
   "navigationScope": {
     "gatewayLabel": "返回萬花筒共同入口",
     "galleryChromeStyle": "modern",

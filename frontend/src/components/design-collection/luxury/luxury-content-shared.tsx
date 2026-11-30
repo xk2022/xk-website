@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { getInquiryAction } from "@/config/inquiry";
 import { getDesignContent, type DesignContent } from "@/lib/design-collection/content";
+import { crossSiteLinkProps } from "@/lib/design-collection/cross-site-navigation";
 import { luxuryDetailHref, luxuryHref, luxuryPageHref } from "./luxury-links";
 import { LuxuryBadge, LuxuryDisclosure, LuxuryLink, LuxurySection } from "./luxury-ui";
 
@@ -86,10 +87,12 @@ export function LuxuryWebsiteWork({ showcase, caseSummary = false, homeSummary =
       <p className="lx-note">{showcase.note}</p>
       <div className="lx-actions">
         {available && showcase.kind === "brand-demo" && showcase.detail && <LuxuryLink href={luxuryDetailHref("brand-showcase", showcase.id)}>查看作品介紹</LuxuryLink>}
-        {available && showcase.href && <LuxuryLink href={showcase.href} target="_blank" rel="noopener noreferrer"
-          aria-label={`${externalLabel}：${showcase.title}（另開分頁）`}>{externalLabel}</LuxuryLink>}
+        {available && showcase.href && (showcase.kind === "brand-demo" ?
+          <LuxuryLink {...crossSiteLinkProps(showcase.href)} aria-label={`${externalLabel}：${showcase.title}（${websiteCopy.portfolio.crossSite.externalLabel}）`}>{externalLabel}</LuxuryLink> :
+          <LuxuryLink href={showcase.href} target="_blank" rel="noopener noreferrer" aria-label={`${externalLabel}：${showcase.title}（另開分頁）`}>{externalLabel}</LuxuryLink>)}
         {caseSummary && <LuxuryLink href={luxuryPageHref("solutions")} aria-label={`${copy.solution}：${showcase.title}`}>{copy.solution}</LuxuryLink>}
       </div>
+      {available && showcase.href && showcase.kind === "brand-demo" && <p className="lx-note">{websiteCopy.portfolio.crossSite.externalNote}</p>}
       {!available && <p className="lx-note">{state === "reference-only" ? "素材待整理，暫停外連" : "展示網站準備中"}</p>}
       {showcase.attribution && <LuxuryLink href={showcase.attribution.href} target="_blank" rel="noopener noreferrer"
         aria-label={`模板來源：${showcase.attribution.label}，${showcase.title}（另開分頁）`}>模板來源：{showcase.attribution.label}</LuxuryLink>}
@@ -114,9 +117,10 @@ export function LuxuryFeaturedCaseWork({ entry, homeSummary = false }: { entry: 
         <div><dt>{copy.value}</dt><dd>{entry.valueSummary}</dd></div>
       </dl>}
       <div className="lx-actions">
-        {entry.approvedPublicUrl && <LuxuryLink href={entry.approvedPublicUrl} target="_blank" rel="noopener noreferrer" aria-label={`${copy.showcase}：${entry.title}（另開分頁）`}>{copy.showcase}</LuxuryLink>}
+        {entry.approvedPublicUrl && <LuxuryLink {...crossSiteLinkProps(entry.approvedPublicUrl)} aria-label={`${copy.showcase}：${entry.title}（${websiteCopy.portfolio.crossSite.externalLabel}）`}>{copy.showcase}</LuxuryLink>}
         <LuxuryLink href={luxuryPageHref("solutions")} aria-label={`${copy.solution}：${entry.title}`}>{copy.solution}</LuxuryLink>
       </div>
+      {entry.approvedPublicUrl && <p className="lx-note">{websiteCopy.portfolio.crossSite.externalNote}</p>}
     </div>
   </article>;
 }

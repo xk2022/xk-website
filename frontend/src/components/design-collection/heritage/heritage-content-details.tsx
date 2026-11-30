@@ -2,7 +2,9 @@ import "server-only";
 
 import { notFound } from "next/navigation";
 
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { getDesignContent, getDesignProject, getDesignWebsiteShowcase } from "@/lib/design-collection/content";
+import { crossSiteLinkProps } from "@/lib/design-collection/cross-site-navigation";
 import { heritageHref, heritagePageHref } from "./heritage-links";
 import { HeritageBadge, HeritageHero, HeritageLink, HeritageList, HeritageSection } from "./heritage-ui";
 import { HeritageChapters, HeritageFigure, HeritageInquiry, HeritageServiceLinks } from "./heritage-content-shared";
@@ -129,7 +131,8 @@ export function HeritageBrandShowcase({ slug }: { slug: string; }) {
       <HeritageFigure image={showcase.image} caption={`${showcase.title}展示網站的實際預覽。`} />
       <div className="htg-stack">
         <h3>展示網站來源</h3>
-        <HeritageLink href={showcase.href} target="_blank" rel="noopener noreferrer" aria-label={`${showcase.href}，開啟展示網站來源：${showcase.title}（另開分頁）`}>{showcase.href}</HeritageLink>
+        <HeritageLink {...crossSiteLinkProps(showcase.href)} aria-label={`${showcase.href}，開啟展示網站來源：${showcase.title}（${websiteCopy.portfolio.crossSite.externalLabel}）`}>{showcase.href}</HeritageLink>
+        <p className="htg-note">{websiteCopy.portfolio.crossSite.externalNote}</p>
       </div>
     </HeritageSection>
     <HeritageSection id="showcase-implementation" title="設計取捨與實作範圍" eyebrow="DESIGN & IMPLEMENTATION" description="以下整理目前展示網站可觀察的內容安排與已實作功能。">
@@ -153,6 +156,8 @@ export function HeritageBrandShowcase({ slug }: { slug: string; }) {
       <p className="htg-reading">從展示的內容安排延伸了解網站服務，或查看目前可公開的聯絡資訊與需求準備方式。</p>
       <HeritageServiceLinks ids={[websiteService.id]} />
       <div className="htg-actions">
+        <HeritageLink href={heritagePageHref("solutions")}>{websiteCopy.portfolio.crossSite.solutionLabel}</HeritageLink>
+        <HeritageLink href={heritagePageHref("quotation")}>{websiteCopy.portfolio.crossSite.quotationLabel}</HeritageLink>
         <HeritageLink href={heritagePageHref("contact")}>查看聯絡資訊</HeritageLink>
         <HeritageLink href={heritagePageHref("portfolio", "website-cases")}>返回品牌網站展示</HeritageLink>
         <HeritageInquiry />

@@ -23,9 +23,9 @@
 | [OW-001](ow001.md) | 責任與資訊架構 | 無；參照 SC-001 路由決議 | COMPLETED／已合併 |
 | [OW-002](ow002.md) | Portfolio 精選案例頁 | OW-001、005 | COMPLETED／已合併 |
 | [OW-003](ow003.md) | 三套首頁精選案例 | OW-001、005 | COMPLETED／已合併 |
-| [OW-004](ow004.md) | Solutions 與案例關聯 | OW-001、005 | IMPLEMENTED／待 PR 驗收及審閱 |
+| [OW-004](ow004.md) | Solutions 與案例關聯 | OW-001、005 | COMPLETED／已合併 PR #56 |
 | [OW-005](ow005.md) | 共用 JSON 與連結契約 | OW-001、SC-001／002 已核准契約 | COMPLETED／已合併 |
-| [OW-006](ow006.md) | 跨站導流與詢價 | OW-002～004；SC-005／006 對接 | PLANNED |
+| [OW-006](ow006.md) | 跨站導流與詢價 | OW-002～004；SC-005／006 對接 | IMPLEMENTED／待 PR 驗收及跨站交接 |
 | [OW-007](ow007.md) | SEO、連結及發布驗收 | OW-002～006、Showcase 目標已公開驗證 | PLANNED |
 
 實作建議順序 OW-001 → OW-005 → OW-002／003／004 → OW-006 → OW-007。SC 系列由另一工作線執行，本 Repo 不修改 Hub；新路由未發布前維持已核准原連結或顯示待發布，不產生空連結。每卡依獨立授權開始、提 PR、合併及部署。

@@ -229,6 +229,29 @@ function verifyScopedNavigation(html, path, label) {
 
 // OW-002 keeps all current approved pages. Only the three Portfolio landing
 // pages acquire the concise case cards and the full-Hub handoff.
+function verifyCrossSiteNavigation(html, label) {
+  const policy = designContract.crossSiteNavigation;
+  const hub = designContract.portfolioSummary;
+  const destinations = new Map([...[hub.hubHref, ...hub.approvedHubUrls].map(href => [href, "showcase"]), [policy.servicePreviewHref, "service-preview"]]);
+  const hosts = new Set([...destinations.keys()].map(href => new URL(href).hostname));
+  const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+  let count = 0;
+  for (const [tag] of visible.matchAll(/<a\b[^>]*>/g)) {
+    const attrs = htmlAttributes(tag);
+    const href = decodePublicText(attrs.get("href") ?? "");
+    const marker = attrs.get("data-cross-site-cta");
+    const host = new URL(href, siteConfig.url).hostname;
+    if (!hosts.has(host) && marker === undefined) continue;
+    count++;
+    assert.ok(destinations.has(href), `${label} unreviewed external URL or extra data: ${href}`);
+    assert.equal(marker, destinations.get(href), `${label} cross-site CTA type: ${href}`);
+    assert.equal(attrs.has("target"), false, `${label} must use native same-tab navigation: ${href}`);
+    assert.equal(attrs.get("rel"), "noreferrer", `${label} must not transfer referrer: ${href}`);
+    for (const attr of ["ping", "download", "onclick"]) assert.equal(attrs.has(attr), false, `${label} unexpected ${attr} on ${href}`);
+  }
+  if (count) assert.ok(decodePublicText(visible.replace(/<[^>]*>/g, "")).includes(policy.externalNote), `${label} must explain the external same-tab navigation.`);
+}
+
 function verifyPortfolioSummaryScope(html, pagePath, contentPath, label) {
   const markup = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
   const policy = designContract.portfolioSummary;
@@ -680,6 +703,7 @@ for (const [relativePath, pagePath, label] of exportedPages) {
   verifySeoMetadata(html, getSeoPage(pagePath || "/"), label);
   verifyPortfolioSummaryScope(html, pagePath, contentPath, label);
   verifySolutionCaseScope(html, pagePath, contentPath, label);
+  verifyCrossSiteNavigation(html, label);
   if (!pagePath) {
     const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
     assert.doesNotMatch(visible, /<(?:header|footer|form|input|textarea|select)\b/i, "Gateway has no website chrome or forms.");

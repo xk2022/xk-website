@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { contactNavigation } from "@/config/navigation";
 import { serviceCategories } from "@/config/services";
 import { presentationLabels, showcaseStateLabels, type AvailableBrandShowcase } from "@/config/website-showcases";
+import { crossSiteLinkProps } from "@/lib/design-collection/cross-site-navigation";
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 
 function ShowcaseTextList({ items }: { items: readonly string[] }) {
   return (
@@ -77,9 +79,10 @@ export function WebsiteShowcaseDetail({ showcase }: { showcase: AvailableBrandSh
           </figure>
           <div className="mt-6 min-w-0">
             <p className="type-body-sm font-semibold text-primary">展示網站來源</p>
-            <a href={showcase.href} target="_blank" rel="noopener noreferrer" aria-label={`開啟展示網站來源：${showcase.href}（${showcase.title}，另開分頁）`} className="type-body-sm mt-2 inline-flex min-h-11 max-w-full items-center gap-2 rounded-sm text-secondary underline underline-offset-4">
+            <a {...crossSiteLinkProps(showcase.href)} aria-label={`開啟展示網站來源：${showcase.href}（${showcase.title}，外站）`} className="type-body-sm mt-2 inline-flex min-h-11 max-w-full items-center gap-2 rounded-sm text-secondary underline underline-offset-4">
               <span className="min-w-0 break-all">{showcase.href}</span><ExternalLink aria-hidden="true" className="size-4 shrink-0" />
             </a>
+            <p className="type-caption text-muted-foreground">{websiteCopy.portfolio.crossSite.externalNote}</p>
           </div>
         </Container>
       </Section>
@@ -113,6 +116,8 @@ export function WebsiteShowcaseDetail({ showcase }: { showcase: AvailableBrandSh
           <p className="type-body mb-6 max-w-3xl text-muted-foreground">從展示的內容安排延伸了解網站服務，或查看目前可公開的聯絡資訊與需求準備方式。</p>
           <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Button asChild><Link href={`/services#${websiteService.id}`}>{websiteService.title}<ArrowUpRight aria-hidden="true" /></Link></Button>
+            <Button asChild variant="outline"><Link href="/solutions">{websiteCopy.portfolio.crossSite.solutionLabel}<ArrowUpRight aria-hidden="true" /></Link></Button>
+            <Button asChild variant="outline"><Link href="/quotation">{websiteCopy.portfolio.crossSite.quotationLabel}<ArrowUpRight aria-hidden="true" /></Link></Button>
             <Button asChild variant="outline"><Link href={contactNavigation.href}>查看聯絡資訊<ArrowUpRight aria-hidden="true" /></Link></Button>
             <Button asChild variant="ghost"><Link href="/portfolio#website-cases">返回品牌網站展示</Link></Button>
           </div>

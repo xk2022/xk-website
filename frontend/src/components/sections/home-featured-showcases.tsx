@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { featuredWebsiteShowcases } from "@/config/website-showcases";
 import { getHomeFeaturedCases } from "@/lib/design-collection/content";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { crossSiteLinkProps, showcaseRootHref } from "@/lib/design-collection/cross-site-navigation";
 
 export function HomeFeaturedShowcases() {
   const selection = getHomeFeaturedCases();
@@ -41,7 +42,7 @@ export function HomeFeaturedShowcases() {
               </CardHeader>
               <CardContent className="px-6 pb-6"><p className="type-body-sm">{entry.valueSummary}</p></CardContent>
               <CardFooter className="mt-auto flex-col items-stretch border-t p-6">
-                {entry.approvedPublicUrl && <Button asChild variant="outline"><a href={entry.approvedPublicUrl}>{websiteCopy.portfolio.caseSummary.showcase}</a></Button>}
+                {entry.approvedPublicUrl && <><Button asChild variant="outline"><a {...crossSiteLinkProps(entry.approvedPublicUrl)}>{websiteCopy.portfolio.caseSummary.showcase}</a></Button><p className="type-caption text-muted-foreground">{websiteCopy.portfolio.crossSite.externalNote}</p></>}
               </CardFooter>
             </Card>
           </article>)}
@@ -51,9 +52,10 @@ export function HomeFeaturedShowcases() {
             <Link href="/portfolio#website-cases">{websiteCopy.home.featuredWebsites.more}<ArrowUpRight aria-hidden="true" /></Link>
           </Button>
           <Button asChild className="w-full sm:w-auto">
-            <a href="https://showcase.xplorekaleidoscope.com/">{websiteCopy.home.featuredWebsites.hubLink}<ArrowUpRight aria-hidden="true" /></a>
+            <a {...crossSiteLinkProps(showcaseRootHref)}>{websiteCopy.home.featuredWebsites.hubLink}<ArrowUpRight aria-hidden="true" /></a>
           </Button>
         </div>
+        <p className="type-caption mt-3 text-muted-foreground">{websiteCopy.portfolio.crossSite.externalNote}</p>
       </Container>
     </Section>
   );

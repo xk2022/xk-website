@@ -8,6 +8,7 @@ import type { SolutionId } from "@/config/solutions";
 import { getSolutionCaseRelations } from "@/lib/design-collection/content";
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { showcaseDetailPath } from "@/config/website-showcases";
+import { crossSiteLinkProps } from "@/lib/design-collection/cross-site-navigation";
 
 export function SolutionShowcase({ solutionId }: { solutionId: SolutionId }) {
   const reference = solutionShowcases[solutionId];
@@ -29,8 +30,9 @@ export function SolutionShowcase({ solutionId }: { solutionId: SolutionId }) {
             <p className="type-body-sm mt-2 text-muted-foreground">{entry.summary}</p>
             {(entry.detailSlug || entry.showcaseUrl) && <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
               {entry.detailSlug && <Link href={showcaseDetailPath(entry.detailSlug)} aria-label={`${copy.detail}：${entry.title}`} className="type-body-sm inline-flex min-h-11 items-center rounded-sm text-secondary underline underline-offset-4">{copy.detail}<ArrowUpRight aria-hidden="true" className="size-4 shrink-0" /></Link>}
-              {entry.showcaseUrl && <a href={entry.showcaseUrl} aria-label={`${copy.hub}：${entry.title}`} className="type-body-sm inline-flex min-h-11 items-center rounded-sm text-secondary underline underline-offset-4">{copy.hub}<ArrowUpRight aria-hidden="true" className="size-4 shrink-0" /></a>}
+              {entry.showcaseUrl && <a {...crossSiteLinkProps(entry.showcaseUrl)} aria-label={`${copy.hub}：${entry.title}（外站）`} className="type-body-sm inline-flex min-h-11 items-center rounded-sm text-secondary underline underline-offset-4">{copy.hub}<ArrowUpRight aria-hidden="true" className="size-4 shrink-0" /></a>}
             </div>}
+            {entry.showcaseUrl && <p className="type-caption mt-2 text-muted-foreground">{websiteCopy.portfolio.crossSite.externalNote}</p>}
           </li>)}
         </ul>}
       </section>

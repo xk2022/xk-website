@@ -25,6 +25,66 @@ const homePolicy = designContract.homeFeatured;
 const homeIds = homePolicy.legacyFeaturedIds;
 const pageKinds = ["portfolio", "home", "solutions"];
 const solutionPolicy = designContract.solutionCases;
+const navigationPolicy = designContract.crossSiteNavigation;
+const crossSiteDestinations = new Map([...[designContract.portfolioSummary.hubHref, ...designContract.portfolioSummary.approvedHubUrls].map(href => [href, "showcase"]), [navigationPolicy.servicePreviewHref, "service-preview"]]);
+const crossSiteHosts = new Set([...crossSiteDestinations.keys()].map(href => new URL(href).hostname));
+async function verifyCrossSiteMarkup(page) {
+  const links = await page.locator("a").evaluateAll(elements => elements.map(element => ({ href: element.getAttribute("href"), host: element.hostname, marker: element.getAttribute("data-cross-site-cta"), rel: element.getAttribute("rel"), target: element.getAttribute("target"), forbiddenAttributes: ["ping", "download", "onclick"].filter(name => element.hasAttribute(name)) })));
+  const relevant = links.filter(({ host, marker }) => crossSiteHosts.has(host) || marker !== null);
+  for (const link of relevant) {
+    assert.ok(crossSiteDestinations.has(link.href), `unapproved cross-site URL: ${link.href}`);
+    assert.equal(link.marker, crossSiteDestinations.get(link.href));
+    assert.equal(link.rel, "noreferrer");
+    assert.equal(link.target, null);
+    assert.deepEqual(link.forbiddenAttributes, []);
+  }
+  if (relevant.length) {
+    // Home uses content-visibility:auto: the whole section must enter
+    // the viewport before its children acquire their real layout boxes.
+    const homeSection = page.locator("#featured-websites");
+    if (await homeSection.count()) {
+      await homeSection.evaluate(element => element.scrollIntoView({ block: "start" }));
+      await page.waitForFunction(() => document.querySelector("#featured-websites p")?.checkVisibility({ contentVisibilityAuto: true }));
+    }
+    const notice = page.locator("main").getByText(navigationPolicy.externalNote, { exact: true }).first();
+    await notice.evaluate(element => element.scrollIntoView({ block: "center" }));
+    await page.waitForFunction(note => [...document.querySelectorAll("main p")].some(element => element.textContent === note && element.checkVisibility({ contentVisibilityAuto: true }) && element.innerText === note), navigationPolicy.externalNote);
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
+}
+
+async function verifyInterceptedNavigation(page, href) {
+  const context = page.context();
+  const original = page.url();
+  const destination = page.locator(`a[data-cross-site-cta][href="${href}"]`).first();
+  let unavailable = false;
+  // Synthetic network responses only: assert native browser navigation, not live Hub availability or content.
+  const handler = route => {
+    assert.equal(route.request().url(), href);
+    assert.equal(route.request().headers().referer, undefined);
+    return route.fulfill({ status: unavailable ? 503 : 200, contentType: "text/html", body: `<!doctype html><title>Intercepted test destination</title><h1>${unavailable ? "Synthetic unavailable" : "Synthetic destination"}</h1>` });
+  };
+  await context.route(href, handler);
+  try {
+    await Promise.all([page.waitForURL(href), destination.click()]);
+    await page.getByRole("heading", { name: "Synthetic destination" }).waitFor();
+    assert.equal(context.pages().length, 1);
+    await page.goBack();
+    assert.equal(page.url(), original);
+    const [tab] = await Promise.all([context.waitForEvent("page"), destination.click({ button: "middle" })]);
+    try {
+      await tab.waitForURL(href);
+      await tab.getByRole("heading", { name: "Synthetic destination" }).waitFor();
+      assert.equal(page.url(), original);
+    } finally { await tab.close(); }
+    unavailable = true;
+    await Promise.all([page.waitForURL(href), destination.click()]);
+    await page.getByRole("heading", { name: "Synthetic unavailable" }).waitFor();
+    await page.goBack();
+    assert.equal(page.url(), original);
+    assert.ok(await page.locator("main h1").isVisible());
+  } finally { await context.unroute(href, handler); }
+}
 const expectedCount = styles.length * widths.length * pageKinds.length;
 const results = [];
 const browser = await chromium.launch({ headless: true });
@@ -50,6 +110,8 @@ try {
         assert.equal(await main.count(), 1);
         assert.equal(await main.locator("h1").count(), 1);
         assert.equal(await page.locator("footer").count(), 1);
+        await verifyCrossSiteMarkup(page);
+        row.checks.push("exact cross-site URL, marker, native target, noreferrer and navigation notice");
         let more;
         let solutionDetail;
         if (isSolutions) {
@@ -195,6 +257,13 @@ try {
           await page.evaluate(() => scrollTo(0, 0));
           await page.screenshot({ path: resolve(evidence, `${screenshotName}.png`), fullPage: true });
         }
+        if (width === 375 && isHome) {
+          await verifyInterceptedNavigation(page, homePolicy.hubHref);
+          row.checks.push("synthetic Hub same-tab click, middle-click new tab, browser return and unavailable fallback");
+        } else if (width === 1440 && !isHome && !isSolutions) {
+          await verifyInterceptedNavigation(page, navigationPolicy.servicePreviewHref);
+          row.checks.push("synthetic service-preview same-tab click, middle-click new tab, browser return and unavailable fallback");
+        }
         if (isHome) {
           await more.focus();
           assert.ok(await more.evaluate(element => element === document.activeElement));
@@ -213,6 +282,7 @@ try {
             page.keyboard.press("Enter"),
           ]);
           await page.locator("#showcase-overview").waitFor({ state: "attached" });
+          await verifyCrossSiteMarkup(page);
           row.checks.push("keyboard representative CTA reached actual same-style detail page");
         }
         row.status = "PASS";

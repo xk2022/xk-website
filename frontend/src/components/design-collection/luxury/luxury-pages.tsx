@@ -2,6 +2,7 @@ import "server-only";
 
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { getDesignContent, getDesignProject, getHomeFeaturedCases, getPortfolioAdditionalCases, getSolutionCaseRelations } from "@/lib/design-collection/content";
+import { crossSiteLinkProps } from "@/lib/design-collection/cross-site-navigation";
 import { luxuryDetailHref, luxuryHref, luxuryPageHref } from "./luxury-links";
 import { LuxuryBadge, LuxuryDisclosure, LuxuryHero, LuxuryLink, LuxurySection } from "./luxury-ui";
 import { LuxuryChapterLinks, LuxuryCooperation, LuxuryFeaturedCaseWork, LuxuryInquiry, LuxuryServiceLinks, LuxuryServicePlans, LuxuryTechnicalCard, LuxuryTextList, LuxuryWebsiteWork } from "./luxury-content-shared";
@@ -68,8 +69,9 @@ export function LuxuryHome() {
       </div>
       <div className="lx-actions">
         <LuxuryLink href={luxuryPageHref("portfolio", "website-cases")}>{websiteCopy.home.featuredWebsites.more}</LuxuryLink>
-        <LuxuryLink href="https://showcase.xplorekaleidoscope.com/">{websiteCopy.home.featuredWebsites.hubLink}</LuxuryLink>
+        <LuxuryLink {...crossSiteLinkProps(websiteCopy.portfolio.crossSite.hubHref)}>{websiteCopy.home.featuredWebsites.hubLink}</LuxuryLink>
       </div>
+      <p className="lx-note">{websiteCopy.portfolio.crossSite.externalNote}</p>
     </LuxurySection>
 
     <LuxurySection id="technologies" title={websiteCopy.home.technologies.title} eyebrow={websiteCopy.home.technologies.eyebrow} description={websiteCopy.home.technologies.description}>
@@ -341,8 +343,9 @@ export function LuxurySolutions() {
               <p>{entry.summary}</p>
               {entry.kind !== "candidate" && (entry.detailSlug || entry.showcaseUrl) && <div className="lx-actions">
                 {entry.detailSlug && <LuxuryLink href={luxuryDetailHref("brand-showcase", entry.detailSlug)} aria-label={`${caseCopy.detail}：${entry.title}`}>{caseCopy.detail}</LuxuryLink>}
-                {entry.showcaseUrl && <LuxuryLink href={entry.showcaseUrl} aria-label={`${caseCopy.hub}：${entry.title}`}>{caseCopy.hub}</LuxuryLink>}
+                {entry.showcaseUrl && <LuxuryLink {...crossSiteLinkProps(entry.showcaseUrl)} aria-label={`${caseCopy.hub}：${entry.title}（${websiteCopy.portfolio.crossSite.externalLabel}）`}>{caseCopy.hub}</LuxuryLink>}
               </div>}
+              {entry.kind !== "candidate" && entry.showcaseUrl && <p className="lx-note">{websiteCopy.portfolio.crossSite.externalNote}</p>}
             </li>)}</ul>}
           </section>
           <LuxuryLink href={luxuryHref(solution.cta.href)} aria-label={`${solution.cta.label}：${solution.title}`}>{solution.cta.label}</LuxuryLink>
@@ -432,7 +435,8 @@ export function LuxuryPortfolio() {
     <LuxurySection id="portfolio-introduction" title={page.introduction.title} description={page.introduction.description} eyebrow="ABOUT THE PORTFOLIO">
       <LuxuryChapterLinks label={copy.chapterLabel} items={[{ href: "#website-cases", label: websiteCopy.portfolio.websiteCases.title }, { href: "#website-samples", label: "第三方模板範例" }, { href: "#portfolio-projects", label: "技術展示規劃" }]} />
       <p className="lx-note">{copy.legacyIntro}</p>
-      <div className="lx-actions"><LuxuryLink href="https://showcase.xplorekaleidoscope.com/" variant="button">{copy.hubLink}</LuxuryLink></div>
+      <div className="lx-actions"><LuxuryLink {...crossSiteLinkProps(websiteCopy.portfolio.crossSite.hubHref)} variant="button">{copy.hubLink}</LuxuryLink></div>
+      <p className="lx-note">{websiteCopy.portfolio.crossSite.externalNote}</p>
     </LuxurySection>
     <LuxurySection id="website-cases" title={websiteCopy.portfolio.websiteCases.title} eyebrow={websiteCopy.portfolio.websiteCases.eyebrow} description={websiteCopy.portfolio.websiteCases.description}>
       <div className="lx-stack">
