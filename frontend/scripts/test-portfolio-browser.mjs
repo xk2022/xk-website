@@ -38,7 +38,15 @@ async function verifyCrossSiteMarkup(page) {
     assert.equal(link.target, null);
     assert.deepEqual(link.forbiddenAttributes, []);
   }
-  if (relevant.length) assert.ok((await page.locator("main").innerText()).includes(navigationPolicy.externalNote));
+  if (relevant.length) {
+    // Home uses content-visibility:auto: offscreen sections are omitted from
+    // main.innerText until rendered. Scroll to the actual notice before reading it.
+    const notice = page.locator("main").getByText(navigationPolicy.externalNote, { exact: true }).first();
+    await notice.scrollIntoViewIfNeeded();
+    assert.ok(await notice.isVisible());
+    assert.equal(await notice.innerText(), navigationPolicy.externalNote);
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
 }
 
 async function verifyInterceptedNavigation(page, href) {

@@ -14,3 +14,5 @@ Showcase 既有根入口與五個案例路徑已做公開 HTTP 讀取；根入�
 ## 驗收
 
 本機 typegen、TypeScript、ESLint、478 項單元測試、normal build 與 Pages build 均以實際 exit 0 通過；Pages HTTP smoke 4,468 項通過、0 失敗／0 N/A。PR CI 執行三套五寬 45 組瀏覽器回歸和受控外站情境，結果以 PR CI 證據為準；不將跨 Repo 尚未完成事項列為通過。未變更 Showcase、DNS、價格、收件方式、Header 或部署權限。
+
+首次 PR CI run 46349106605：品質與靜態建置通過，瀏覽器 30/45。三套首頁的 15 組因既有 content-visibility:auto 跳過尚未捲動到的文字而失敗；已保存失敗 artifact 15344839378，修正驗證方式為捲動到實際提示後檢查可見性和原文，不改頁面或停用效能最佳化。
