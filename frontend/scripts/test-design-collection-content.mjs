@@ -41,6 +41,7 @@ const {
   getDesignProject,
   getDesignWebsiteShowcase,
   getPortfolioAdditionalCases,
+  getHomeFeaturedCases,
 } = await import("../src/lib/design-collection/content.ts");
 const content = getDesignContent();
 
@@ -82,6 +83,22 @@ test("OW002-01: all three portfolios use the reviewed case summary labels and cu
   for (const showcase of content.portfolio.websiteShowcases.filter(({ kind }) => kind === "brand-demo")) {
     assert.ok(showcase.detail?.context?.trim());
     assert.ok(showcase.summary.trim() && showcase.note.trim());
+  }
+});
+
+test("OW003-01: all three homes select only the reviewed legacy cases until approved catalog entries exist", () => {
+  const policy = designContract.homeFeatured;
+  const selection = getHomeFeaturedCases();
+  assert.deepEqual(selection.legacy.map(({ id }) => id), policy.legacyFeaturedIds);
+  assert.deepEqual(selection.additional.map(({ caseId }) => caseId), policy.approvedFeaturedIds);
+  assert.ok(selection.legacy.length + selection.additional.length <= policy.maximumCases);
+  assert.equal(websiteCopy.home.featuredWebsites.more, policy.moreLabel);
+  assert.equal(websiteCopy.home.featuredWebsites.hubLink, policy.hubLabel);
+  for (const entry of selection.legacy) {
+    const source = content.portfolio.websiteShowcases.find(({ id }) => entry.id === id);
+    assert.ok(source);
+    assert.deepEqual([entry.title, entry.category, entry.summary, entry.note, entry.image, entry.href],
+      [source.title, source.category, source.summary, source.note, source.image, source.href]);
   }
 });
 

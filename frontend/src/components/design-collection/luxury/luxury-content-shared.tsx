@@ -63,14 +63,14 @@ export function LuxuryPreview({ image, caption }: { image: NonNullable<LuxuryWeb
 }
 
 /** Full-width image first; source, status and scope follow the original image. */
-export function LuxuryWebsiteWork({ showcase, caseSummary = false }: { showcase: LuxuryWebsite; caseSummary?: boolean; }) {
+export function LuxuryWebsiteWork({ showcase, caseSummary = false, homeSummary = false }: { showcase: LuxuryWebsite; caseSummary?: boolean; homeSummary?: boolean; }) {
   const { presentationLabels, stateLabels } = getDesignContent().portfolio;
   const copy = websiteCopy.portfolio.caseSummary;
   const state = showcase.availability ?? "available";
   const available = state === "available" && showcase.image !== null && showcase.href !== null;
   const externalLabel = caseSummary ? (showcase.href?.startsWith("https://showcase.xplorekaleidoscope.com/") ? copy.showcase : copy.servicePreview) : "開啟展示網站";
   return <article className="lx-work" data-showcase-id={showcase.id}
-    data-showcase-state={state} data-showcase-presentation={showcase.presentation} data-case-summary={caseSummary ? "true" : undefined}>
+    data-showcase-state={state} data-showcase-presentation={showcase.presentation} data-case-summary={caseSummary ? "true" : undefined} data-home-case-summary={homeSummary ? "true" : undefined}>
     {available && showcase.image && <LuxuryPreview image={showcase.image} caption={`${showcase.title}展示網站的實際預覽。`} />}
     <div className="lx-work-info lx-stack">
       <div className="lx-meta">
@@ -82,7 +82,7 @@ export function LuxuryWebsiteWork({ showcase, caseSummary = false }: { showcase:
       {caseSummary ? <dl className="lx-definition">
         <div><dt>{copy.problem}</dt><dd>{showcase.detail?.context ?? showcase.summary}</dd></div>
         <div><dt>{copy.value}</dt><dd>{showcase.summary}</dd></div>
-      </dl> : <><p>{showcase.summary}</p><LuxuryTextList items={showcase.highlights} /></>}
+      </dl> : <><p>{showcase.summary}</p>{!homeSummary && <LuxuryTextList items={showcase.highlights} />}</>}
       <p className="lx-note">{showcase.note}</p>
       <div className="lx-actions">
         {available && showcase.kind === "brand-demo" && showcase.detail && <LuxuryLink href={luxuryDetailHref("brand-showcase", showcase.id)}>查看作品介紹</LuxuryLink>}
@@ -98,9 +98,9 @@ export function LuxuryWebsiteWork({ showcase, caseSummary = false }: { showcase:
 }
 
 /** Only approved, distinct catalogue entries reach this editorial work card. */
-export function LuxuryFeaturedCaseWork({ entry }: { entry: LuxuryFeaturedCase; }) {
+export function LuxuryFeaturedCaseWork({ entry, homeSummary = false }: { entry: LuxuryFeaturedCase; homeSummary?: boolean; }) {
   const copy = websiteCopy.portfolio.caseSummary;
-  return <article className="lx-work" data-featured-case-id={entry.caseId}>
+  return <article className="lx-work" data-featured-case-id={entry.caseId} data-home-case-summary={homeSummary ? "true" : undefined}>
     {entry.image && <figure className="lx-figure">
       <div style={{ position: "relative", aspectRatio: "8 / 5" }}>
         <Image src={entry.image.path} alt={entry.image.alt} fill sizes="(min-width: 1280px) 1200px, 100vw" unoptimized loading="lazy" style={{ objectFit: "contain" }} />
@@ -109,10 +109,10 @@ export function LuxuryFeaturedCaseWork({ entry }: { entry: LuxuryFeaturedCase; }
     <div className="lx-work-info lx-stack">
       <div className="lx-meta"><p>{entry.industry}</p><LuxuryBadge>{copy.approvedStatus[entry.status]}</LuxuryBadge></div>
       <h3>{entry.title}</h3>
-      <dl className="lx-definition">
+      {homeSummary ? <p>{entry.valueSummary}</p> : <dl className="lx-definition">
         <div><dt>{copy.problem}</dt><dd>{entry.problemSummary}</dd></div>
         <div><dt>{copy.value}</dt><dd>{entry.valueSummary}</dd></div>
-      </dl>
+      </dl>}
       <div className="lx-actions">
         {entry.approvedPublicUrl && <LuxuryLink href={entry.approvedPublicUrl} target="_blank" rel="noopener noreferrer" aria-label={`${copy.showcase}：${entry.title}（另開分頁）`}>{copy.showcase}</LuxuryLink>}
         <LuxuryLink href={luxuryPageHref("solutions")} aria-label={`${copy.solution}：${entry.title}`}>{copy.solution}</LuxuryLink>

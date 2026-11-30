@@ -65,13 +65,13 @@ export function HeritageFigure({ image, caption }: { image: NonNullable<Heritage
   </figure>;
 }
 
-export function HeritageWebsiteEntry({ showcase, number, caseSummary = false }: { showcase: HeritageShowcase; number?: number; caseSummary?: boolean; }) {
+export function HeritageWebsiteEntry({ showcase, number, caseSummary = false, homeSummary = false }: { showcase: HeritageShowcase; number?: number; caseSummary?: boolean; homeSummary?: boolean; }) {
   const { portfolio } = getDesignContent();
   const copy = websiteCopy.portfolio.caseSummary;
   const state = showcase.availability ?? "available";
   const available = state === "available" && showcase.href !== null && showcase.image !== null;
   const externalLabel = caseSummary ? (showcase.href?.startsWith("https://showcase.xplorekaleidoscope.com/") ? copy.showcase : copy.servicePreview) : "開啟展示網站";
-  return <article className="htg-editorial-card" data-showcase-id={showcase.id} data-showcase-state={state} data-showcase-presentation={showcase.presentation} data-case-summary={caseSummary ? "true" : undefined}>
+  return <article className="htg-editorial-card" data-showcase-id={showcase.id} data-showcase-state={state} data-showcase-presentation={showcase.presentation} data-case-summary={caseSummary ? "true" : undefined} data-home-case-summary={homeSummary ? "true" : undefined}>
     <div className="htg-detail-layout">
       {available && showcase.image ? <HeritageFigure image={showcase.image} caption={<>{showcase.title}展示網站的實際預覽。</>} /> : (
         <div className="htg-note">
@@ -89,7 +89,7 @@ export function HeritageWebsiteEntry({ showcase, number, caseSummary = false }: 
         {caseSummary ? <dl className="htg-definition-list">
           <div><dt>{copy.problem}</dt><dd>{showcase.detail?.context ?? showcase.summary}</dd></div>
           <div><dt>{copy.value}</dt><dd>{showcase.summary}</dd></div>
-        </dl> : <><p>{showcase.summary}</p><HeritageList items={showcase.highlights} /></>}
+        </dl> : <><p>{showcase.summary}</p>{!homeSummary && <HeritageList items={showcase.highlights} />}</>}
         <p className="htg-note">{showcase.note}</p>
         <div className="htg-actions">
           {available && showcase.kind === "brand-demo" && showcase.detail && <HeritageLink href={heritageDetailHref("brand-showcase", showcase.id)}>查看作品介紹</HeritageLink>}
@@ -103,9 +103,9 @@ export function HeritageWebsiteEntry({ showcase, number, caseSummary = false }: 
 }
 
 /** The new public catalogue is independent of legacy evidence and detail routes. */
-export function HeritageFeaturedCaseEntry({ entry }: { entry: HeritageFeaturedCase; }) {
+export function HeritageFeaturedCaseEntry({ entry, homeSummary = false }: { entry: HeritageFeaturedCase; homeSummary?: boolean; }) {
   const copy = websiteCopy.portfolio.caseSummary;
-  return <article className="htg-editorial-card" data-featured-case-id={entry.caseId}>
+  return <article className="htg-editorial-card" data-featured-case-id={entry.caseId} data-home-case-summary={homeSummary ? "true" : undefined}>
     <div className={entry.image ? "htg-detail-layout" : "htg-stack"}>
       {entry.image && <figure className="htg-figure">
         <div style={{ position: "relative", aspectRatio: "8 / 5" }}>
@@ -116,10 +116,10 @@ export function HeritageFeaturedCaseEntry({ entry }: { entry: HeritageFeaturedCa
         <p className="htg-kicker">{entry.industry}</p>
         <div className="htg-meta"><HeritageBadge>{copy.approvedStatus[entry.status]}</HeritageBadge></div>
         <h3>{entry.title}</h3>
-        <dl className="htg-definition-list">
+        {homeSummary ? <p>{entry.valueSummary}</p> : <dl className="htg-definition-list">
           <div><dt>{copy.problem}</dt><dd>{entry.problemSummary}</dd></div>
           <div><dt>{copy.value}</dt><dd>{entry.valueSummary}</dd></div>
-        </dl>
+        </dl>}
         <div className="htg-actions">
           {entry.approvedPublicUrl && <HeritageLink href={entry.approvedPublicUrl} target="_blank" rel="noopener noreferrer" aria-label={`${copy.showcase}：${entry.title}（另開分頁）`}>{copy.showcase}</HeritageLink>}
           <HeritageLink href={heritagePageHref("solutions")} aria-label={`${copy.solution}：${entry.title}`}>{copy.solution}</HeritageLink>

@@ -29,3 +29,7 @@ Modern 採原專業卡片與網格，Heritage 採圖文編輯式案例，Luxury 
 原始證據透過 runner 保留（/tmp/ow002），包含最終 exit receipts、HTTP JSON；另有瀏覽器安裝失敗。UI 視覺與可及性驗收未完成，PR 保持 Draft 等待補驗，未合併或部署。完整發佈階段與 OW-003/004 進度不可混淆。
 
 回復：revert 此 PR 可完整回到 OW-005 版面及導覽名稱，不需變更任何外站路徑、資料契約、網域或權利狀態。
+
+## 2026-11-30 真實瀏覽器補驗與合併（追加紀錄）
+
+原始本機 403／BLOCKED 保留。PR head `9af1b8ba67d4a06c2f9820f40d89f7472713c823` 添加 PR-only 瀏覽器驗收，外置 Playwright 1.65.1 / axe-core 4.14.1，在 GitHub runner 安裝 Chromium 並測試實際 Pages export。CI [run 46339845280](https://github.com/xk2022/xk-website/actions/runs/46339845280) 全過；Pages job 141589019320 的 15 筆 log 皆 PASS。三套各五寬 320／375／768／1440／1920，原圖解碼、無橫向溢出、原生收合、鍵盤 Enter／Tab／Escape、焦點、無 console error；axe default/expanded 共 30 次、0 violations。Modern 五寬、Heritage/Luxury 320/375 有 color-contrast incomplete（人工判讀未完成，不能宣稱完整 WCAG）。實際 [artifact 15341985792](https://github.com/xk2022/xk-website/actions/runs/46339845280/artifacts/15341985792) 包含六張截圖及 results.json；SHA256 `8cf77343daf0f3d0ece0010a80efe4bf66e210979eb5751dc185807218f46ccf`，七天 retention。使用者核准合併 PR #54，merge `ea3963a46ddbcb343dbe55323da97bff1386321b`，本輪後續執行 OW-003；此處不冒稱人工 AT 或色彩對比已判完。

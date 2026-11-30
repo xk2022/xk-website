@@ -1,7 +1,7 @@
 import "server-only";
 
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
-import { getDesignContent, getDesignProject, getPortfolioAdditionalCases } from "@/lib/design-collection/content";
+import { getDesignContent, getDesignProject, getHomeFeaturedCases, getPortfolioAdditionalCases } from "@/lib/design-collection/content";
 import { luxuryDetailHref, luxuryHref, luxuryPageHref } from "./luxury-links";
 import { LuxuryBadge, LuxuryDisclosure, LuxuryHero, LuxuryLink, LuxurySection } from "./luxury-ui";
 import { LuxuryChapterLinks, LuxuryCooperation, LuxuryFeaturedCaseWork, LuxuryInquiry, LuxuryServiceLinks, LuxuryServicePlans, LuxuryTechnicalCard, LuxuryTextList, LuxuryWebsiteWork } from "./luxury-content-shared";
@@ -9,15 +9,15 @@ import { LuxuryChapterLinks, LuxuryCooperation, LuxuryFeaturedCaseWork, LuxuryIn
 export { LuxuryTechnicalProject, LuxuryBrandShowcase } from "./luxury-content-details";
 
 export function LuxuryHome() {
-  const { home, services, site, contact, portfolio } = getDesignContent();
-  const featured = portfolio.websiteShowcases.filter((entry) => portfolio.settings.featuredIds.some((id) => id === entry.id));
+  const { home, services, site, contact } = getDesignContent();
+  const { legacy, additional } = getHomeFeaturedCases();
   return <div className="lx-pages" data-deferred-sections>
     <LuxuryHero title={home.hero.title} description={home.hero.description} eyebrow={home.hero.eyebrow}>
       <div className="lx-actions">
         <LuxuryInquiry describedBy="home-inquiry-note" />
       </div>
       <p id="home-inquiry-note" className="lx-note">{contact.action.description}</p>
-      <LuxuryChapterLinks items={[{ href: "/modern#services", label: "探索我們的服務" }, { href: "/portfolio", label: "查看作品展示" }]} />
+      <LuxuryChapterLinks items={[{ href: "/modern#services", label: "探索我們的服務" }, { href: "/portfolio", label: websiteCopy.home.featuredWebsites.heroLink }]} />
       <p className="lx-note">{home.hero.portfolioNote}</p>
       <p lang="en">{site.tagline}</p>
       <p lang="en">{site.slogan}</p>
@@ -62,9 +62,13 @@ export function LuxuryHome() {
     <LuxuryServicePlans />
 
     <LuxurySection id="featured-websites" title={websiteCopy.home.featuredWebsites.title} eyebrow={websiteCopy.home.featuredWebsites.eyebrow} description={websiteCopy.home.featuredWebsites.description}>
-      <div className="lx-stack">{featured.map((showcase) => <LuxuryWebsiteWork key={showcase.id} showcase={showcase} />)}</div>
+      <div className="lx-stack">
+        {legacy.map((showcase) => <LuxuryWebsiteWork key={showcase.id} showcase={showcase} homeSummary />)}
+        {additional.map((entry) => <LuxuryFeaturedCaseWork key={entry.caseId} entry={entry} homeSummary />)}
+      </div>
       <div className="lx-actions">
         <LuxuryLink href={luxuryPageHref("portfolio", "website-cases")}>{websiteCopy.home.featuredWebsites.more}</LuxuryLink>
+        <LuxuryLink href="https://showcase.xplorekaleidoscope.com/">{websiteCopy.home.featuredWebsites.hubLink}</LuxuryLink>
       </div>
     </LuxurySection>
 
