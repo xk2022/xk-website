@@ -312,6 +312,61 @@ function verifyPortfolioSummaryScope(html, pagePath, contentPath, label) {
   }
 }
 
+function verifySolutionCaseScope(html, pagePath, contentPath, label) {
+  const markup = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, "");
+  const policy = designContract.solutionCases;
+  const isSolutions = contentPath === "/solutions";
+  const tags = markup.match(/<[a-z][\w-]*\b[^>]*>/gi) ?? [];
+  const expectedGroups = isSolutions ? Object.keys(policy.groups) : [];
+  assert.deepEqual(tags.map(tag => tagAttribute(tag, "data-solution-case-group")).filter(id => id !== undefined), expectedGroups, `${label} must render the four solution groups only on Solutions.`);
+  const expectedRows = isSolutions ? Object.values(policy.groups).flat() : [];
+  assert.deepEqual(tags.filter(tag => tagAttribute(tag, "data-solution-case-id") !== undefined)
+    .map(tag => [tagAttribute(tag, "data-solution-case-id"), tagAttribute(tag, "data-solution-case-kind")]), expectedRows.map(({ id, kind }) => [id, kind]), `${label} case identities and kinds must match the reviewed order.`);
+  if (!isSolutions) return;
+  const anchorsIn = source => [...source.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map(([tag, content]) => ({
+    href: decodePublicText(tagAttribute(tag, "href") ?? ""),
+    text: decodePublicText(content.replace(/<[^>]*>/g, "")).trim(),
+  }));
+  const textOf = source => decodePublicText(source.replace(/<[^>]*>/g, ""));
+  const groupMarkup = [...markup.matchAll(/<section\b[^>]*\bdata-solution-case-group="[^"]+"[^>]*>[\s\S]*?<\/section>/g)].map(([section]) => section);
+  assert.equal(groupMarkup.length, expectedGroups.length, `${label} case groups require their own section.`);
+  for (const group of groupMarkup) {
+    const id = tagAttribute(group.match(/^<section\b[^>]*>/)?.[0], "data-solution-case-group");
+    const expected = policy.groups[id];
+    assert.ok(expected && textOf(group).includes(policy.heading), `${label} missing reviewed group heading: ${id}.`);
+    const rows = [...group.matchAll(/<(li|article)\b[^>]*\bdata-solution-case-id="[^"]+"[^>]*>[\s\S]*?<\/\1>/g)].map(([row]) => row);
+    assert.deepEqual(rows.map(row => tagAttribute(row.match(/^<[^>]+>/)?.[0], "data-solution-case-id")), expected.map(row => row.id), `${label} ${id} group must preserve row scope and order.`);
+    if (expected.every(({ kind }) => kind === "candidate")) assert.ok(textOf(group).includes(policy.emptyLabel), `${label} no approved case requires accurate status.`);
+    rows.forEach((row, index) => {
+      const entry = expected[index];
+      const links = anchorsIn(row);
+      if (entry.kind === "candidate") {
+        assert.ok(textOf(row).includes(policy.candidateLabel), `${label} ${entry.id} must be clearly labelled a planning candidate.`);
+        assert.deepEqual(links, [], `${label} ${entry.id} must not publish a candidate link.`);
+      } else {
+        const source = websiteShowcases.find(({ id }) => id === entry.id);
+        assert.ok(source && textOf(row).includes(source.title) && textOf(row).includes(source.summary), `${label} ${entry.id} must reuse approved title and summary.`);
+        assert.deepEqual(links.filter(({ text }) => text === policy.detailLabel).map(({ href }) => href.replace(/\/$/, "")), [basePath + presentationHref(showcaseDetailPath(entry.id), pagePath)]);
+        assert.deepEqual(links.filter(({ text }) => text === policy.hubLabel).map(({ href }) => href), [entry.hubHref]);
+        assert.equal(links.length, 2);
+      }
+    });
+    const solution = [...markup.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(([article]) => article)
+      .find(article => tagAttribute(article.match(/^<article\b[^>]*>/)?.[0], "id") === `solution-${id}`);
+    assert.ok(solution?.includes(group), `${label} ${id} must retain its own detail anchor and case group.`);
+    assert.ok(textOf(solution).includes("Planned／規劃中"), `${label} ${id} technical plan stays planned.`);
+    const solutionLinks = anchorsIn(solution).map(({ href }) => new URL(href, siteConfig.url));
+    const normalized = solutionLinks.map(url => url.pathname.replace(/\/$/, "") + url.hash);
+    for (const service of policy.serviceIds[id]) assert.ok(normalized.includes(basePath + presentationHref("/services", pagePath) + "#" + service), `${label} ${id} keeps same-style service ${service}.`);
+    assert.ok(normalized.includes(basePath + presentationHref("/portfolio/" + policy.technicalPlanSlugs[id], pagePath)), `${label} ${id} keeps same-style technical plan.`);
+    assert.ok(normalized.includes(basePath + presentationHref("/modern", pagePath) + "#contact"), `${label} ${id} keeps same-style enquiry CTA.`);
+  }
+  const hub = new URL(designContract.homeFeatured.hubHref).hostname;
+  const links = anchorsIn(markup).map(({ href }) => href);
+  const hubLinks = links.filter(href => { try { return new URL(href, siteConfig.url).hostname === hub; } catch { return false; } });
+  assert.deepEqual(hubLinks.sort(), expectedRows.filter(({ kind }) => kind === "legacy").map(({ hubHref }) => hubHref).sort(), `${label} may link only to reviewed legacy Hub destinations.`);
+}
+
 function verifyMailtoHref(href, label) {
   const url = new URL(href);
   assert.equal(url.protocol, "mailto:", `${label} must use mailto.`);
@@ -624,6 +679,7 @@ for (const [relativePath, pagePath, label] of exportedPages) {
   verifyReferencedAssets(html, pagePath, label);
   verifySeoMetadata(html, getSeoPage(pagePath || "/"), label);
   verifyPortfolioSummaryScope(html, pagePath, contentPath, label);
+  verifySolutionCaseScope(html, pagePath, contentPath, label);
   if (!pagePath) {
     const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
     assert.doesNotMatch(visible, /<(?:header|footer|form|input|textarea|select)\b/i, "Gateway has no website chrome or forms.");

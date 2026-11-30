@@ -53,6 +53,43 @@
     "hubLabel": "探索 Showcase",
     "hubHref": "https://showcase.xplorekaleidoscope.com/"
   },
+  "solutionCases": {
+    "heading": "代表案例與產品方向",
+    "emptyLabel": "目前尚無核准的代表案例。",
+    "candidateLabel": "規劃候選",
+    "detailLabel": "查看案例摘要",
+    "hubLabel": "查看 Showcase",
+    "groups": {
+      "digital-presence": [
+        {"id": "march-tangbao", "kind": "legacy", "hubHref": "https://showcase.xplorekaleidoscope.com/march-tangbao/"},
+        {"id": "hongjia-birdnest", "kind": "legacy", "hubHref": "https://showcase.xplorekaleidoscope.com/hongjia-birdnest/"},
+        {"id": "honest-diecut", "kind": "legacy", "hubHref": "https://showcase.xplorekaleidoscope.com/honest/"}
+      ],
+      "enterprise-management": [
+        {"id": "xk-shop", "kind": "candidate"},
+        {"id": "little-me-shop", "kind": "candidate"},
+        {"id": "logistics", "kind": "candidate"},
+        {"id": "rotaract", "kind": "candidate"}
+      ],
+      "system-integration": [
+        {"id": "xk-shop", "kind": "candidate"},
+        {"id": "logistics", "kind": "candidate"}
+      ],
+      "ai-workflow": []
+    },
+    "serviceIds": {
+      "digital-presence": ["website-development"],
+      "enterprise-management": ["java-enterprise", "system-integration"],
+      "system-integration": ["system-integration", "java-enterprise"],
+      "ai-workflow": ["ai-automation", "system-integration"]
+    },
+    "technicalPlanSlugs": {
+      "digital-presence": "corporate-website",
+      "enterprise-management": "enterprise-management",
+      "system-integration": "integration-hub",
+      "ai-workflow": "integration-hub"
+    }
+  },
   "contentPageKeys": ["home", "about", "services", "solutions", "portfolio", "technical-project", "brand-showcase", "contact", "quotation"],
   "semanticAnchors": {
     "home": ["main-content", "about", "brand", "services", "service-plans", "featured-websites", "technologies", "why-xk", "solutions", "contact", "service-website-development", "service-java-enterprise", "service-system-integration", "service-ai-solutions", "service-maintenance"],

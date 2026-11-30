@@ -42,6 +42,7 @@ const {
   getDesignWebsiteShowcase,
   getPortfolioAdditionalCases,
   getHomeFeaturedCases,
+  getSolutionCaseRelations,
 } = await import("../src/lib/design-collection/content.ts");
 const content = getDesignContent();
 
@@ -99,6 +100,42 @@ test("OW003-01: all three homes select only the reviewed legacy cases until appr
     assert.ok(source);
     assert.deepEqual([entry.title, entry.category, entry.summary, entry.note, entry.image, entry.href],
       [source.title, source.category, source.summary, source.note, source.image, source.href]);
+  }
+});
+
+test("OW004-01: reviewed solution groups retain valid shared case/service identities and publication gates", () => {
+  const policy = designContract.solutionCases;
+  const labels = websiteCopy.solutions.caseRelations;
+  assert.deepEqual([labels.title, labels.pending, labels.candidate, labels.detail, labels.hub],
+    [policy.heading, policy.emptyLabel, policy.candidateLabel, policy.detailLabel, policy.hubLabel]);
+  for (const [solutionId, expected] of Object.entries(policy.groups)) {
+    const relations = getSolutionCaseRelations(solutionId);
+    assert.deepEqual(relations.map(({ caseId, kind }) => [caseId, kind]), expected.map(({ id, kind }) => [id, kind]));
+    assert.equal(new Set(relations.map(({ caseId }) => caseId)).size, relations.length);
+    assert.ok(Object.isFrozen(relations));
+    assert.deepEqual(getDesignSolution(solutionId).serviceIds, policy.serviceIds[solutionId]);
+    assert.equal(content.solutions.showcases.find(({ solutionId: id }) => id === solutionId).slug, policy.technicalPlanSlugs[solutionId]);
+    assert.equal(getDesignProject(policy.technicalPlanSlugs[solutionId]).status, "PLANNED");
+    for (const [index, row] of relations.entries()) {
+      const fixture = expected[index];
+      assert.ok(Object.isFrozen(row) && Object.isFrozen(row.serviceIds));
+      assert.ok(row.title.trim() && row.summary.trim() && row.serviceIds.length > 0);
+      assert.equal(new Set(row.serviceIds).size, row.serviceIds.length);
+      assert.ok(row.serviceIds.every(id => policy.serviceIds[solutionId].includes(id) && serviceIds.includes(id)));
+      if (fixture.kind === "candidate") {
+        assert.equal(row.statusLabel, policy.candidateLabel);
+        assert.equal(row.detailSlug, null);
+        assert.equal(row.showcaseUrl, null);
+      } else {
+        const legacy = getDesignWebsiteShowcase(fixture.id);
+        assert.equal(row.title, legacy.title);
+        assert.equal(row.summary, legacy.summary);
+        assert.equal(row.detailSlug, fixture.id);
+        assert.equal(row.showcaseUrl, fixture.hubHref);
+        assert.equal(row.showcaseUrl, legacy.href);
+        assert.equal(row.statusLabel, content.portfolio.presentationLabels[legacy.presentation]);
+      }
+    }
   }
 });
 

@@ -229,6 +229,13 @@
       "title": "從情境到實施，逐步確認方向。",
       "description": "先理解需要改善的流程，再評估技術與執行範圍。改善目標是討論方向，需依實際條件驗證。"
     },
+    "caseRelations": {
+      "title": "代表案例與產品方向",
+      "pending": "目前尚無核准的代表案例。",
+      "detail": "查看案例摘要",
+      "hub": "查看 Showcase",
+      "candidate": "規劃候選"
+    },
     "technology": {
       "title": "讓每一項技術，都回到實際需求。",
       "description": "依同一份方案資料對照需求、相關能力與 Services；技術選擇以使用情境及既有系統限制為依據。"

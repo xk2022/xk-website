@@ -5,22 +5,38 @@ import { ProjectStatusLabel } from "@/components/sections/portfolio/project-labe
 import { portfolioProjects } from "@/config/portfolio";
 import { solutionShowcases } from "@/config/solution-showcases";
 import type { SolutionId } from "@/config/solutions";
-import { featuredWebsiteShowcases } from "@/config/website-showcases";
+import { getSolutionCaseRelations } from "@/lib/design-collection/content";
+import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
+import { showcaseDetailPath } from "@/config/website-showcases";
 
 export function SolutionShowcase({ solutionId }: { solutionId: SolutionId }) {
   const reference = solutionShowcases[solutionId];
   const project = portfolioProjects.find(({ slug }) => slug === reference.slug);
+  const cases = getSolutionCaseRelations(solutionId);
+  const copy = websiteCopy.solutions.caseRelations;
 
   if (!project) throw new Error(`Missing related demonstration plan: ${reference.slug}`);
 
   return (
     <div className="border-t pt-6">
+      <section data-solution-case-group={solutionId} aria-labelledby={`solution-${solutionId}-cases-title`} className="mb-6 border-b pb-6">
+        <h4 id={`solution-${solutionId}-cases-title`} className="type-body font-semibold text-primary">{copy.title}</h4>
+        {!cases.some(entry => entry.kind !== "candidate") && <p className="type-body-sm mt-3 text-muted-foreground">{copy.pending}</p>}
+        {cases.length > 0 && <ul className="mt-4 space-y-4">
+          {cases.map(entry => <li key={entry.caseId} data-solution-case-id={entry.caseId} data-solution-case-kind={entry.kind} className="min-w-0 rounded-lg border bg-background p-4 sm:p-5">
+            <p className="type-caption font-semibold text-secondary">{entry.statusLabel}</p>
+            <h5 className="type-body mt-2 font-semibold text-primary">{entry.title}</h5>
+            <p className="type-body-sm mt-2 text-muted-foreground">{entry.summary}</p>
+            {(entry.detailSlug || entry.showcaseUrl) && <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+              {entry.detailSlug && <Link href={showcaseDetailPath(entry.detailSlug)} aria-label={`${copy.detail}：${entry.title}`} className="type-body-sm inline-flex min-h-11 items-center rounded-sm text-secondary underline underline-offset-4">{copy.detail}<ArrowUpRight aria-hidden="true" className="size-4 shrink-0" /></Link>}
+              {entry.showcaseUrl && <a href={entry.showcaseUrl} aria-label={`${copy.hub}：${entry.title}`} className="type-body-sm inline-flex min-h-11 items-center rounded-sm text-secondary underline underline-offset-4">{copy.hub}<ArrowUpRight aria-hidden="true" className="size-4 shrink-0" /></a>}
+            </div>}
+          </li>)}
+        </ul>}
+      </section>
       {solutionId === "digital-presence" ? (
         <div className="mb-6 border-b pb-6">
           <h4 className="type-body font-semibold text-primary">品牌網站展示</h4>
-          <p className="type-body-sm mt-3 text-muted-foreground">
-            從{featuredWebsiteShowcases.map(({ title }) => title).join("、")}的品牌展示，了解品牌故事、商品資訊與企業介紹的網站呈現；網站範例則提供不同主題的版面參考。
-          </p>
           <div className="mt-3 flex min-w-0 flex-wrap gap-x-6 gap-y-2">
             <Link
               href="/portfolio#website-cases"

@@ -466,6 +466,57 @@ class Smoke:
             self.check(f"{path} no invented Showcase classifications or case paths", [], [href for href in hub_destinations if href not in approved])
             self.check(f"{path} retains all reviewed Hub destinations", sorted(approved), sorted(set(hub_destinations)))
 
+    def solution_case_scope(self, path, doc):
+        policy = self.design_contract["solutionCases"]
+        is_solutions = self.content_path(path) == "/solutions"
+        groups = [element for element in doc.all() if "data-solution-case-group" in element.attrs]
+        rows = [element for element in doc.all() if "data-solution-case-id" in element.attrs]
+        expected_groups = list(policy["groups"]) if is_solutions else []
+        expected_rows = [row for group in policy["groups"].values() for row in group] if is_solutions else []
+        self.check(f"{path} four case groups scoped to Solutions", expected_groups, [group.attrs["data-solution-case-group"] for group in groups])
+        self.check(f"{path} reviewed solution case identities and kinds", [(row["id"], row["kind"]) for row in expected_rows],
+                   [(row.attrs["data-solution-case-id"], row.attrs.get("data-solution-case-kind")) for row in rows])
+        if not is_solutions:
+            return
+        config = self.data["showcases"]["websiteShowcases"]
+        for group in groups:
+            group_id = group.attrs["data-solution-case-group"]
+            expected = policy["groups"].get(group_id, [])
+            self.check(f"{path} {group_id} representative heading", True, policy["heading"] in group.text())
+            group_rows = [element for element in group.all() if "data-solution-case-id" in element.attrs]
+            self.check(f"{path} {group_id} case group order", [row["id"] for row in expected], [row.attrs["data-solution-case-id"] for row in group_rows])
+            if all(entry["kind"] == "candidate" for entry in expected):
+                self.check(f"{path} {group_id} empty status", True, policy["emptyLabel"] in group.text())
+            for row, entry in zip(group_rows, expected):
+                links = [(anchor.attrs.get("href", ""), anchor.text().strip()) for anchor in row.all("a")]
+                if entry["kind"] == "candidate":
+                    self.check(f"{path} {group_id} {entry['id']} candidate status", True, policy["candidateLabel"] in row.text())
+                    self.check(f"{path} {group_id} {entry['id']} no candidate link", [], links)
+                else:
+                    source = next((item for item in config if item["id"] == entry["id"]), None)
+                    self.check(f"{path} {group_id} {entry['id']} original title and summary", True,
+                               bool(source) and source["title"] in row.text() and source["summary"] in row.text())
+                    detail = self.base_path + self.presentation_href("/portfolio/showcases/" + entry["id"], path)
+                    self.check(f"{path} {entry['id']} same-style detail", [detail], [href.rstrip("/") for href, label in links if label == policy["detailLabel"]])
+                    self.check(f"{path} {entry['id']} exact reviewed Hub URL", [entry["hubHref"]], [href for href, label in links if label == policy["hubLabel"]])
+                    self.check(f"{path} {entry['id']} only two approved links", 2, len(links))
+            solutions = [element for element in doc.all("article") if element.attrs.get("id") == "solution-" + group_id]
+            self.check(f"{path} {group_id} retains detail anchor and case group", True,
+                       len(solutions) == 1 and group in solutions[0].all())
+            if solutions:
+                solution = solutions[0]
+                self.check(f"{path} {group_id} plan remains planned", True, "Planned／規劃中" in solution.text())
+                destinations = [urlsplit(urljoin(self.route_url(path), anchor.attrs.get("href", ""))) for anchor in solution.all("a")]
+                normalized = [url.path.rstrip("/") + ("#" + url.fragment if url.fragment else "") for url in destinations]
+                expected_destinations = [self.base_path + self.presentation_href("/services", path) + "#" + service for service in policy["serviceIds"][group_id]]
+                expected_destinations += [self.base_path + self.presentation_href("/portfolio/" + policy["technicalPlanSlugs"][group_id], path),
+                                          self.base_path + self.presentation_href("/modern", path) + "#contact"]
+                self.check(f"{path} {group_id} retains same-style services, technical plan and enquiry", [],
+                           [destination for destination in expected_destinations if destination not in normalized])
+        hub = urlsplit(self.design_contract["homeFeatured"]["hubHref"]).hostname
+        hubs = [anchor.attrs["href"] for anchor in doc.all("a") if anchor.attrs.get("href") and urlsplit(urljoin(self.route_url(path), anchor.attrs["href"])).hostname == hub]
+        self.check(f"{path} only reviewed legacy Hub destinations", sorted(row["hubHref"] for row in expected_rows if row["kind"] == "legacy"), sorted(hubs))
+
     def uses_legacy_project_path(self, url):
         website_origins = {self.origin, ("https", "www.xplorekaleidoscope.com"), ("https", "xplorekaleidoscope.com"), ("https", "xk2022.github.io")}
         normalized = urlsplit(normalized_absolute_http_url(url.geturl()) or url.geturl())
@@ -868,6 +919,7 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
             content_path = self.content_path(path)
             self.metadata(path, doc)
             self.portfolio_summary_scope(path, doc)
+            self.solution_case_scope(path, doc)
             if path == self.design_contract["gatewayPath"]:
                 self.check("Gateway has no header/footer or form and a single main/h1", [0, 0, 0, 1, 1], [len(doc.all(tag)) for tag in ["header", "footer", "form", "main", "h1"]])
                 links = [anchor.attrs.get("href", "").rstrip("/") for anchor in doc.all("a")]
