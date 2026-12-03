@@ -37,9 +37,9 @@ const modernSeoPages = [
   },
   {
     path: "/services",
-    title: "服務項目 | Xplore Kaleidoscope",
+    title: "網站設計與開發、Java 企業系統與 AI 整合服務 | Xplore Kaleidoscope",
     description:
-      "探索 Xplore Kaleidoscope 的網站開發、Java 企業系統、系統整合、AI 應用與雲端技術服務，打造符合企業需求的數位解決方案。",
+      "XK 提供企業形象與品牌網站設計、客製化網站開發、Java 企業系統、API 與資料整合、AI 流程自動化及雲端架構規劃，從需求到交付打造合適的數位解決方案。",
     availability: "public",
   },
   {

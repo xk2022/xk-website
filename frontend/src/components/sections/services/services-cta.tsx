@@ -17,7 +17,9 @@ export function ServicesCta() {
           <p className="type-body-lg mt-5 text-muted-foreground">{cta.description}</p>
         </div>
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap lg:justify-end">
-          <Button asChild size="lg"><Link href={cta.primary.href}>{cta.primary.label}<ArrowUpRight aria-hidden="true" /></Link></Button>
+          <Button asChild size="lg"><Link href="/contact">聯絡 XK<ArrowUpRight aria-hidden="true" /></Link></Button>
+          <Button asChild size="lg" variant="outline"><Link href="/quotation">方案試算<ArrowUpRight aria-hidden="true" /></Link></Button>
+          <Link href={cta.primary.href} className="type-body-sm inline-flex min-h-11 items-center justify-center rounded-sm px-3 text-secondary hover:underline">{cta.primary.label}</Link>
           <Button asChild size="lg" variant="outline"><Link href={cta.secondary.href}>{cta.secondary.label}<ArrowRight aria-hidden="true" /></Link></Button>
           <Link href={cta.home.href} className="type-body-sm inline-flex min-h-11 items-center justify-center rounded-sm px-3 text-secondary hover:underline">{cta.home.label}</Link>
         </div>
