@@ -28,6 +28,64 @@
       "portfolio": "精選案例", "contact": "聯絡我們", "quotation": "方案試算"
     }
   },
+  "modernFooter": {
+    "review": {
+      "task": "SRV-001-FINAL",
+      "date": "2026-12-03",
+      "sourcePR": 65,
+      "sourceHead": "65f8484169778d2f8c54da215fd111c1a5614268"
+    },
+    "marker": "bilingual-three-column",
+    "columns": [
+      {
+        "id": "contact",
+        "label": "聯絡資訊 CONTACT"
+      },
+      {
+        "id": "services",
+        "label": "服務項目 SERVICES",
+        "ariaLabel": "服務分類 Services"
+      },
+      {
+        "id": "solutions",
+        "label": "解決方案 SOLUTIONS",
+        "ariaLabel": "解決方案 Solutions"
+      }
+    ],
+    "internalPaths": [
+      "/modern",
+      "/contact",
+      "/portfolio",
+      "/quotation",
+      "/"
+    ],
+    "links": [
+      {
+        "path": "/modern",
+        "label": "Xplore Kaleidoscope",
+        "ariaLabel": "首頁 Home — Xplore Kaleidoscope"
+      },
+      {
+        "path": "/contact",
+        "label": "聯絡我們 Contact Us"
+      },
+      {
+        "path": "/portfolio",
+        "label": "精選作品 Portfolio"
+      },
+      {
+        "path": "/quotation",
+        "label": "方案試算 Quotation Calculator"
+      },
+      {
+        "path": "/",
+        "label": "返回萬花筒入口 Explore Kaleidoscope"
+      }
+    ],
+    "hubHref": "https://showcase.xplorekaleidoscope.com/",
+    "hubLabel": "展示中心 Showcase",
+    "privacyLabel": "隱私權政策 Privacy Policy"
+  },
   "heritageLogos": {
     "header": {"src": "/brand/source/xk-logo-horizontal.svg", "sha256": "08b60bfba88d9598aaaf072bdb7b6e95658784598b8d132a4e3bcb2383446a5b", "viewBox": "0 0 850 204", "width": "850", "height": "204"},
     "footer": {"src": "/brand/source/xk-logo-white.svg", "sha256": "3ef6fe4c3968992e1c18df2f05233f39ffebd9da26dd9be91e7be81c02087250", "viewBox": "0 0 620 410", "width": "620", "height": "410"}
@@ -139,7 +197,7 @@
       "serviceTitle": "網站設計與開發",
       "title": "網站設計與開發 | Xplore Kaleidoscope",
       "description": "從企業形象到網站應用，整合品牌內容、介面與前端技術，讓訪客在不同裝置上都能理解服務、找到所需資訊。",
-      "footerLabel": "網站設計與開發 | Website Development"
+      "footerLabel": "網站設計與開發 Website Development"
     },
     {
       "slug": "java-development",
@@ -148,7 +206,7 @@
       "serviceTitle": "Java 企業系統開發",
       "title": "Java 企業系統開發 | Xplore Kaleidoscope",
       "description": "依業務流程與系統需求，規劃 Java 應用、後端邏輯及 API，兼顧既有系統維護與後續功能擴充。",
-      "footerLabel": "Java 企業系統開發 | Java Enterprise Development"
+      "footerLabel": "Java 企業系統開發 Java Enterprise Development"
     },
     {
       "slug": "system-integration",
@@ -157,7 +215,7 @@
       "serviceTitle": "系統整合與資料管理",
       "title": "系統整合與資料管理 | Xplore Kaleidoscope",
       "description": "從資料流向與系統邊界出發，規劃 API 串接、資料交換及資料庫整合，協助既有系統逐步演進。",
-      "footerLabel": "系統整合與資料管理 | System Integration & Database"
+      "footerLabel": "系統整合與資料管理 System Integration & Database"
     },
     {
       "slug": "ai-solutions",
@@ -166,7 +224,7 @@
       "serviceTitle": "AI 應用與流程自動化",
       "title": "AI 應用與流程自動化 | Xplore Kaleidoscope",
       "description": "評估 AI 與既有工作流程的結合方式，從資訊處理、LLM 應用到自動化整合，依使用情境規劃合適方案。",
-      "footerLabel": "AI 應用與流程自動化 | AI & Automation"
+      "footerLabel": "AI 應用與流程自動化 AI & Automation"
     },
     {
       "slug": "cloud-infrastructure",
@@ -175,7 +233,7 @@
       "serviceTitle": "雲端與基礎架構",
       "title": "雲端與基礎架構 | Xplore Kaleidoscope",
       "description": "依應用需求規劃容器化、部署與交付流程，並確認維護範圍及支援條件，為後續擴充建立基礎。",
-      "footerLabel": "雲端與基礎架構 | Cloud & Infrastructure"
+      "footerLabel": "雲端與基礎架構 Cloud & Infrastructure"
     }
   ],
   "modernServiceAnchors": ["service-introduction", "service-content", "service-scenarios", "service-technologies", "services-process", "service-faqs", "service-next-step", "related-services"],

@@ -8,6 +8,8 @@
 
 ## 目前功能任務
 
+- [SRV-001-FINAL](srv001-final.md)：Modern Services／雙語 Footer 整合、嚴格網路與 axe 覆核、精確 CI 與核准發布；延續 [SRV-001](srv001.md)。
+
 最新功能任務、Bugfix、Design Collection 與文件整理進度以 [Roadmap](ROADMAP.md) 為集中入口。原始規格、工作包及下方歷史進度快照保留，避免重複維護最新狀態。
 
 - [DC-008-01 萬花筒入口](dc008-01.md)：Gallery 首屏整合。

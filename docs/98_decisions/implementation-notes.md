@@ -541,3 +541,7 @@ DC-006 PR #44 已經使用者另次授權合併為 `ee4b4709a9f8daa755e2595a46c1
 ## 2026-12-03｜SRV-001 Modern Services
 
 沿用官網既有五類技術展示與 ServiceId，以指定新 slug 建立 Modern-only 五頁；公司最新 main `d8accb21f8e1be1f6ce88c7c1c5cc6c8a3e06d11` 的 R01–R06 與五類對照仍待確認，不改公司分類或 Heritage／Luxury。核准 featured-cases 清單為空，不公開補造精選案例。最新 main Footer 移除案例目錄後有未使用變數及舊驗證期待，保留版面意圖、修正程式並明列 Modern Footer 新的五子頁目的地；既有案例路由保留。詳細[規格](../task/srv001.md)與[報告](../reports/srv001-modern-services.md)。
+
+## 2026-12-03｜SRV-001-FINAL 整合發布
+
+Owner 已授權 PR #66 整合 PR #65 核准的 Modern 雙語三欄 Footer，完成網路與 axe 限定問題、完整 CI 後合併部署；舊 SRV-001 不發布階段保留為歷史。PR #65 的有效內容只有 Footer 一檔，失敗為 Pages 舊摘要契約不接受全站 Footer 的 Hub 入口。新契約將 Footer 的合法外站／核准原始 Email 限定於明確 scope，Home／Portfolio 原要求及其他套系保護不放寬；未發布 Privacy 隱藏，不改正式法律／SEO／資料狀態。原 FAIL／incomplete 不回寫，fresh 驗收與真正公開版本依[本輪規格](../task/srv001-final.md)、[報告](../reports/srv001-final.md)及 PR 的實際事件分列。

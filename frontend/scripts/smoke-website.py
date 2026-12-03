@@ -387,6 +387,55 @@ class Smoke:
             return next((route["path"] for route in self.presentation_routes if route["styleId"] == current["styleId"] and route["canonicalPath"] == path), path)
         return path
 
+    def modern_footer_contract(self, path, doc):
+        policy = self.design_contract["modernFooter"]
+        footers = doc.all("footer")
+        self.check(f"{path} one Modern bilingual Footer", 1, len(footers))
+        if len(footers) != 1:
+            return
+        footer = footers[0]
+        self.check(f"{path} exact Modern Footer marker", policy["marker"], footer.attrs.get("data-modern-footer"))
+        columns = [element for element in footer.all() if "data-footer-column" in element.attrs]
+        self.check(f"{path} approved Footer column order", [row["id"] for row in policy["columns"]], [element.attrs["data-footer-column"] for element in columns])
+        self.check(f"{path} bilingual Footer headings", [row["label"] for row in policy["columns"]], [" ".join(element.text().split()) for element in footer.all("h2")])
+        for row in policy["columns"]:
+            if "ariaLabel" in row:
+                actual = [element.attrs.get("aria-label") for element in columns if element.attrs["data-footer-column"] == row["id"]]
+                self.check(f"{path} {row['id']} Footer accessible label", [row["ariaLabel"]], actual)
+        self.check(f"{path} removed Footer navigation/provisional copy stays absent", [], re.findall(r"網站導覽|暫定|待確認", footer.text()))
+        links = footer.all("a")
+        internal = [anchor for anchor in links if anchor.attrs.get("href", "").startswith("/")]
+        expected_paths = policy["internalPaths"] + [row["path"] for row in self.design_contract["modernServiceRoutes"]]
+        published = self.data["privacyPolicy"]["status"] == "approved"
+        if published:
+            expected_paths += ["/privacy"]
+        self.check(f"{path} exact Footer internal links without duplicates", sorted(expected_paths), sorted(urlsplit(anchor.attrs["href"]).path.rstrip("/") or "/" for anchor in internal))
+        malformed = [anchor.attrs["href"] for anchor in internal if anchor.attrs["href"].startswith("//") or urlsplit(anchor.attrs["href"]).query or urlsplit(anchor.attrs["href"]).fragment or urlsplit(anchor.attrs["href"]).path.endswith("//")]
+        self.check(f"{path} Footer internal links have no authority, extra slash, query or legacy fragment", [], malformed)
+        labels = policy["links"] + [{"path": row["path"], "label": row["footerLabel"]} for row in self.design_contract["modernServiceRoutes"]]
+        if published:
+            labels += [{"path": "/privacy", "label": policy["privacyLabel"]}]
+        for row in labels:
+            matched = [anchor for anchor in internal if (urlsplit(anchor.attrs["href"]).path.rstrip("/") or "/") == row["path"]]
+            self.check(f"{path} exact bilingual Footer label {row['path']}", [row["label"]], [" ".join(anchor.text().split()) for anchor in matched])
+            if "ariaLabel" in row:
+                self.check(f"{path} Footer brand home accessible name", [row["ariaLabel"]], [anchor.attrs.get("aria-label") for anchor in matched])
+        email = [anchor for anchor in links if anchor.attrs.get("href", "").startswith("mailto:") or "data-footer-contact-email" in anchor.attrs]
+        self.check(f"{path} one approved raw Footer Email", 1, len(email))
+        if len(email) == 1:
+            anchor = email[0]
+            self.check(f"{path} Footer Email exact recipient without data", ["true", "mailto:" + self.contact_contract["ownerEmail"]], [anchor.attrs.get("data-footer-contact-email"), anchor.attrs.get("href")])
+            self.check(f"{path} Footer Email no target/side effects or draft marker", [], [name for name in ["target", "ping", "download", "onclick", "data-inquiry-state"] if name in anchor.attrs])
+            self.check(f"{path} Footer Email visible bilingual label", True, all(text in anchor.text() for text in [self.contact_contract["ownerEmail"], "電子郵件", "Email"]))
+            self.check(f"{path} raw Email marker remains unique and inside Footer", True, [element for element in doc.all("a") if "data-footer-contact-email" in element.attrs] == [anchor])
+        hub = [anchor for anchor in links if anchor.attrs.get("href") == policy["hubHref"]]
+        self.check(f"{path} exact approved Footer Showcase label", [policy["hubLabel"]], [" ".join(anchor.text().split()) for anchor in hub])
+        self.check(f"{path} Footer Showcase keeps exact marker and noreferrer", [("showcase", "noreferrer")], [(anchor.attrs.get("data-cross-site-cta"), anchor.attrs.get("rel")) for anchor in hub])
+        self.check(f"{path} Footer Showcase native same tab without data transfer", [], [name for anchor in hub for name in ["target", "ping", "download", "onclick"] if name in anchor.attrs])
+        self.check(f"{path} Footer explains existing cross-site behavior", True, self.design_contract["crossSiteNavigation"]["externalNote"] in footer.text())
+        remote = [anchor.attrs.get("href") for anchor in links if not anchor.attrs.get("href", "").startswith(("/", "mailto:"))]
+        self.check(f"{path} Footer exact sole external destination", [policy["hubHref"]], remote)
+
     def scoped_navigation(self, path, doc, style=None):
         policy = self.design_contract["navigationScope"]
         if style is None:
@@ -394,18 +443,21 @@ class Smoke:
             style = identity.get("styleId", policy["galleryChromeStyle"] if path == self.design_contract["collectionRoute"]["path"] else "modern")
         style_routes = self.design_contract[style + "Routes"]
         expected_header = {route["path"] for route in style_routes if route["pageKey"] in policy["headerPageKeys"][style]}
-        expected_footer = {route["path"] for route in style_routes if style != "modern" or not route.get("slug")} | {self.design_contract["gatewayPath"]}
+        expected_footer = {route["path"] for route in style_routes} | {self.design_contract["gatewayPath"]}
         if style == "modern":
-            expected_footer.update(route["path"] for route in self.design_contract["modernServiceRoutes"])
-        if style == "modern" and self.data["privacyPolicy"]["status"] == "approved":
-            expected_footer.add("/privacy")
+            expected_footer = set(self.design_contract["modernFooter"]["internalPaths"]) | {route["path"] for route in self.design_contract["modernServiceRoutes"]}
+            if self.data["privacyPolicy"]["status"] == "approved":
+                expected_footer.add("/privacy")
+            self.modern_footer_contract(path, doc)
+        else:
+            self.check(f"{path} retains original style Footer without Modern marker", [], [element.attrs["data-modern-footer"] for element in doc.all("footer") if "data-modern-footer" in element.attrs])
         switchers = [element for element in doc.all() if "data-design-switcher" in element.attrs
                      or "data-design-switcher-target" in element.attrs or element.attrs.get("aria-label") == "網站設計風格"
                      or "design-style-switcher" in element.attrs.get("class", "").split()]
         self.check(f"{path} has no rendered design style switcher", 0, len(switchers))
 
         def landmark_links(name):
-            links = [(urlsplit(urljoin(self.route_url(path), anchor.attrs.get("href", ""))), anchor.text().strip())
+            links = [(urlsplit(urljoin(self.route_url(path), anchor.attrs.get("href", ""))), (" ".join(anchor.text().split()) if name == "footer" else anchor.text().strip()))
                      for element in doc.all(name) for anchor in element.all("a")]
             return [(url, text) for url, text in links if (url.scheme, url.netloc) == self.origin
                     or (url.scheme in {"http", "https"} and url.hostname in {"www.xplorekaleidoscope.com", "xplorekaleidoscope.com"})]
@@ -422,12 +474,14 @@ class Smoke:
                 links = [(text, url.query, url.fragment) for url, text in footer_links if internal_path(url) == service["path"]]
                 self.check(f"{path} Footer has one correctly labelled {service['slug']} service link", [(service["footerLabel"], "", "")], links)
         gateway_links = [(text, url.query, url.fragment) for url, text in footer_links if internal_path(url) == self.design_contract["gatewayPath"]]
-        self.check(f"{path} Footer has one explicitly labelled root gateway link", [(policy["gatewayLabel"], "", "")], gateway_links)
+        gateway_label = next(row["label"] for row in self.design_contract["modernFooter"]["links"] if row["path"] == "/") if style == "modern" else policy["gatewayLabel"]
+        self.check(f"{path} Footer has one explicitly labelled root gateway link", [(gateway_label, "", "")], gateway_links)
         portfolio_path = next(route["path"] for route in style_routes if route["pageKey"] == "portfolio")
         for landmark, links in [("Header", header_links), ("Footer", footer_links)]:
             labels = [text for url, text in links if internal_path(url) == portfolio_path]
-            self.check(f"{path} {landmark} renames the existing Portfolio route", True,
-                       bool(labels) and all(text == policy["pageLabels"]["portfolio"] for text in labels))
+            expected_label = next(row["label"] for row in self.design_contract["modernFooter"]["links"] if row["path"] == "/portfolio") if landmark == "Footer" and style == "modern" else policy["pageLabels"]["portfolio"]
+            self.check(f"{path} {landmark} retains its separately approved Portfolio label", True,
+                       bool(labels) and all(text == expected_label for text in labels))
 
     def cross_site_navigation(self, path, doc):
         policy = self.design_contract["crossSiteNavigation"]
@@ -463,7 +517,13 @@ class Smoke:
         self.check(f"{path} concise cards scoped to Home and reviewed order", [(item, "true") for item in expected_home] if is_home else [], home_tags)
         featured_ids = [element.attrs["data-featured-case-id"] for element in doc.all() if "data-featured-case-id" in element.attrs]
         self.check(f"{path} no fabricated unapproved catalog entries", policy["approvedFeaturedIds"] if is_portfolio else home_policy["approvedFeaturedIds"] if is_home else [], featured_ids)
-        anchors = [(anchor.attrs.get("href"), anchor.text().strip()) for anchor in doc.all("a")]
+        # Footer has a separate exact Modern-only Hub handoff; main-content
+        # Home/Portfolio allowlists and case claims remain unchanged.
+        modern = not any(route["path"] == path for route in self.presentation_routes)
+        footer_anchors = [anchor for footer in doc.all("footer") for anchor in footer.all("a")]
+        footer_labels = [" ".join(anchor.text().split()) for anchor in footer_anchors if anchor.attrs.get("href") == policy["hubHref"]]
+        self.check(f"{path} Showcase Footer handoff limited to approved Modern Footer", [self.design_contract["modernFooter"]["hubLabel"]] if modern and doc.all("footer") else [], footer_labels)
+        anchors = [(anchor.attrs.get("href"), anchor.text().strip()) for anchor in doc.all("a") if not modern or anchor not in footer_anchors]
         hub_labels = [text for href, text in anchors if href == policy["hubHref"]]
         self.check(f"{path} full Showcase handoff is explicitly labelled and scoped", [policy["hubLabel"]] if is_portfolio else [home_policy["hubLabel"]] if is_home else [], hub_labels)
         if is_home:
@@ -539,8 +599,16 @@ class Smoke:
                 self.check(f"{path} {group_id} retains same-style services, technical plan and enquiry", [],
                            [destination for destination in expected_destinations if destination not in normalized])
         hub = urlsplit(self.design_contract["homeFeatured"]["hubHref"]).hostname
-        hubs = [anchor.attrs["href"] for anchor in doc.all("a") if anchor.attrs.get("href") and urlsplit(urljoin(self.route_url(path), anchor.attrs["href"])).hostname == hub]
-        self.check(f"{path} only reviewed legacy Hub destinations", sorted(row["hubHref"] for row in expected_rows if row["kind"] == "legacy"), sorted(hubs))
+        footer_hub_links = []
+        if not any(route["path"] == path for route in self.presentation_routes):
+            # Validate the complete Modern Footer before excluding its one root
+            # handoff from this independent Solutions-content legacy allowlist.
+            self.modern_footer_contract(path, doc)
+            footer_policy = self.design_contract["modernFooter"]
+            footer_hub_links = [anchor for footer in doc.all("footer") if footer.attrs.get("data-modern-footer") == footer_policy["marker"]
+                                for anchor in footer.all("a") if anchor.attrs.get("href") == footer_policy["hubHref"]]
+        hubs = [anchor.attrs["href"] for anchor in doc.all("a") if anchor not in footer_hub_links and anchor.attrs.get("href") and urlsplit(urljoin(self.route_url(path), anchor.attrs["href"])).hostname == hub]
+        self.check(f"{path} only reviewed legacy Hub destinations outside the separately validated Modern Footer", sorted(row["hubHref"] for row in expected_rows if row["kind"] == "legacy"), sorted(hubs))
 
     def uses_legacy_project_path(self, url):
         website_origins = {self.origin, ("https", "www.xplorekaleidoscope.com"), ("https", "xplorekaleidoscope.com"), ("https", "xk2022.github.io")}
@@ -889,8 +957,15 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         anchors = doc.all("a")
         self.check(f"{path} has no unapproved phone channel", [], [anchor.attrs.get("href") for anchor in anchors if anchor.attrs.get("href", "").lower().startswith("tel:")])
         mailtos = [anchor for anchor in anchors if anchor.attrs.get("href", "").lower().startswith("mailto:")]
+        footer_contacts = [anchor for footer in doc.all("footer") if footer.attrs.get("data-modern-footer") == self.design_contract["modernFooter"]["marker"] for anchor in footer.all("a") if anchor.attrs.get("data-footer-contact-email") == "true"]
+        for anchor in doc.all("a"):
+            if "data-footer-contact-email" in anchor.attrs:
+                self.check(f"{path} raw Email marker only identifies the unique approved Footer contact", True, len(footer_contacts) == 1 and anchor is footer_contacts[0] and anchor.attrs.get("href") == "mailto:" + approved["ownerEmail"])
         for index, anchor in enumerate(mailtos, 1):
-            self.check(f"{path} Email link {index} has the sole recipient and static prompts", [], mailto_errors(anchor.attrs["href"], approved), "URL parsing only; no Email is sent and delivery is not tested.")
+            if len(footer_contacts) == 1 and anchor is footer_contacts[0]:
+                self.check(f"{path} Footer raw Email has the sole approved recipient and no data", "mailto:" + approved["ownerEmail"], anchor.attrs["href"], "Exact unique Footer contact only; all enquiry drafts retain their subject/body contract. No Email is sent.")
+            else:
+                self.check(f"{path} Email link {index} has the sole recipient and static prompts", [], mailto_errors(anchor.attrs["href"], approved), "URL parsing only; no Email is sent and delivery is not tested.")
         actions = [anchor for anchor in anchors if "data-inquiry-state" in anchor.attrs]
         self.check(f"{path} retains a direct enquiry action", True, bool(actions))
         for index, anchor in enumerate(actions, 1):

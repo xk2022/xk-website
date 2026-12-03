@@ -4,6 +4,7 @@ import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { expectedModernFooterPaths, footerText, modernFooterMarkup, verifyModernFooterMarkup } from "./modern-footer-contract.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { pagesDeployment, assertPagesBasePath } = await import(new URL("../src/config/deployment.ts", import.meta.url));
@@ -202,8 +203,9 @@ function verifyScopedNavigation(html, path, label) {
     ?? (path === designContract.collectionRoute.path ? designContract.navigationScope.galleryChromeStyle : "modern");
   const styleRoutes = designContract[`${style}Routes`];
   const expectedHeader = styleRoutes.filter(({ pageKey }) => designContract.navigationScope.headerPageKeys[style].includes(pageKey)).map(({ path }) => path);
-  const expectedFooter = [...styleRoutes.filter((route) => style !== "modern" || !route.slug).map(({ path }) => path), ...(style === "modern" ? modernServicePaths : []), designContract.gatewayPath];
-  if (style === "modern" && privacyApproved) expectedFooter.push("/privacy");
+  const expectedFooter = style === "modern" ? expectedModernFooterPaths(designContract, privacyApproved) : [...styleRoutes.map(({ path }) => path), designContract.gatewayPath];
+  if (style === "modern") verifyModernFooterMarkup(markup, designContract, { ownerEmail: contactContract.ownerEmail, privacyPublished: privacyApproved, origin: siteConfig.url, label });
+  else assert.equal(modernFooterMarkup(markup), "", `${label} must preserve its original Footer, without Modern-only integration.`);
   const elements = [...markup.matchAll(/<[a-z][\w-]*\b[^>]*>/gi)].map(([tag]) => tag);
   assert.ok(!elements.some((tag) => /\sdata-design-switcher(?:\s|=|>|-target=)/.test(tag)
     || tagAttribute(tag, "aria-label") === "網站設計風格"
@@ -213,7 +215,7 @@ function verifyScopedNavigation(html, path, label) {
     const content = markup.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)<\\/${name}>`))?.[1] ?? "";
     return [...content.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map(([tag, text]) => ({
       url: new URL(decodePublicText(tagAttribute(tag, "href") ?? ""), `${siteConfig.url}${path.startsWith("/") ? path : "/"}`),
-      text: decodePublicText(text.replace(/<[^>]*>/g, "")).trim(),
+      text: name === "footer" ? footerText(text) : decodePublicText(text.replace(/<[^>]*>/g, "")).trim(),
     }));
   }
   const internalPath = ({ url }) => url.pathname.replace(/\/$/, "") || "/";
@@ -228,11 +230,13 @@ function verifyScopedNavigation(html, path, label) {
     assert.deepEqual(links.map(({ text, url }) => [text, url.search, url.hash]), [[service.footerLabel, "", ""]], `${label} Footer must contain one correctly labelled link to ${service.path}.`);
   }
   const gatewayLinks = footerLinks.filter((link) => internalPath(link) === designContract.gatewayPath);
-  assert.deepEqual(gatewayLinks.map(({ text, url }) => [text, url.search, url.hash]), [[designContract.navigationScope.gatewayLabel, "", ""]], `${label} Footer must contain one explicitly labelled root gateway link.`);
+  const gatewayLabel = style === "modern" ? designContract.modernFooter.links.find(({ path }) => path === designContract.gatewayPath).label : designContract.navigationScope.gatewayLabel;
+  assert.deepEqual(gatewayLinks.map(({ text, url }) => [text, url.search, url.hash]), [[gatewayLabel, "", ""]], `${label} Footer must contain one explicitly labelled root gateway link.`);
   const portfolioPath = styleRoutes.find(({ pageKey }) => pageKey === "portfolio").path;
   for (const [landmark, links] of [["Header", landmarkLinks("header").filter(sameSite)], ["Footer", footerLinks]]) {
     const portfolioLinks = links.filter((link) => internalPath(link) === portfolioPath);
-    assert.ok(portfolioLinks.length > 0 && portfolioLinks.every(({ text }) => text === designContract.navigationScope.pageLabels.portfolio), `${label} ${landmark} must label its existing Portfolio route as 精選案例.`);
+    const expectedLabel = landmark === "Footer" && style === "modern" ? designContract.modernFooter.links.find(({ path }) => path === "/portfolio").label : designContract.navigationScope.pageLabels.portfolio;
+    assert.ok(portfolioLinks.length > 0 && portfolioLinks.every(({ text }) => text === expectedLabel), `${label} ${landmark} must retain its separately approved Portfolio label.`);
   }
 }
 
@@ -278,7 +282,13 @@ function verifyPortfolioSummaryScope(html, pagePath, contentPath, label) {
     href: decodePublicText(tagAttribute(tag, "href") ?? ""),
     text: decodePublicText(content.replace(/<[^>]*>/g, "")).trim(),
   }));
-  const anchors = anchorsIn(markup);
+  // The approved Modern Footer handoff is a separate, exact landmark contract.
+  // Keep the original Home/Portfolio main-content allowlists unchanged.
+  const footer = markup.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/i)?.[0] ?? "";
+  const footerHubLabels = anchorsIn(footer).filter(({ href }) => href === policy.hubHref).map(({ text }) => footerText(text));
+  const isModern = !presentationRoutes.some(({ path }) => path === pagePath);
+  assert.deepEqual(footerHubLabels, isModern && footer ? [designContract.modernFooter.hubLabel] : [], `${label} Showcase Footer handoff is limited to the approved Modern Footer.`);
+  const anchors = anchorsIn(isModern ? markup.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi, "") : markup);
   const hubLinks = anchors.filter(({ href }) => href === policy.hubHref);
   assert.deepEqual(hubLinks.map(({ text }) => text), isPortfolio ? [policy.hubLabel] : isHome ? [homePolicy.hubLabel] : [], `${label} complete Showcase handoff must be explicitly labelled and scoped to Portfolio or Home.`);
   if (isHome) {
@@ -394,7 +404,14 @@ function verifySolutionCaseScope(html, pagePath, contentPath, label) {
     assert.ok(normalized.includes(basePath + presentationHref("/modern", pagePath) + "#contact"), `${label} ${id} keeps same-style enquiry CTA.`);
   }
   const hub = new URL(designContract.homeFeatured.hubHref).hostname;
-  const links = anchorsIn(markup).map(({ href }) => href);
+  let contentMarkup = markup;
+  if (!presentationRoutes.some(({ path }) => path === pagePath)) {
+    // The only extra Hub root is independently validated inside Modern Footer.
+    // The Solutions content itself retains its exact three legacy destinations.
+    verifyModernFooterMarkup(markup, designContract, { ownerEmail: contactContract.ownerEmail, privacyPublished: privacyApproved, origin: siteConfig.url, label });
+    contentMarkup = markup.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi, "");
+  }
+  const links = anchorsIn(contentMarkup).map(({ href }) => href);
   const hubLinks = links.filter(href => { try { return new URL(href, siteConfig.url).hostname === hub; } catch { return false; } });
   assert.deepEqual(hubLinks.sort(), expectedRows.filter(({ kind }) => kind === "legacy").map(({ hubHref }) => hubHref).sort(), `${label} may link only to reviewed legacy Hub destinations.`);
 }
@@ -532,9 +549,11 @@ function verifyEnquiryMarkup(html, label, pagePath = "") {
   assert.doesNotMatch(outsideDraft, /\b(?:type="submit"|formaction=|onsubmit=)/i, `${label} must not publish an outbound submit action.`);
   assert.doesNotMatch(visible, /\bhref="tel:/i, `${label} must not publish an unconfirmed phone channel.`);
   const anchors = [...visible.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-  for (const [, attributes] of anchors) {
+  const footer = modernFooterMarkup(visible) ? verifyModernFooterMarkup(visible, designContract, { ownerEmail: contactContract.ownerEmail, privacyPublished: privacyApproved, origin: siteConfig.url, label }) : null;
+  for (const [raw, attributes] of anchors) {
     const href = decodePublicText(tagAttribute(attributes, "href") ?? "");
-    if (/^mailto:/i.test(href)) verifyMailtoHref(href, label);
+    if (tagAttribute(attributes, "data-footer-contact-email") !== undefined) assert.equal(raw, footer?.rawContactAnchor, `${label} approved raw Email exception is restricted to one exact Footer anchor.`);
+    if (/^mailto:/i.test(href) && raw !== footer?.rawContactAnchor) verifyMailtoHref(href, label);
   }
   const actions = anchors.filter(([, attributes]) => tagAttribute(attributes, "data-inquiry-state") !== undefined);
   assert.ok(actions.length > 0, `${label} must retain a direct enquiry action.`);

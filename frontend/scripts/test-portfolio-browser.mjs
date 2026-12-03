@@ -8,7 +8,7 @@ import designContract from "./fixtures/design-collection-contract.json" with { t
 const toolRoot = process.env.OW_BROWSER_TOOLS;
 assert.ok(toolRoot, "OW_BROWSER_TOOLS is required");
 const requireTools = createRequire(resolve(toolRoot, "package.json"));
-const { chromium } = requireTools("playwright");
+const { chromium } = requireTools("playwright-core");
 const axePath = requireTools.resolve("axe-core/axe.min.js");
 const origin = new URL(process.env.OW_BROWSER_ORIGIN ?? "http://127.0.0.1:3286");
 assert.ok(["127.0.0.1", "localhost"].includes(origin.hostname) && origin.pathname === "/");
@@ -29,7 +29,7 @@ const navigationPolicy = designContract.crossSiteNavigation;
 const crossSiteDestinations = new Map([...[designContract.portfolioSummary.hubHref, ...designContract.portfolioSummary.approvedHubUrls].map(href => [href, "showcase"]), [navigationPolicy.servicePreviewHref, "service-preview"]]);
 const crossSiteHosts = new Set([...crossSiteDestinations.keys()].map(href => new URL(href).hostname));
 async function verifyCrossSiteMarkup(page) {
-  const links = await page.locator("a").evaluateAll(elements => elements.map(element => ({ href: element.getAttribute("href"), host: element.hostname, marker: element.getAttribute("data-cross-site-cta"), rel: element.getAttribute("rel"), target: element.getAttribute("target"), forbiddenAttributes: ["ping", "download", "onclick"].filter(name => element.hasAttribute(name)) })));
+  const links = await page.locator("a").evaluateAll(elements => elements.map(element => ({ href: element.getAttribute("href"), host: element.hostname, marker: element.getAttribute("data-cross-site-cta"), rel: element.getAttribute("rel"), target: element.getAttribute("target"), inMain: Boolean(element.closest("main")), inFooter: Boolean(element.closest("footer[data-modern-footer='bilingual-three-column']")), forbiddenAttributes: ["ping", "download", "onclick"].filter(name => element.hasAttribute(name)) })));
   const relevant = links.filter(({ host, marker }) => crossSiteHosts.has(host) || marker !== null);
   for (const link of relevant) {
     assert.ok(crossSiteDestinations.has(link.href), `unapproved cross-site URL: ${link.href}`);
@@ -38,7 +38,18 @@ async function verifyCrossSiteMarkup(page) {
     assert.equal(link.target, null);
     assert.deepEqual(link.forbiddenAttributes, []);
   }
-  if (relevant.length) {
+  if (relevant.some(link => link.inFooter)) {
+    const footer = page.locator("footer[data-modern-footer='bilingual-three-column']");
+    const handoff = footer.locator("a[data-cross-site-cta]");
+    assert.equal(await handoff.count(), 1);
+    assert.equal(await handoff.getAttribute("href"), designContract.modernFooter.hubHref);
+    assert.equal((await handoff.textContent()).replace(/\s+/g, " ").trim(), designContract.modernFooter.hubLabel);
+    const notice = footer.getByText(navigationPolicy.externalNote, { exact: true });
+    assert.equal(await notice.count(), 1);
+    await notice.scrollIntoViewIfNeeded();
+    await page.waitForFunction(element => element.checkVisibility({ contentVisibilityAuto: true }) && element.innerText === element.textContent, await notice.elementHandle());
+  }
+  if (relevant.some(link => link.inMain)) {
     // Home uses content-visibility:auto: the whole section must enter
     // the viewport before its children acquire their real layout boxes.
     const homeSection = page.locator("main section#featured-websites");
@@ -49,8 +60,8 @@ async function verifyCrossSiteMarkup(page) {
     const notice = page.locator("main").getByText(navigationPolicy.externalNote, { exact: true }).first();
     await notice.evaluate(element => element.scrollIntoView({ block: "center" }));
     await page.waitForFunction(note => [...document.querySelectorAll("main p")].some(element => element.textContent === note && element.checkVisibility({ contentVisibilityAuto: true }) && element.innerText === note), navigationPolicy.externalNote);
-    await page.evaluate(() => window.scrollTo(0, 0));
   }
+  await page.evaluate(() => window.scrollTo(0, 0));
 }
 
 async function verifyInterceptedNavigation(page, href) {

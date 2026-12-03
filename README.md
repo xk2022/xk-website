@@ -32,7 +32,7 @@ Xplore Kaleidoscope 的自有企業形象官網，介紹網站建置、Java 企�
 | 方案參考試算 | `/quotation/`：選項與費用狀態、標準 A4 摘要、固定 QR 及 Email 詢價草稿 |
 | Design Collection | `/design-collection/`：Modern、Heritage、Luxury 三種呈現，共用內容與互動核心 |
 
-基底網站有三系列各 16 頁、Gallery 與獨立品牌入口，共 50 個公開 URL。SRV-001 功能分支另增加五個 Modern 服務子頁，驗證清冊合計 55 頁；是否公開以 PR 合併及部署紀錄為準。Design Collection 是官網內的呈現系列，並非不同服務等級或另一個公司。本站的正式 www／Pages 部署與作品集的 XK Showcase Hub 分開管理；不把此 repo 改成中央展示平台，也不填入未確認的展示 slug 或網域。
+本版程式碼包含三系列各 16 頁、Gallery、獨立品牌入口及五個 Modern 專用服務子頁，驗證清冊合計 55 頁；實際公開版本以 PR 合併及部署紀錄為準。Design Collection 是官網內的呈現系列，並非不同服務等級或另一個公司。本站的正式 www／Pages 部署與作品集的 XK Showcase Hub 分開管理；不把此 repo 改成中央展示平台，也不填入未確認的展示 slug 或網域。
 
 展示、提案與規劃不等於客戶交付。試算保留參考／待審價格、面議及一次／年度費用差異，不是正式報價、訂單或付款承諾。Contact／Quotation 沒有站內直接收件端點；個人欄位只留目前頁面記憶體，試算 LocalStorage 僅保存選項 ID。詳見[聯絡流程](docs/reports/contact-inquiry-form.md)與[試算規格](docs/task/quotation-estimator-v1.md)。
 
@@ -40,7 +40,9 @@ Xplore Kaleidoscope 的自有企業形象官網，介紹網站建置、Java 企�
 
 `/services/` 提供可操作的 SVG／CSS 蜂巢導覽，五個 Modern 專用子頁依序為 `/services/web-design/`、`/services/java-development/`、`/services/system-integration/`、`/services/ai-solutions/`、`/services/cloud-infrastructure/`。保留原 Services 錨點與服務方案入口；Heritage／Luxury 不產生這五頁的鏡像。
 
-內容集中於 [ServiceRegistry](frontend/src/config/service-registry.ts)，共用 [ServiceDetailPage](frontend/src/components/sections/services/service-detail-page.tsx) 與 [ServiceHoneycomb](frontend/src/components/sections/services/service-honeycomb.tsx)。核准精選案例清單為空時不顯示案例區塊。規格與實測結果見 [SRV-001](docs/task/srv001.md)／[驗證報告](docs/reports/srv001-modern-services.md)。本次僅提交 PR，不合併或部署。
+內容集中於 [ServiceRegistry](frontend/src/config/service-registry.ts)，共用 [ServiceDetailPage](frontend/src/components/sections/services/service-detail-page.tsx) 與 [ServiceHoneycomb](frontend/src/components/sections/services/service-honeycomb.tsx)。核准精選案例清單為空時不顯示案例區塊。原始實測見 [SRV-001](docs/task/srv001.md)／[驗證報告](docs/reports/srv001-modern-services.md)。
+
+[SRV-001-FINAL](docs/task/srv001-final.md) 整合核准的 Modern 雙語三欄 Footer，五服務直接連結上述子頁；僅刊登核准商務 Email，保留法律／索引與跨站保護。Owner 已授權在完整驗收與 CI 通過後合併部署；實際狀態及證據以 [整合報告](docs/reports/srv001-final.md)與 [PR #66](https://github.com/xk2022/xk-website/pull/66) 為準，不能由授權推認已部署。原始失敗與其他 release 缺口不回寫。
 
 ## 交付與驗收狀態
 

@@ -2,6 +2,8 @@
 
 本索引集中查找已交付工作及原始證據，不重述測試結果。每份報告是特定版本的快照，最新合併、部署與未完成事項以 [任務索引](../task/README.md)、[GitHub PR](https://github.com/xk2022/xk-website/pulls) 及實際 CI 為準。
 
+- [SRV-001-FINAL 整合與發布驗證](srv001-final.md)：Modern Services 與核准雙語 Footer、原問題覆核及實際發布階段；[SRV-001 原始報告](srv001-modern-services.md)保留。
+
 ## 基礎與主要頁面
 
 | 任務 | 原始規格 | 實作／驗收 |
