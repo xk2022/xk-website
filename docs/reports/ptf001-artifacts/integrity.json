@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "createdAt": "2026-12-03T14:34:50.024121+00:00",
+  "manifest": "/workspace/xk-website/docs/reports/ptf001-artifacts/manifest.json",
+  "manifestSha256": "996142dec4253cb78d190123ae22529d522bfe7cac1248b42b0a9b098bb532ed",
+  "logicalRecordCount": 659,
+  "verifiedOriginalAndRoundtripRecords": 659,
+  "physicalEvidenceFiles": 386,
+  "physicalEvidenceBytes": 14115101,
+  "repositoryPNGFiles": 31,
+  "repositoryPDFFiles": 9,
+  "externalRetainedPNGFiles": 205,
+  "externalRetainedPNGBytes": 80980503,
+  "knownCredentialPatternFindings": [],
+  "archiveToolSha256": "7384b58e95d22d33f4e406712d3ec4fe17fa5abd927f0c5b527c3673960a627b"
+}

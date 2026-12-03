@@ -27,7 +27,11 @@ export type QuotationBuild = {
   readonly reference: PriceReference;
   readonly includedAddonIds: readonly string[];
   readonly serviceLink: QuotationLink;
-  readonly showcase: (QuotationLink & { readonly status: "demonstration" | "planned" }) | null;
+  readonly showcase: {
+    readonly href: "https://showcase.xplorekaleidoscope.com/";
+    readonly label: string;
+    readonly status: "demonstration" | "planned";
+  } | null;
   readonly thirdPartyNotes: readonly string[];
 };
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
+import { crossSiteLinkProps, showcaseRootHref } from "@/lib/design-collection/cross-site-navigation";
 
 export function HomeIntroduction() {
   return (
@@ -35,12 +36,14 @@ export function HomeIntroduction() {
           {[
             { id: "technologies", href: "/about#capabilities", label: "認識 XK 與技術能力" },
             { id: "solutions", href: "/solutions", label: "探索解決方案" },
-            { id: "featured-websites", href: "/portfolio#website-cases", label: "瀏覽精選案例" },
           ].map(({ id, href, label }) => (
             <Link key={id} id={id} href={href} className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-secondary hover:underline">
               {label}<ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           ))}
+          <a id="featured-websites" {...crossSiteLinkProps(showcaseRootHref)} aria-label="作品展示中心｜Showcase（外站，新分頁）" className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-secondary hover:underline">
+            作品展示中心｜Showcase<ArrowRight className="size-4" aria-hidden="true" />
+          </a>
         </nav>
       </Container>
     </Section>

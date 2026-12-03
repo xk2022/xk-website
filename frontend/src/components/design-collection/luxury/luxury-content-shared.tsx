@@ -86,9 +86,8 @@ export function LuxuryWebsiteWork({ showcase, caseSummary = false, homeSummary =
       </dl> : <><p>{showcase.summary}</p>{!homeSummary && <LuxuryTextList items={showcase.highlights} />}</>}
       <p className="lx-note">{showcase.note}</p>
       <div className="lx-actions">
-        {available && showcase.kind === "brand-demo" && showcase.detail && <LuxuryLink href={luxuryDetailHref("brand-showcase", showcase.id)}>查看作品介紹</LuxuryLink>}
         {available && showcase.href && (showcase.kind === "brand-demo" ?
-          <LuxuryLink {...crossSiteLinkProps(showcase.href)} aria-label={`${externalLabel}：${showcase.title}（${websiteCopy.portfolio.crossSite.externalLabel}）`}>{externalLabel}</LuxuryLink> :
+          <LuxuryLink {...crossSiteLinkProps(showcase.href)} aria-label={`${externalLabel}：${showcase.title}（外站，新分頁）`}>{externalLabel}</LuxuryLink> :
           <LuxuryLink href={showcase.href} target="_blank" rel="noopener noreferrer" aria-label={`${externalLabel}：${showcase.title}（另開分頁）`}>{externalLabel}</LuxuryLink>)}
         {caseSummary && <LuxuryLink href={luxuryPageHref("solutions")} aria-label={`${copy.solution}：${showcase.title}`}>{copy.solution}</LuxuryLink>}
       </div>

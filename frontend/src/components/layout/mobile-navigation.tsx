@@ -7,8 +7,9 @@ import { Menu, X } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { InquiryButton } from "@/components/layout/inquiry-button";
 import { Button } from "@/components/ui/button";
+import type { DesignNavigationLink } from "@/lib/design-collection/navigation";
 
-type MobileNavigationItem = Readonly<{ href: string; label: string; current: boolean }>;
+type MobileNavigationItem = DesignNavigationLink & Readonly<{ current: boolean }>;
 
 /** A disclosure, not a modal: the rest of the page remains available. */
 export function MobileNavigation({ items }: { items: readonly MobileNavigationItem[] }) {
@@ -86,12 +87,13 @@ export function MobileNavigation({ items }: { items: readonly MobileNavigationIt
         <Container className="py-6">
           <nav aria-label="手機導覽">
             <ul className="space-y-1">
-              {items.map(({ href, label, current }) => (
+              {items.map(({ href, label, current, linkProps }) => (
                 <li key={href}>
                   <Link
+                    {...linkProps}
                     href={href}
                     aria-current={current ? "page" : undefined}
-                    onClick={() => setOpen(false)}
+                    onClick={() => { if (linkProps?.target !== "_blank") setOpen(false); }}
                     className="type-body inline-flex min-h-11 w-full items-center rounded-md px-3 font-medium text-foreground hover:bg-surface hover:text-secondary"
                   >
                     {label}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { WebsiteShowcaseDetail } from "@/components/sections/portfolio/website-showcase-detail";
+import { PortfolioCompatibilityRedirect } from "@/components/sections/portfolio/portfolio-gateway";
 import { getSeoPage } from "@/config/seo";
 import { siteConfig } from "@/config/site";
 import { brandWebsiteShowcases, getBrandShowcase, showcaseDetailPath } from "@/config/website-showcases";
@@ -29,5 +29,6 @@ export async function generateMetadata({ params }: ShowcasePageProps): Promise<M
 
 export default async function PortfolioShowcasePage({ params }: ShowcasePageProps) {
   const { slug } = await params;
-  return <WebsiteShowcaseDetail showcase={getShowcase(slug)} />;
+  getShowcase(slug);
+  return <PortfolioCompatibilityRedirect kind="brand-showcase" slug={slug} />;
 }

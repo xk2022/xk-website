@@ -431,8 +431,8 @@ export function showcaseDetailPath(id: string): `/portfolio/showcases/${string}`
 export const showcaseSeoPages = brandWebsiteShowcases.filter(isAvailableBrandShowcase).map(
   (showcase) => ({
     path: showcaseDetailPath(showcase.id),
-    title: `${showcase.title}｜XK 作品展示`,
-    description: showcase.summary,
+    title: `${showcase.title}｜作品入口相容導流 | Xplore Kaleidoscope`,
+    description: `此舊 Portfolio 網址已整合至作品展示中心入口。繼續前往官網導流頁，再另開分頁瀏覽 ${showcase.title} 的已發布展示；尚無對應公開作品時提供 Showcase 總覽。`,
     availability: "public" as const,
   }),
 );

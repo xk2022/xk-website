@@ -17,6 +17,7 @@ import * as inquiry from "../src/config/inquiry.ts";
 import * as quotation from "../src/config/quotation.ts";
 import websiteCopy from "../src/config/content/website-copy.json" with { type: "json" };
 import designContract from "./fixtures/design-collection-contract.json" with { type: "json" };
+import ptfContract from "./fixtures/portfolio-showcase-contract.json" with { type: "json" };
 
 // Capture sources, including Lucide objects, before the adapter is evaluated.
 const originalState = new Map();
@@ -50,10 +51,10 @@ const { crossSiteLinkProps, officialReturnDestinations, officialReturnHref } = a
 test("OW006: cross-site links admit exact approved routes only and no contextual data transfer", () => {
   const { portfolioSummary, crossSiteNavigation } = designContract;
   for (const href of [portfolioSummary.hubHref, ...portfolioSummary.approvedHubUrls]) {
-    assert.deepEqual(crossSiteLinkProps(href), { href, rel: "noreferrer", "data-cross-site-cta": "showcase" });
+    assert.deepEqual(crossSiteLinkProps(href), { href, target: "_blank", rel: "noopener noreferrer", "data-cross-site-cta": "showcase" });
   }
   const href = crossSiteNavigation.servicePreviewHref;
-  assert.deepEqual(crossSiteLinkProps(href), { href, rel: "noreferrer", "data-cross-site-cta": "service-preview" });
+  assert.deepEqual(crossSiteLinkProps(href), { href, target: "_blank", rel: "noopener noreferrer", "data-cross-site-cta": "service-preview" });
   for (const invalid of [portfolioSummary.hubHref + "unapproved/", portfolioSummary.hubHref + "?name=example", portfolioSummary.hubHref + "#context", href + "?email=test", href + "other/", "https://example.test/", "https://showcase.xplorekaleidoscope.com", "//showcase.xplorekaleidoscope.com/", "http://showcase.xplorekaleidoscope.com/", "https://showcase.xplorekaleidoscope.com:443/"]) {
     assert.throws(() => crossSiteLinkProps(invalid), TypeError);
   }
@@ -94,7 +95,7 @@ test("OW002-01: all three portfolios use the reviewed case summary labels and cu
   const policy = designContract.portfolioSummary;
   const labels = websiteCopy.portfolio.caseSummary;
   assert.deepEqual([labels.problem, labels.value, labels.solution, labels.showcase, labels.servicePreview, labels.hubLink],
-    [policy.problemLabel, policy.valueLabel, policy.solutionLabel, policy.legacyShowcaseLabel, policy.campaignLabel, policy.hubLabel]);
+    [policy.problemLabel, policy.valueLabel, policy.solutionLabel, policy.legacyShowcaseLabel, policy.campaignLabel, ptfContract.label]);
   assert.deepEqual(getPortfolioAdditionalCases().map(({ caseId }) => caseId), policy.approvedFeaturedIds);
   assert.equal(content.portfolio.page.hero.title, websiteCopy.portfolio.hero.title);
   assert.deepEqual(content.portfolio.websiteShowcases.filter(({ kind }) => kind === "brand-demo").map(({ id }) => id), brandIds);
@@ -111,7 +112,7 @@ test("OW003-01: all three homes select only the reviewed legacy cases until appr
   assert.deepEqual(selection.additional.map(({ caseId }) => caseId), policy.approvedFeaturedIds);
   assert.ok(selection.legacy.length + selection.additional.length <= policy.maximumCases);
   assert.equal(websiteCopy.home.featuredWebsites.more, policy.moreLabel);
-  assert.equal(websiteCopy.home.featuredWebsites.hubLink, policy.hubLabel);
+  assert.equal(websiteCopy.home.featuredWebsites.hubLink, ptfContract.label);
   for (const entry of selection.legacy) {
     const source = content.portfolio.websiteShowcases.find(({ id }) => entry.id === id);
     assert.ok(source);

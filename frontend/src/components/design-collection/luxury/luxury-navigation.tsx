@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import type { DesignNavigationLink } from "@/lib/design-collection/navigation";
 
-export type LuxuryNavigationItem = Readonly<{ href: string; label: string; current: boolean }>;
+export type LuxuryNavigationItem = DesignNavigationLink & Readonly<{ current: boolean }>;
 
 const inStyleSwitcher = (target: EventTarget | null) => target instanceof Element && Boolean(target.closest("[data-design-switcher]"));
 
@@ -49,12 +50,12 @@ export function LuxuryNavigation({ items }: { items: readonly LuxuryNavigationIt
 
   return (
     <div className="lx-navigation">
-      <nav className="lx-desktop-nav" aria-label="Luxury 主要導覽"><ul>{items.map(({ href, label, current }) => <li key={href}><Link href={href} aria-current={current ? "page" : undefined}>{label}</Link></li>)}</ul></nav>
+      <nav className="lx-desktop-nav" aria-label="Luxury 主要導覽"><ul>{items.map(({ href, label, current, linkProps }) => <li key={href}><Link {...linkProps} href={href} aria-current={current ? "page" : undefined}>{label}</Link></li>)}</ul></nav>
       <details ref={menu} className="lx-mobile-menu" onBlurCapture={(event) => {
         if ((!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) && !inStyleSwitcher(event.relatedTarget)) event.currentTarget.open = false;
       }}>
         <summary ref={trigger}>網站目錄<span className="lx-menu-hint">展開／收合</span></summary>
-        <nav aria-label="Luxury 手機導覽"><ul>{items.map(({ href, label, current }) => <li key={href}><Link href={href} aria-current={current ? "page" : undefined} onClick={() => { if (menu.current) menu.current.open = false; }}>{label}</Link></li>)}</ul></nav>
+        <nav aria-label="Luxury 手機導覽"><ul>{items.map(({ href, label, current, linkProps }) => <li key={href}><Link {...linkProps} href={href} aria-current={current ? "page" : undefined} onClick={() => { if (linkProps?.target !== "_blank" && menu.current) menu.current.open = false; }}>{label}</Link></li>)}</ul></nav>
       </details>
     </div>
   );

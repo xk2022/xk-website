@@ -35,9 +35,10 @@ export function SiteHeader() {
 
         <nav aria-label="主要導覽" className="hidden lg:block">
           <ul className="flex items-center gap-1 xl:gap-3">
-            {items.map(({ href, label, current }) => (
+            {items.map(({ href, label, current, linkProps }) => (
               <li key={href}>
                 <Link
+                  {...linkProps}
                   href={href}
                   aria-current={current ? "page" : undefined}
                   className="type-body-sm inline-flex min-h-11 items-center rounded-sm px-3 font-medium text-foreground transition-colors duration-brand ease-brand hover:bg-surface hover:text-secondary motion-reduce:transition-none"

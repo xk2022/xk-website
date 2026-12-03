@@ -119,27 +119,20 @@ export function SiteFooter() {
             </h2>
             <ul>
               <li>
-                <Link href="/portfolio" className={footerLinkStyles}>
-                  <Bilingual zh="精選作品" en="Portfolio" />
-                </Link>
-              </li>
-              <li>
                 <a
                   {...crossSiteLinkProps(showcaseRootHref)}
+                  aria-label="作品展示中心｜Showcase（另開新分頁）"
                   className={footerLinkStyles}
                 >
                   <span className="flex items-center gap-1">
-                    展示中心
+                    作品展示中心｜Showcase
                     <ArrowUpRight aria-hidden="true" className="size-4" />
-                  </span>{" "}
-                  <span lang="en" className="text-xs text-primary-foreground/80">
-                    Showcase
                   </span>
                 </a>
-                <p className="type-caption text-primary-foreground/80">
+                <p className="type-caption mt-2 text-primary-foreground/80">
                   <Bilingual
                     zh={websiteCopy.portfolio.crossSite.externalNote}
-                    en="External website, opens in this tab; use your browser to return."
+                    en="External showcase, opens in a new tab; your website session stays here."
                   />
                 </p>
               </li>

@@ -1,6 +1,5 @@
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
 import Image from "next/image";
 
 import { Container } from "@/components/layout/container";
@@ -42,17 +41,14 @@ export function HomeFeaturedShowcases() {
               </CardHeader>
               <CardContent className="px-6 pb-6"><p className="type-body-sm">{entry.valueSummary}</p></CardContent>
               <CardFooter className="mt-auto flex-col items-stretch border-t p-6">
-                {entry.approvedPublicUrl && <><Button asChild variant="outline"><a {...crossSiteLinkProps(entry.approvedPublicUrl)}>{websiteCopy.portfolio.caseSummary.showcase}</a></Button><p className="type-caption text-muted-foreground">{websiteCopy.portfolio.crossSite.externalNote}</p></>}
+                {entry.approvedPublicUrl && <><Button asChild variant="outline"><a {...crossSiteLinkProps(entry.approvedPublicUrl)} aria-label={`${websiteCopy.portfolio.caseSummary.showcase}：${entry.title}（外站，新分頁）`}>{websiteCopy.portfolio.caseSummary.showcase}</a></Button><p className="type-caption text-muted-foreground">{websiteCopy.portfolio.crossSite.externalNote}</p></>}
               </CardFooter>
             </Card>
           </article>)}
         </div>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Button asChild variant="outline" className="w-full sm:w-auto">
-            <Link href="/portfolio#website-cases">{websiteCopy.home.featuredWebsites.more}<ArrowUpRight aria-hidden="true" /></Link>
-          </Button>
           <Button asChild className="w-full sm:w-auto">
-            <a {...crossSiteLinkProps(showcaseRootHref)}>{websiteCopy.home.featuredWebsites.hubLink}<ArrowUpRight aria-hidden="true" /></a>
+            <a {...crossSiteLinkProps(showcaseRootHref)} aria-label="作品展示中心｜Showcase（外站，新分頁）">作品展示中心｜Showcase<ArrowUpRight aria-hidden="true" /></a>
           </Button>
         </div>
         <p className="type-caption mt-3 text-muted-foreground">{websiteCopy.portfolio.crossSite.externalNote}</p>

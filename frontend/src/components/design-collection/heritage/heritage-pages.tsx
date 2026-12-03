@@ -1,11 +1,11 @@
 import "server-only";
 
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
-import { getDesignContent, getDesignProject, getHomeFeaturedCases, getPortfolioAdditionalCases, getSolutionCaseRelations } from "@/lib/design-collection/content";
-import { crossSiteLinkProps } from "@/lib/design-collection/cross-site-navigation";
-import { heritageDetailHref, heritageHref, heritagePageHref } from "./heritage-links";
+import { getDesignContent, getHomeFeaturedCases, getSolutionCaseRelations } from "@/lib/design-collection/content";
+import { crossSiteLinkProps, showcaseRootHref } from "@/lib/design-collection/cross-site-navigation";
+import { heritageHref, heritagePageHref } from "./heritage-links";
 import { HeritageBadge, HeritageHero, HeritageLink, HeritageList, HeritageSection } from "./heritage-ui";
-import { HeritageChapters, HeritageFeaturedCaseEntry, HeritageInquiry, HeritagePlans, HeritageProcess, HeritageProjectEntry, HeritageServiceLinks, HeritageWebsiteEntry } from "./heritage-content-shared";
+import { HeritageChapters, HeritageFeaturedCaseEntry, HeritageInquiry, HeritagePlans, HeritageProcess, HeritageServiceLinks, HeritageWebsiteEntry } from "./heritage-content-shared";
 
 export { HeritageTechnicalProject, HeritageBrandShowcase } from "./heritage-content-details";
 
@@ -27,7 +27,7 @@ export function HeritageHome() {
       <p lang="en">{site.slogan}</p>
       <HeritageList items={home.hero.serviceLabels} />
       <p className="htg-note">從數位入口到企業系統，以整合思維連結每個技術環節。</p>
-      <HeritageLink href={heritagePageHref("portfolio")}>{websiteCopy.home.featuredWebsites.heroLink}</HeritageLink>
+      <HeritageLink {...crossSiteLinkProps(showcaseRootHref)} aria-label="作品展示中心｜Showcase（外站，新分頁）">作品展示中心｜Showcase</HeritageLink>
     </HeritageHero>
 
     <HeritageSection id="about" title={websiteCopy.home.introduction.title} eyebrow={websiteCopy.home.introduction.eyebrow}>
@@ -74,8 +74,7 @@ export function HeritageHome() {
         {additional.map((entry) => <HeritageFeaturedCaseEntry key={entry.caseId} entry={entry} homeSummary />)}
       </div>
       <div className="htg-actions">
-        <HeritageLink href={heritagePageHref("portfolio", "website-cases")}>{websiteCopy.home.featuredWebsites.more}</HeritageLink>
-        <HeritageLink {...crossSiteLinkProps(websiteCopy.portfolio.crossSite.hubHref)}>{websiteCopy.home.featuredWebsites.hubLink}</HeritageLink>
+        <HeritageLink {...crossSiteLinkProps(showcaseRootHref)} aria-label="作品展示中心｜Showcase（外站，新分頁）">作品展示中心｜Showcase</HeritageLink>
       </div>
       <p className="htg-note">{websiteCopy.portfolio.crossSite.externalNote}</p>
     </HeritageSection>
@@ -269,8 +268,7 @@ export function HeritageServices() {
           <h3 id="one-page-website-title">{page.websiteGuide.title}</h3>
           <p>{page.websiteGuide.description}</p>
           <div className="htg-actions">
-            <HeritageLink href={heritageHref(page.websiteGuide.samplesLink.href)} primary>{page.websiteGuide.samplesLink.label}</HeritageLink>
-            <HeritageLink href={heritageHref(page.websiteGuide.showcasesLink.href)}>{page.websiteGuide.showcasesLink.label}</HeritageLink>
+            <HeritageLink {...crossSiteLinkProps(showcaseRootHref)} aria-label="作品展示中心｜Showcase（外站，新分頁）">作品展示中心｜Showcase</HeritageLink>
           </div>
         </aside>
       )}
@@ -303,7 +301,7 @@ export function HeritageServices() {
 }
 
 export function HeritageSolutions() {
-  const { solutions, services, portfolio, site } = getDesignContent();
+  const { solutions, services, site } = getDesignContent();
   const { page, definitions } = solutions;
   return <div className="htg-page">
     <HeritageHero id="solutions-hero" title={page.hero.title} description={page.hero.description} eyebrow={page.hero.englishTitle}>
@@ -341,11 +339,9 @@ export function HeritageSolutions() {
     </HeritageSection>
     <HeritageSection id="solution-details" title={page.details.title} description={page.details.description} eyebrow="FROM CONTEXT TO IMPLEMENTATION">
       <div className="htg-stack">{definitions.map((solution, index) => {
-        const reference = solutions.showcases.find(({ solutionId }) => solutionId === solution.id);
-        const project = reference ? getDesignProject(reference.slug) : undefined;
-        if (!reference || !project) throw new Error(`Missing Heritage solution plan: ${solution.id}`);
-        const caseRelations = getSolutionCaseRelations(solution.id);
-        const caseCopy = websiteCopy.solutions.caseRelations;
+        const caseRelations = getSolutionCaseRelations(solution.id)
+          .filter((entry) => entry.kind !== "candidate" && entry.showcaseUrl)
+          .filter((entry, index, entries) => entries.findIndex((item) => item.showcaseUrl === entry.showcaseUrl) === index);
         return <article key={solution.id} id={solution.anchor} className="htg-editorial-card" aria-labelledby={`${solution.anchor}-title`} data-solution-status={solution.status}>
           <div className="htg-detail-layout">
             <div className="htg-stack">
@@ -378,34 +374,16 @@ export function HeritageSolutions() {
               <HeritageList items={solution.improvementGoals} />
               <h4>相關技術服務</h4>
               <HeritageServiceLinks ids={solution.serviceIds} />
-              {solution.id === "digital-presence" && <div className="htg-note">
-                <h4>品牌網站展示</h4>
-                <div className="htg-actions">
-                  <HeritageLink href={heritagePageHref("portfolio", "website-cases")}>查看展示案例</HeritageLink>
-                  <HeritageLink href={heritagePageHref("portfolio", "website-samples")}>瀏覽網站範例</HeritageLink>
-                </div>
-              </div>}
-              <div className="htg-rule">
-                <h4>{solution.id === "digital-presence" ? "延伸技術規劃" : "相關展示規劃"}</h4>
-                <p>{reference.note}</p>
-                <HeritageBadge>{portfolio.page.statusLabels[project.status]}</HeritageBadge>
-                <HeritageLink href={heritageDetailHref("technical-project", project.slug)}>{project.title}</HeritageLink>
-              </div>
             </div>
           </div>
-          <section className="htg-stack htg-rule" data-solution-case-group={solution.id} aria-labelledby={`${solution.anchor}-cases-title`}>
-            <h4 id={`${solution.anchor}-cases-title`}>{caseCopy.title}</h4>
-            {!caseRelations.some((entry) => entry.kind !== "candidate") && <p className="htg-note">{caseCopy.pending}</p>}
-            {caseRelations.length > 0 && <ul className="htg-stack">{caseRelations.map((entry) => <li key={entry.caseId} className="htg-stack" data-solution-case-id={entry.caseId} data-solution-case-kind={entry.kind}>
-              <h5>{entry.title}</h5>
-              <HeritageBadge>{entry.statusLabel}</HeritageBadge>
-              <p>{entry.summary}</p>
-              {entry.kind !== "candidate" && (entry.detailSlug || entry.showcaseUrl) && <div className="htg-actions">
-                {entry.detailSlug && <HeritageLink href={heritageDetailHref("brand-showcase", entry.detailSlug)} aria-label={`${caseCopy.detail}：${entry.title}`}>{caseCopy.detail}</HeritageLink>}
-                {entry.showcaseUrl && <HeritageLink {...crossSiteLinkProps(entry.showcaseUrl)} aria-label={`${caseCopy.hub}：${entry.title}（${websiteCopy.portfolio.crossSite.externalLabel}）`}>{caseCopy.hub}</HeritageLink>}
-              </div>}
-              {entry.kind !== "candidate" && entry.showcaseUrl && <p className="htg-note">{websiteCopy.portfolio.crossSite.externalNote}</p>}
-            </li>)}</ul>}
+          <section className="htg-stack htg-rule" data-solution-case-group={solution.id} data-solution-showcase-links={solution.id} aria-labelledby={`${solution.anchor}-cases-title`}>
+            <h4 id={`${solution.anchor}-cases-title`}>相關作品｜Related Showcase</h4>
+            <p className="htg-note">完整作品介紹與互動展示統一於作品展示中心維護。</p>
+            {caseRelations.length > 0 ? <ul className="htg-stack">{caseRelations.map((entry) => <li key={entry.caseId}>
+              {entry.showcaseUrl && <HeritageLink {...crossSiteLinkProps(entry.showcaseUrl)} aria-label={`查看作品：${entry.title}（外站，新分頁）`}>{entry.title}</HeritageLink>}
+              <p className="htg-note">{entry.statusLabel}</p>
+            </li>)}</ul> : <HeritageLink {...crossSiteLinkProps(showcaseRootHref)} aria-label="作品展示中心｜Showcase（外站，新分頁）">作品展示中心｜Showcase</HeritageLink>}
+            <p className="htg-note">{websiteCopy.portfolio.crossSite.externalNote}</p>
           </section>
           <div className="htg-actions">
             <HeritageLink href={heritageHref(solution.cta.href)} aria-label={`${solution.title}：${solution.cta.label}`}>{solution.cta.label}</HeritageLink>
@@ -473,90 +451,6 @@ export function HeritageSolutions() {
       <HeritageLink href={heritageHref(page.cta.aboutLink.href)}>{page.cta.aboutLink.label}</HeritageLink>
     </HeritageSection>
     <HeritageSection id="solutions-next-step" title={page.cta.title} description={page.cta.description} variant="surface">
-      <div className="htg-actions">
-        <HeritageLink href={heritageHref(page.cta.primaryCta.href)} primary>{page.cta.primaryCta.label}</HeritageLink>
-        <HeritageLink href={heritageHref(page.cta.secondaryCta.href)}>{page.cta.secondaryCta.label}</HeritageLink>
-        <HeritageInquiry />
-      </div>
-    </HeritageSection>
-  </div>;
-}
-
-export function HeritagePortfolio() {
-  const { portfolio, site } = getDesignContent();
-  const { page } = portfolio;
-  const copy = websiteCopy.portfolio.caseSummary;
-  const brands = portfolio.websiteShowcases.filter((showcase) => showcase.kind === "brand-demo");
-  const templates = portfolio.websiteShowcases.filter((showcase) => showcase.kind === "template");
-  const additionalCases = getPortfolioAdditionalCases();
-  return <div className="htg-page">
-    <HeritageHero id="portfolio-hero" title={page.hero.title} description={page.hero.description} eyebrow={page.hero.englishTitle}>
-      <p lang="en">{site.tagline}</p>
-      <p lang="en">{site.slogan}</p>
-      <div className="htg-actions">
-        <HeritageLink href={heritageHref(page.hero.primaryCta.href)} primary>{page.hero.primaryCta.label}</HeritageLink>
-        <HeritageLink href={heritageHref(page.hero.secondaryCta.href)}>{page.hero.secondaryCta.label}</HeritageLink>
-      </div>
-      <HeritageChapters label={copy.chapterLabel} items={[{ href: "#website-cases", label: websiteCopy.portfolio.websiteCases.title }, { href: "#website-samples", label: "第三方模板範例" }, { href: "#portfolio-projects", label: "技術展示規劃" }]} />
-    </HeritageHero>
-    <HeritageSection id="portfolio-introduction" title={page.introduction.title} description={page.introduction.description} eyebrow="ABOUT THE PORTFOLIO">
-      <p className="htg-reading">{copy.legacyIntro}</p>
-      <div className="htg-actions"><HeritageLink {...crossSiteLinkProps(websiteCopy.portfolio.crossSite.hubHref)} primary>{copy.hubLink}</HeritageLink></div>
-      <p className="htg-note">{websiteCopy.portfolio.crossSite.externalNote}</p>
-    </HeritageSection>
-    <HeritageSection id="website-cases" title={websiteCopy.portfolio.websiteCases.title} eyebrow={websiteCopy.portfolio.websiteCases.eyebrow} description={websiteCopy.portfolio.websiteCases.description} variant="surface">
-      <div className="htg-stack">
-        {brands.map((showcase, index) => <HeritageWebsiteEntry key={showcase.id} showcase={showcase} number={index + 1} caseSummary />)}
-        {additionalCases.map((entry) => <HeritageFeaturedCaseEntry key={entry.caseId} entry={entry} />)}
-      </div>
-    </HeritageSection>
-    <HeritageSection id="website-samples" title={websiteCopy.portfolio.websiteSamples.title} eyebrow={websiteCopy.portfolio.websiteSamples.eyebrow} description={websiteCopy.portfolio.websiteSamples.description}>
-      <ul className="htg-status-line" aria-label="模板可用狀態">{templates.map((showcase) => <li key={showcase.id}>{showcase.title}：{portfolio.stateLabels[showcase.availability ?? "available"]}</li>)}</ul>
-      <details className="htg-disclosure">
-        <summary className="htg-disclosure-summary">查看 {templates.length} 個第三方模板範例</summary>
-        <div className="htg-stack">{templates.map((showcase) => <HeritageWebsiteEntry key={showcase.id} showcase={showcase} />)}</div>
-      </details>
-    </HeritageSection>
-    <HeritageSection id="portfolio-projects" title={page.projects.title} description={page.projects.description} eyebrow="PROJECT PLANS" variant="surface">
-      <ul className="htg-status-line" aria-label="技術專案進度">{portfolio.projects.map((project) => <li key={project.slug}>
-        <span lang="en">{project.title}</span>：{page.statusLabels[project.status]}</li>)}</ul>
-      <details className="htg-disclosure">
-        <summary className="htg-disclosure-summary">查看 {portfolio.projects.length} 個技術展示規劃（Planned）</summary>
-        <div className="htg-three-column">{portfolio.projects.map((project) => <HeritageProjectEntry key={project.slug} project={project} />)}</div>
-      </details>
-    </HeritageSection>
-    <HeritageSection id="portfolio-technology" title={page.technology.title} description={page.technology.description} eyebrow="TECHNOLOGY DIRECTIONS">
-      <details className="htg-disclosure">
-        <summary className="htg-disclosure-summary">展開規劃技術與實作界線</summary>
-        <div className="htg-three-column">{portfolio.projects.map((project) => <article key={project.slug} className="htg-editorial-card">
-          <h3 lang="en">{project.category}</h3>
-          <p lang="en">{project.title}</p>
-          <dl className="htg-definition-list">
-            <div>
-              <dt>規劃中技術</dt>
-              <dd>
-                <HeritageList items={project.plannedTechnologies} />
-              </dd>
-            </div>
-            <div>
-              <dt>已實作技術</dt>
-              <dd>{project.implementedTechnologies.length ? <HeritageList items={project.implementedTechnologies} /> : page.detail.emptyImplementation}</dd>
-            </div>{project.futureTechnologies.length > 0 && <div>
-              <dt>{page.detail.futureLabel}</dt>
-              <dd>
-                <HeritageList items={project.futureTechnologies} />
-              </dd>
-            </div>}</dl>
-        </article>)}</div>
-      </details>
-    </HeritageSection>
-    <HeritageSection id="portfolio-transparency" title={page.transparency.title} description={page.transparency.description} eyebrow="STATUS AND EVIDENCE" variant="surface">
-      <div className="htg-three-column">{page.transparency.principles.map((principle) => <article key={principle.title} className="htg-editorial-card">
-        <h3>{principle.title}</h3>
-        <p>{principle.description}</p>
-      </article>)}</div>
-    </HeritageSection>
-    <HeritageSection id="portfolio-next-step" title={page.cta.title} description={page.cta.description}>
       <div className="htg-actions">
         <HeritageLink href={heritageHref(page.cta.primaryCta.href)} primary>{page.cta.primaryCta.label}</HeritageLink>
         <HeritageLink href={heritageHref(page.cta.secondaryCta.href)}>{page.cta.secondaryCta.label}</HeritageLink>

@@ -66,3 +66,5 @@ DC-006 [PR #44](https://github.com/xk2022/xk-website/pull/44) 已合併並部署
 本輪入口：[規格](../task/dc007.md)／[驗收報告](dc007-implementation.md)／[維護與 rollback](../03_engineering/design-collection-maintenance.md)。
 
 - 2026-12-03：[SRV-001 Modern Services](srv001-modern-services.md)，包含前置 Footer 部署查核、來源及實際驗收；遠端 CI 另記同 PR。
+
+- [PTF-001｜Portfolio 與 Showcase 職責分離](ptf001-portfolio-showcase.md)：本次實作、雙 Build、相容轉址、新分頁與跨站證據。

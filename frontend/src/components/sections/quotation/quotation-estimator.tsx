@@ -11,6 +11,7 @@ import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { showcaseHubHref, showcaseLinkProps } from "@/config/portfolio-compatibility";
 import { quotationCatalog } from "@/config/quotation";
 import type { DesignStyleId } from "@/lib/design-collection/types";
 import { calculateQuotation, formatQuotationTotal, formatReferencePrice, sanitizeQuotationSelection } from "@/lib/quotation/calculation";
@@ -298,7 +299,7 @@ export function QuotationEstimator({ styleId = "modern", catalog = quotationCata
                       {build.showcase ? (
                         <>
                           {build.showcase.status === "planned" && <p className="text-muted-foreground">Planned／規劃中，尚無同類完成展示。</p>}
-                          <Link href={presentationHref(build.showcase.href)} className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-sm font-medium text-secondary underline underline-offset-4"><span className="min-w-0 break-words">{build.showcase.label}</span><ArrowUpRight aria-hidden="true" className="size-4 shrink-0" /></Link>
+                          <a {...showcaseLinkProps(build.showcase.href)} aria-label={`${build.showcase.label}（另開新分頁）`} className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-sm font-medium text-secondary underline underline-offset-4"><span className="min-w-0 break-words">{build.showcase.label}</span><ArrowUpRight aria-hidden="true" className="size-4 shrink-0" /></a>
                         </>
                       ) : <p className="text-muted-foreground">尚無可公開的同類展示。</p>}
                     </div>
@@ -428,7 +429,7 @@ export function QuotationEstimator({ styleId = "modern", catalog = quotationCata
             {inquiry?.href ? <Button asChild variant="secondary"><a href={inquiry.href} aria-describedby="quotation-inquiry-note">取得正式報價<ArrowUpRight aria-hidden="true" /></a></Button> : ready ? <Button asChild variant="secondary"><Link href={presentationHref("/contact#contact-channels")} aria-describedby="quotation-inquiry-note">取得正式報價<ArrowUpRight aria-hidden="true" /></Link></Button> : <Button variant="secondary" disabled aria-describedby="quotation-inquiry-note">取得正式報價<ArrowUpRight aria-hidden="true" /></Button>}
             <Button variant="outline" disabled={!ready} aria-disabled={copying} aria-busy={copying} aria-describedby="quotation-inquiry-note" onClick={copyInquiry}><Clipboard aria-hidden="true" />複製詢價摘要</Button>
             <Button asChild variant="outline"><Link href={presentationHref("/contact")}>聯繫 XK SYSTEM<ArrowUpRight aria-hidden="true" /></Link></Button>
-            <Button asChild variant="ghost"><Link href={presentationHref("/portfolio")}>相關作品<ArrowUpRight aria-hidden="true" /></Link></Button>
+            <Button asChild variant="ghost"><a {...showcaseLinkProps(showcaseHubHref)} aria-label="作品展示中心｜Showcase（另開新分頁）">作品展示中心｜Showcase<ArrowUpRight aria-hidden="true" /></a></Button>
           </div>
           <p id="quotation-copy-status" role="status" aria-live="polite" aria-atomic="true" className="type-body-sm mt-4 min-h-6 text-foreground">{copyStatus}</p>
           <label htmlFor="quotation-inquiry-text" className="type-body mt-6 mb-3 block font-medium text-primary">完整詢價摘要（可手動選取複製）</label>

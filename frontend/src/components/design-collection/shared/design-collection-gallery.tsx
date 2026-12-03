@@ -29,12 +29,12 @@ const stylePresentations = {
   heritage: {
     icon: BookOpen,
     description: "以編輯式章節、圖說與紙本閱讀節奏，重新安排相同的品牌內容。",
-    directions: ["刊頭與章節索引", "編號服務目錄", "圖說與來源並列的作品清冊"],
+    directions: ["刊頭與章節索引", "編號服務目錄", "首頁精選摘要與跨站作品入口"],
   },
   luxury: {
     icon: Gem,
     description: "以克制的敘事、明確的視覺焦點與展覽式留白，引導內容閱讀。",
-    directions: ["大標題與單一主焦點", "分段服務敘事", "作品展示與獨立行動區"],
+    directions: ["大標題與單一主焦點", "分段服務敘事", "精選作品摘要與獨立行動區"],
   },
 } as const satisfies Record<DesignStyleId, {
   icon: typeof LayoutTemplate;
@@ -114,13 +114,13 @@ export function DesignCollectionGallery() {
         <Container>
           <SectionHeading id="compare-pages-title" eyebrow="COMPARE THE SAME CONTENT" title="從同一頁，比較三種呈現" titleLang="zh-TW" description="選擇相同內容，直接比較版面與閱讀方式；設計風格不改變服務範圍或參考價格。" />
           <table className="w-full table-fixed border-collapse text-left text-sm text-foreground">
-            <caption className="sr-only">七個主要頁面的三風格對照入口</caption>
+            <caption className="sr-only">六個官網頁面的三風格對照入口；作品統一於外部展示中心</caption>
             <thead><tr><th scope="col" className="w-1/4 border-b border-border p-2 font-semibold sm:p-4">頁面</th>{designCollectionRegistry.styles.map((style) => <th key={style.id} scope="col" className="break-words border-b border-border p-2 text-center text-xs font-semibold sm:p-4 sm:text-sm"><span lang="en">{style.id === "modern" ? "Modern" : style.id === "heritage" ? "Heritage" : "Luxury"}</span></th>)}</tr></thead>
             <tbody>{getDesignHeaderItems("modern", undefined, undefined, false).map((page) => <tr key={page.pageKey}><th scope="row" className="break-words border-b border-border p-2 font-medium sm:p-4">{page.label}</th>{designCollectionRegistry.styles.map((style) => {
               if (page.pageKey === "collection") return null;
-              const href = resolveDesignHref({ styleId: style.id, pageKey: page.pageKey });
+              const href = page.pageKey === "portfolio" ? page.href : resolveDesignHref({ styleId: style.id, pageKey: page.pageKey });
               if (!href) throw new Error("Comparison requires a published same-content destination");
-              return <td key={style.id} className="border-b border-border p-2 sm:p-4"><Link href={href} className="inline-flex min-h-11 w-full max-w-full items-center justify-center rounded-sm font-medium text-secondary underline underline-offset-4"><span>查看<span className="sr-only"> {style.name} 的{page.label}</span></span></Link></td>;
+              return <td key={style.id} className="border-b border-border p-2 sm:p-4"><Link {...page.linkProps} href={href} aria-label={page.pageKey === "portfolio" ? `另開展示中心｜Showcase — ${style.name}（另開新分頁）` : undefined} className="inline-flex min-h-11 w-full max-w-full items-center justify-center rounded-sm font-medium text-secondary underline underline-offset-4"><span>{page.pageKey === "portfolio" ? "另開展示中心" : "查看"}<span className="sr-only"> {style.name} 的{page.label}</span></span></Link></td>;
             })}</tr>)}</tbody>
           </table>
         </Container>

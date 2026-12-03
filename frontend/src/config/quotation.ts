@@ -135,7 +135,7 @@ export const quotationCatalog = {
       reference: { kind: "company-reference", label: "公司建議參考", sourceId: "company-website-pricing" },
       includedAddonIds: [],
       serviceLink: { href: "/services#website-development", label: "網站開發服務" },
-      showcase: { href: "/portfolio/showcases/campaign-website-design", label: "一頁式服務推廣預覽（自主展示）", status: "demonstration" },
+      showcase: { href: "https://showcase.xplorekaleidoscope.com/", label: "作品展示中心｜Showcase", status: "demonstration" },
       thirdPartyNotes: websiteCosts,
     },
     {
@@ -157,7 +157,7 @@ export const quotationCatalog = {
       reference: { kind: "company-reference", label: "公司建議參考", sourceId: "company-website-pricing" },
       includedAddonIds: [],
       serviceLink: { href: "/services#website-development", label: "網站開發服務" },
-      showcase: { href: "/portfolio/corporate-website", label: "企業網站技術規劃（Planned）", status: "planned" },
+      showcase: { href: "https://showcase.xplorekaleidoscope.com/", label: "作品展示中心｜Showcase", status: "planned" },
       thirdPartyNotes: websiteCosts,
     },
     {
@@ -179,7 +179,7 @@ export const quotationCatalog = {
       reference: { kind: "company-reference", label: "公司建議起價", sourceId: "company-website-pricing" },
       includedAddonIds: [],
       serviceLink: { href: "/services#java-enterprise", label: "企業系統開發服務" },
-      showcase: { href: "/portfolio/enterprise-management", label: "企業管理系統規劃（Planned）", status: "planned" },
+      showcase: { href: "https://showcase.xplorekaleidoscope.com/", label: "作品展示中心｜Showcase", status: "planned" },
       thirdPartyNotes: systemCosts,
     },
     {

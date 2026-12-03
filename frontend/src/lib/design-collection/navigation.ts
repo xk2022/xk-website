@@ -12,8 +12,13 @@ export type DesignNavigationModel = Readonly<{
   routes: readonly DesignNavigationRoute[];
   collectionHref: string;
 }>;
-export type DesignHeaderItem = Readonly<{ href: string; label: string; current: boolean; pageKey: DesignSimplePageKey | "collection" }>;
-export type DesignDirectoryGroup = Readonly<{ id: string; title: string; entries: readonly Readonly<{ href: string; label: string }>[] }>;
+export type DesignNavigationLink = Readonly<{
+  href: string;
+  label: string;
+  linkProps?: Readonly<{ target: "_blank"; rel: "noopener noreferrer"; "data-cross-site-cta": "showcase"; "aria-label": string }>;
+}>;
+export type DesignHeaderItem = DesignNavigationLink & Readonly<{ current: boolean; pageKey: DesignSimplePageKey | "collection" }>;
+export type DesignDirectoryGroup = Readonly<{ id: string; title: string; entries: readonly DesignNavigationLink[] }>;
 export type StyleSwitchDestination = Readonly<{
   styleId: DesignStyleId;
   name: string;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { ProjectDetail } from "@/components/sections/portfolio/project-detail";
+import { PortfolioCompatibilityRedirect } from "@/components/sections/portfolio/portfolio-gateway";
 import { portfolioProjects } from "@/config/portfolio";
 import { getSeoPage } from "@/config/seo";
 import { siteConfig } from "@/config/site";
@@ -29,5 +29,6 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
 
 export default async function PortfolioProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
-  return <ProjectDetail project={getProject(slug)} />;
+  getProject(slug);
+  return <PortfolioCompatibilityRedirect kind="technical-project" slug={slug} />;
 }
