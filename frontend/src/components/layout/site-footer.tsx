@@ -9,7 +9,13 @@ import { resolveDesignHref } from "@/lib/design-collection/routes";
 import { isPrivacyPolicyPublished } from "@/lib/privacy-publication";
 
 const linkStyle = "flex min-h-11 flex-col justify-center rounded-sm py-1 text-primary-foreground/90 transition-colors hover:text-primary-foreground motion-reduce:transition-none";
-const labels = ["網站設計與開發", "Java 企業系統開發", "系統整合與資料管理", "AI 應用與流程自動化", "雲端與基礎架構"];
+const labels = {
+  "website-development": "網站設計與開發",
+  "java-enterprise": "Java 企業系統開發",
+  "system-integration": "系統整合與資料管理",
+  "ai-automation": "AI 應用與流程自動化",
+  "cloud-infrastructure": "雲端與基礎架構",
+} satisfies Record<(typeof serviceCategories)[number]["id"], string>;
 function Bilingual({ zh, en }: { zh: string; en: string }) {
   return <><span>{zh}</span><span lang="en" className="block text-xs text-primary-foreground/80">{en}</span></>;
 }
@@ -39,10 +45,10 @@ export function SiteFooter() {
           </section>
           <nav aria-label="服務項目 Services" className="min-w-0">
             <h2 className="type-body mb-3 font-semibold"><Bilingual zh="服務項目" en="SERVICES" /></h2>
-            <ul>{serviceCategories.map((service, index) => {
+            <ul>{serviceCategories.map((service) => {
               const href = resolveDesignHref({styleId:"modern", pageKey:"services", hash:service.id});
               if (!href) throw new Error("Missing service route");
-              return <li key={service.id}><Link href={href} className={linkStyle}><Bilingual zh={labels[index]} en={service.englishTitle} /></Link></li>;
+              return <li key={service.id}><Link href={href} className={linkStyle}><Bilingual zh={labels[service.id]} en={service.englishTitle} /></Link></li>;
             })}</ul>
           </nav>
           <nav aria-label="解決方案 Solutions" className="min-w-0">
