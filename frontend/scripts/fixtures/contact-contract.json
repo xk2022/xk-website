@@ -5,6 +5,7 @@
   "availability": "channels-only",
   "inquiryState": "direct",
   "inquiryLabel": "立即詢價",
+  "modernHeroInquiryLabel": "洽詢專案",
   "planInquiryLabel": "詢問方案",
   "mailtoSubject": "XK 專案詢價",
   "mailtoFields": ["專案目標", "需求範圍", "目前網站或系統（選填）", "期望時程（選填）", "可討論預算（選填）", "參考網址（選填）"],
