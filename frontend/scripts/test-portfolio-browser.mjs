@@ -41,10 +41,10 @@ async function verifyCrossSiteMarkup(page) {
   if (relevant.length) {
     // Home uses content-visibility:auto: the whole section must enter
     // the viewport before its children acquire their real layout boxes.
-    const homeSection = page.locator("#featured-websites");
+    const homeSection = page.locator("main section#featured-websites");
     if (await homeSection.count()) {
       await homeSection.evaluate(element => element.scrollIntoView({ block: "start" }));
-      await page.waitForFunction(() => document.querySelector("#featured-websites p")?.checkVisibility({ contentVisibilityAuto: true }));
+      await page.waitForFunction(() => document.querySelector("main section#featured-websites p")?.checkVisibility({ contentVisibilityAuto: true }));
     }
     const notice = page.locator("main").getByText(navigationPolicy.externalNote, { exact: true }).first();
     await notice.evaluate(element => element.scrollIntoView({ block: "center" }));
@@ -87,7 +87,7 @@ async function verifyInterceptedNavigation(page, href) {
 }
 const expectedCount = styles.length * widths.length * pageKinds.length;
 const results = [];
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.OW_BROWSER_EXECUTABLE || undefined });
 try {
   for (const style of styles) {
     for (const pageKind of pageKinds) {
@@ -98,6 +98,7 @@ try {
       page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
       const row = { style: style.id, pageKind, width, status: "FAIL", checks: [], errors };
       const isHome = pageKind === "home";
+      const isModernHome = isHome && style.id === "modern";
       const isSolutions = pageKind === "solutions";
       const screenshotName = `${isHome ? "home-" : isSolutions ? "solutions-" : ""}${style.id}-${width}`;
       try {
@@ -114,7 +115,26 @@ try {
         row.checks.push("exact cross-site URL, marker, native target, noreferrer and navigation notice");
         let more;
         let solutionDetail;
-        if (isSolutions) {
+        if (isModernHome) {
+          assert.deepEqual(await main.locator(":scope > section").evaluateAll(sections => sections.map(section => section.getAttribute("aria-labelledby"))), ["home-title", "services-title", "about-title"]);
+          assert.deepEqual(await main.locator("[data-core-service]").evaluateAll(items => items.map(item => item.dataset.coreService)), ["web", "system", "ai"]);
+          assert.equal(await main.locator("[data-home-case-summary], [data-case-summary], [data-featured-case-id]").count(), 0);
+          assert.equal(await main.getByRole("heading", { name: "設計理念", exact: true }).count(), 1);
+          for (const id of designContract.semanticAnchors.home) assert.equal(await page.locator(`[id="${id}"]`).count(), 1, `missing semantic home anchor ${id}`);
+          for (const [id, target] of [["featured-websites", "/portfolio#website-cases"], ["solutions", "/solutions"], ["technologies", "/about#capabilities"]]) {
+            const href = await main.locator(`#${id}`).getAttribute("href");
+            const url = new URL(href, origin);
+            assert.equal(url.pathname.replace(/\/$/, "") + url.hash, target);
+          }
+          const header = page.locator("header");
+          for (const selector of ["#services", "#about", "footer"]) {
+            await page.locator(selector).evaluate(el => el.scrollIntoView({ block: "start" }));
+            await page.waitForFunction(() => Math.abs(document.querySelector("header").getBoundingClientRect().top) <= 1);
+            assert.ok(await header.evaluate(el => el.getBoundingClientRect().bottom > 0 && el.getBoundingClientRect().bottom <= innerHeight));
+          }
+          more = main.locator("#featured-websites");
+          row.checks.push("only three Modern content sections, preserved anchor links, sticky header at services/philosophy/footer");
+        } else if (isSolutions) {
           assert.equal(await main.locator("[data-case-summary], [data-home-case-summary], [data-featured-case-id]").count(), 0);
           for (const id of designContract.semanticAnchors.solutions) assert.equal(await main.locator(`[id="${id}"]`).count() + (id === "main-content" && await main.getAttribute("id") === id ? 1 : 0), 1, `missing semantic Solutions anchor ${id}`);
           const groups = main.locator("[data-solution-case-group]");
@@ -257,7 +277,7 @@ try {
           await page.evaluate(() => scrollTo(0, 0));
           await page.screenshot({ path: resolve(evidence, `${screenshotName}.png`), fullPage: true });
         }
-        if (width === 375 && isHome) {
+        if (width === 375 && isHome && !isModernHome) {
           await verifyInterceptedNavigation(page, homePolicy.hubHref);
           row.checks.push("synthetic Hub same-tab click, middle-click new tab, browser return and unavailable fallback");
         } else if (width === 1440 && !isHome && !isSolutions) {

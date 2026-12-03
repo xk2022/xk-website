@@ -257,7 +257,7 @@ function verifyPortfolioSummaryScope(html, pagePath, contentPath, label) {
   const policy = designContract.portfolioSummary;
   const homePolicy = designContract.homeFeatured;
   const isPortfolio = contentPath === "/portfolio";
-  const isHome = contentPath === "/modern";
+  const isHome = contentPath === "/modern" && pagePath !== "/modern";
   const tags = markup.match(/<[a-z][\w-]*\b[^>]*>/gi) ?? [];
   const summaryTags = tags.filter(tag => tagAttribute(tag, "data-case-summary") !== undefined);
   assert.deepEqual(summaryTags.map(tag => [tagAttribute(tag, "data-showcase-id"), tagAttribute(tag, "data-case-summary")]), isPortfolio ? showcaseContract.brandOrder.map(id => [id, "true"]) : [], `${label} compact legacy cards must appear only on Portfolio, in the reviewed order.`);
@@ -753,9 +753,17 @@ for (const [relativePath, pagePath, label] of exportedPages) {
     }
   }
   if (pagePath === "/modern") {
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
+    const directSections = [...main.matchAll(/<section\b[^>]*>/g)].map(([tag]) => tagAttribute(tag, "aria-labelledby"));
+    assert.deepEqual(directSections, ["home-title", "services-title", "about-title"], "Modern homepage contains only Hero, core services and design philosophy in order.");
     assert.deepEqual([...html.matchAll(/\bdata-core-service="([^"]+)"/g)].map(([, id]) => id), ["web", "system", "ai"], "Modern must show the three core services in order.");
     assert.match(html, /<a\b(?=[^>]*\bid="service-plans")(?=[^>]*\bhref="\/services\/?#service-plans")[^>]*>/, "Modern must retain the website-plan link.");
     assert.doesNotMatch(html, /\bdata-service-plan-id="/, "Modern keeps detailed plans on the Services page.");
+    for (const [id, path] of [["featured-websites", "/portfolio#website-cases"], ["solutions", "/solutions"], ["technologies", "/about#capabilities"]]) {
+      const link = [...main.matchAll(/<a\b[^>]*>/g)].map(([tag]) => tag).find(tag => tagAttribute(tag, "id") === id);
+      assert.ok(link, `Modern legacy #${id} remains a real interior-page link`);
+      assert.equal(tagAttribute(link, "href").replace(/\/(?=#|$)/, ""), path);
+    }
   } else if (contentPath === "/modern" || contentPath === "/services") verifyServicePlans(html, contentPath);
 
   if (pagePath === "/solutions") {

@@ -45,7 +45,7 @@ export function HomeHero() {
             </p>
             <p className="type-body-lg mt-5 max-w-xl font-medium text-primary">整合網站、企業系統與 AI 技術，打造更具價值的數位解決方案。</p>
             <p className="type-body mt-3 max-w-xl text-foreground">從品牌網站、客製化系統到 AI 智能應用，我們結合創意思維與技術實力，協助企業實現想法、優化流程，開創更多可能。</p>
-            <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <div id="contact" className="mt-8 flex scroll-mt-4 flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Button asChild size="lg" className="w-full sm:w-auto">
                 <Link href="/modern#services">探索核心服務 <ArrowRight aria-hidden="true" /></Link>
               </Button>

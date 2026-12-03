@@ -446,7 +446,7 @@ class Smoke:
         policy = self.design_contract["portfolioSummary"]
         home_policy = self.design_contract["homeFeatured"]
         is_portfolio = self.content_path(path) == "/portfolio"
-        is_home = self.content_path(path) == "/modern"
+        is_home = self.content_path(path) == "/modern" and path.rstrip("/") != "/modern"
         summary_tags = [(element.attrs.get("data-showcase-id"), element.attrs["data-case-summary"])
                         for element in doc.all() if "data-case-summary" in element.attrs]
         expected = [(item, "true") for item in self.contract["brandOrder"]] if is_portfolio else []
@@ -735,6 +735,8 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         # Featured cards retain the approved brand order, independently of the selection-list order.
         if content_path == "/modern":
             expected_ids = [item for item in self.contract["brandOrder"] if item in expected_ids]
+        if path.rstrip("/") == "/modern":
+            expected_ids = []
         self.check(f"{path} rendered card inventory/order", expected_ids, [element.attrs["data-showcase-id"] for element in articles])
         for card in articles:
             item_id = card.attrs["data-showcase-id"]
@@ -908,6 +910,12 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         content_path = self.content_path(path)
         approved = self.contact_contract
         if path.rstrip("/") == "/modern":
+            mains = doc.all("main")
+            sections = mains[0].all("section") if mains else []
+            self.check("Modern retains exactly Hero, core services and design philosophy", ["home-title", "services-title", "about-title"], [section.attrs.get("aria-labelledby") for section in sections])
+            for alias, target in [("featured-websites", "/portfolio#website-cases"), ("solutions", "/solutions"), ("technologies", "/about#capabilities")]:
+                links = [a.attrs.get("href", "").replace("/#", "#").rstrip("/") for a in doc.all("a") if a.attrs.get("id") == alias]
+                self.check(f"Modern #{alias} links to the interior page", [self.base_path + target], links)
             self.check("Modern has three core services in order", ["web", "system", "ai"], [element.attrs["data-core-service"] for element in doc.all() if "data-core-service" in element.attrs])
             plan_links = [anchor.attrs.get("href", "").replace("/#", "#") for anchor in doc.all("a") if anchor.attrs.get("id") == "service-plans"]
             self.check("Modern retains website-plan anchor and directs to Services", [self.base_path + "/services#service-plans"], plan_links)
