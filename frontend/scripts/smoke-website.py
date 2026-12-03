@@ -876,7 +876,9 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         for index, anchor in enumerate(actions, 1):
             context = anchor.attrs.get("data-inquiry-context", "")
             self.check(f"{path} enquiry {index} state", approved["inquiryState"], anchor.attrs["data-inquiry-state"])
-            self.check(f"{path} enquiry {index} visible label", approved["planInquiryLabel"] if context else approved["inquiryLabel"], anchor.text().strip())
+            modern_hero = path.rstrip("/") == "/modern" and anchor.attrs.get("aria-describedby") == "home-inquiry-note"
+            expected_label = approved["modernHeroInquiryLabel"] if modern_hero else approved["planInquiryLabel"] if context else approved["inquiryLabel"]
+            self.check(f"{path} enquiry {index} visible label", expected_label, anchor.text().strip())
             self.check(f"{path} enquiry {index} exact static context", [], mailto_errors(anchor.attrs.get("href", ""), approved, context))
             if context:
                 self.check(f"{path} enquiry {index} contextual accessible name", approved["planInquiryLabel"] + "：" + context, anchor.attrs.get("aria-label"))

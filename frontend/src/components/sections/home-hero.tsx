@@ -1,80 +1,65 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
-import { BrandPattern } from "@/components/brand/brand-pattern";
-import { XkLogo } from "@/components/brand/xk-logo";
 import { Container } from "@/components/layout/container";
 import { InquiryButton } from "@/components/layout/inquiry-button";
 import { Section } from "@/components/layout/section";
 import { Button } from "@/components/ui/button";
-import { homepageHero } from "@/config/homepage";
 import { inquiryAction } from "@/config/inquiry";
-import { siteConfig } from "@/config/site";
-import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
+
+function DigitalNetwork() {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 560 440" className="h-auto w-full" fill="none">
+      <g stroke="#B4C8D8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M250 52 190 145H94L158 265 240 364H336L410 252 466 160H366L310 52Z" />
+        <path d="M190 145 280 218 366 160M158 265 280 218 410 252M280 218 240 364M280 218 336 364" strokeDasharray="5 8" />
+        <path d="M250 52H310M190 145H94M366 160H466M240 364H336" stroke="#3478B9" strokeWidth="2" />
+      </g>
+      <g fill="#3478B9">
+        <circle cx="250" cy="52" r="6" /><circle cx="310" cy="52" r="5" />
+        <circle cx="94" cy="145" r="5" /><circle cx="190" cy="145" r="7" />
+        <circle cx="158" cy="265" r="4" /><circle cx="240" cy="364" r="6" />
+        <circle cx="336" cy="364" r="5" /><circle cx="410" cy="252" r="6" />
+        <circle cx="366" cy="160" r="7" /><circle cx="466" cy="160" r="4" />
+        <circle cx="280" cy="218" r="9" />
+      </g>
+    </svg>
+  );
+}
 
 export function HomeHero() {
   return (
-    <Section aria-labelledby="home-title" background="surface" className="relative overflow-hidden">
-      <BrandPattern variant="gradient" />
-      <Container className="relative grid items-center gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
-        <div className="min-w-0">
-          <p lang="en" className="type-caption mb-3 font-semibold tracking-widest text-secondary">
-            {homepageHero.eyebrow}
-          </p>
-          <h1 id="home-title" tabIndex={-1} className="type-h1 max-w-3xl text-primary scroll-mt-6">
-            {homepageHero.title}
-          </h1>
-          <p className="type-body mt-5 max-w-xl text-foreground">
-            {homepageHero.description}
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <InquiryButton descriptionId="home-inquiry-note" className="w-full sm:w-auto" />
-            <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
-              <Link href="/modern#services">探索我們的服務 <ArrowDown aria-hidden="true" /></Link>
-            </Button>
-          </div>
-          <p id="home-inquiry-note" className="type-body-sm mt-4 max-w-xl text-foreground">
-            {inquiryAction.description}
-          </p>
-          <Link href="/portfolio" aria-describedby="home-portfolio-note" className="type-body-sm mt-4 inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-secondary underline-offset-4 hover:underline">
-            {websiteCopy.home.featuredWebsites.heroLink} <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
-          </Link>
-          <p id="home-portfolio-note" className="type-caption mt-1 max-w-xl text-foreground">
-            {homepageHero.portfolioNote}
-          </p>
-          <div className="mt-6 border-t pt-6">
-            <p lang="en" className="type-body-lg max-w-xl font-medium text-primary">{siteConfig.tagline}</p>
-            <p lang="en" className="type-body-sm mt-2 font-semibold text-primary">{siteConfig.slogan}</p>
-            <ul aria-label="核心服務方向" className="mt-4 flex min-w-0 flex-wrap gap-2">
-              {homepageHero.serviceLabels.map((label) => (
-                <li key={label} lang="en" className="type-caption min-w-0 break-words rounded-full border bg-background px-3 py-2 font-medium text-primary">
-                  {label}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <figure className="relative mx-auto flex w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground shadow-elevated sm:p-8">
-          <BrandPattern variant="grid" />
-          <BrandPattern variant="gradient" />
-          <div className="relative flex items-center justify-between gap-4 border-b border-primary-foreground/20 pb-5">
-            <span lang="en" className="type-caption font-semibold tracking-wide">XK / INTEGRATED THINKING</span>
-            <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
-          </div>
-          <div className="relative grid grid-cols-2 items-center gap-4 py-6 sm:py-8" aria-hidden="true">
-            <span className="type-body-sm rounded-md border border-primary-foreground/20 px-4 py-3 text-center" lang="en">Web</span>
-            <span className="type-body-sm rounded-md border border-primary-foreground/20 px-4 py-3 text-center" lang="en">Java</span>
-            <div className="col-span-2 flex justify-center py-2">
-              <XkLogo size={200} showWordmark={false} variant="white" decorative />
+    <Section aria-labelledby="home-title" className="overflow-hidden">
+      <Container>
+        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+          <div className="min-w-0">
+            <p lang="en" className="type-caption mb-5 font-semibold tracking-widest text-[#285F94]">
+              XPLORE KALEIDOSCOPE<br />DIGITAL SOLUTIONS
+            </p>
+            <h1 id="home-title" tabIndex={-1} className="type-h1 scroll-mt-6 text-[#142C4C]">
+              <span className="block">探索數位可能，</span>
+              <span className="block">創造無限價值。</span>
+            </h1>
+            <p lang="en" className="type-body-lg mt-4 max-w-xl font-medium text-[#285F94]">
+              Digital Solutions. Beyond Possibilities.
+            </p>
+            <p className="type-body-lg mt-5 max-w-xl font-medium text-primary">整合網站、企業系統與 AI 技術，打造更具價值的數位解決方案。</p>
+            <p className="type-body mt-3 max-w-xl text-foreground">從品牌網站、客製化系統到 AI 智能應用，我們結合創意思維與技術實力，協助企業實現想法、優化流程，開創更多可能。</p>
+            <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <Button asChild size="lg" className="w-full sm:w-auto">
+                <Link href="/modern#services">探索核心服務 <ArrowRight aria-hidden="true" /></Link>
+              </Button>
+              <InquiryButton label="洽詢專案" variant="outline" descriptionId="home-inquiry-note" className="w-full sm:w-auto" />
             </div>
-            <span className="type-body-sm rounded-md border border-primary-foreground/20 px-4 py-3 text-center" lang="en">Architecture</span>
-            <span className="type-body-sm rounded-md border border-primary-foreground/20 px-4 py-3 text-center" lang="en">AI</span>
+            <p id="home-inquiry-note" className="type-caption mt-3 max-w-xl text-foreground">{inquiryAction.description}</p>
           </div>
-          <figcaption className="type-body-sm relative border-t border-primary-foreground/20 pt-5 text-primary-foreground/80">
-            從數位入口到企業系統，以整合思維連結每個技術環節。
-          </figcaption>
-        </figure>
+          <div className="mx-auto w-full max-w-xl"><DigitalNetwork /></div>
+        </div>
+        <ul aria-label="核心服務方向" className="mt-10 grid gap-3 border-t pt-5 sm:grid-cols-3 sm:gap-6 lg:mt-14">
+          {["Website Development", "Enterprise Systems", "AI Solutions"].map((label) => (
+            <li key={label} lang="en" className="type-caption font-medium tracking-wide text-primary sm:text-center">{label}</li>
+          ))}
+        </ul>
       </Container>
     </Section>
   );
