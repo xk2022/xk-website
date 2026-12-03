@@ -532,7 +532,8 @@ function verifyEnquiryMarkup(html, label, pagePath = "") {
   for (const [, attributes, content] of actions) {
     assert.equal(tagAttribute(attributes, "data-inquiry-state"), contactContract.inquiryState, `${label} enquiry state is incorrect.`);
     const context = decodePublicText(tagAttribute(attributes, "data-inquiry-context") ?? "");
-    assert.equal(decodePublicText(content.replace(/<[^>]*>/g, "")).trim(), context ? contactContract.planInquiryLabel : contactContract.inquiryLabel, `${label} enquiry label is incorrect.`);
+    const modernHero = label === "Modern homepage" && tagAttribute(attributes, "aria-describedby") === "home-inquiry-note";
+    assert.equal(decodePublicText(content.replace(/<[^>]*>/g, "")).trim(), modernHero ? contactContract.modernHeroInquiryLabel : context ? contactContract.planInquiryLabel : contactContract.inquiryLabel, `${label} enquiry label is incorrect.`);
     if (context) assert.equal(decodePublicText(tagAttribute(attributes, "aria-label") ?? ""), `${contactContract.planInquiryLabel}：${context}`, `${label} plan enquiry must have a contextual accessible name.`);
     assert.equal(verifyMailtoHref(decodePublicText(tagAttribute(attributes, "href") ?? ""), label), context, `${label} enquiry context and mail template must agree.`);
   }
