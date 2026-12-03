@@ -6,13 +6,11 @@ import { XkLogo } from "@/components/brand/xk-logo";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { Button } from "@/components/ui/button";
-import { servicesPage } from "@/config/services";
+import { serviceCategories } from "@/config/services";
 import { quotationNavigation } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 
 export function ServicesHero() {
-  const { hero } = servicesPage;
-
   return (
     <Section aria-labelledby="services-page-title" background="surface" className="relative overflow-hidden">
       <BrandPattern variant="gradient" />
@@ -23,19 +21,20 @@ export function ServicesHero() {
             <span aria-hidden="true">/</span>
             <span aria-current="page">服務項目</span>
           </nav>
-          <p lang="en" className="type-caption mb-4 font-semibold text-secondary">{hero.englishTitle}</p>
+          <p lang="en" className="type-caption mb-4 font-semibold text-secondary">SERVICES</p>
           <h1 id="services-page-title" className="type-h1 text-primary">
-            {hero.titleLines.map((line) => <span key={line} className="block">{line}</span>)}
+            <span className="block">從網站到企業系統，</span>
+            <span className="block">打造你的數位解決方案。</span>
           </h1>
-          <p className="type-body-lg mt-6 max-w-2xl text-foreground">{hero.description}</p>
+          <p className="type-body-lg mt-6 max-w-2xl text-foreground">以網站設計與開發為核心，結合 Java 企業系統、系統整合、AI 自動化及雲端架構，協助企業從品牌曝光走向更有效率的數位營運。</p>
           <p lang="en" className="type-body-sm mt-6 text-secondary">{siteConfig.tagline}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Button asChild size="lg" variant="secondary"><Link href={quotationNavigation.href}>立即試算方案<ArrowUpRight aria-hidden="true" /></Link></Button>
             <Button asChild size="lg">
-              <Link href={hero.primaryCta.href}>{hero.primaryCta.label}<ArrowDown aria-hidden="true" /></Link>
+              <Link href="#service-overview">探索服務內容<ArrowDown aria-hidden="true" /></Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href={hero.secondaryCta.href}>{hero.secondaryCta.label}<ArrowUpRight aria-hidden="true" /></Link>
+              <Link href="/contact">討論數位需求<ArrowUpRight aria-hidden="true" /></Link>
             </Button>
           </div>
         </div>
@@ -47,6 +46,16 @@ export function ServicesHero() {
             <p lang="en" className="type-body-sm mt-4 max-w-64 text-foreground">{siteConfig.slogan}</p>
           </figcaption>
         </figure>
+      </Container>
+      <Container className="relative mt-10">
+        <nav id="service-overview" aria-label="五大服務導覽" className="scroll-mt-24 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {serviceCategories.map(({ id, title, Icon }) => (
+            <Link key={id} href={`#${id}`} className="flex min-h-14 items-center gap-3 rounded-lg border bg-background p-4 text-primary hover:border-secondary">
+              <Icon aria-hidden="true" className="size-5 shrink-0 text-secondary" />
+              <span className="type-body-sm font-medium">{title}</span>
+            </Link>
+          ))}
+        </nav>
       </Container>
     </Section>
   );

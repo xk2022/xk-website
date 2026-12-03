@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Plus, Code2, Network, ShieldCheck } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
@@ -18,11 +18,25 @@ export function ServicesIntegration() {
       <Container>
         <SectionHeading
           id="service-combinations-title"
-          eyebrow="SERVICE INTEGRATION"
-          title={title}
+          eyebrow="WHY XK"
+          title="以技術整合，解決商業問題"
           titleLang="zh-TW"
           description={description}
         />
+        <ul className="mb-10 grid gap-4 md:grid-cols-3">
+          {[
+            { Icon: Code2, title: "工程導向", text: "從需求與資料出發，重視可維護的程式架構與後續擴充。" },
+            { Icon: Network, title: "跨技術整合", text: "串聯網站、Java 後端、API、AI 與部署環境，依情境選擇技術。" },
+            { Icon: ShieldCheck, title: "清楚的交付", text: "確認實作範圍、測試與交付方式，讓合作與維護有明確依據。" },
+          ].map(({ Icon, title, text }) => (
+            <li key={title} className="rounded-xl border bg-background p-5">
+              <Icon aria-hidden="true" className="mb-4 size-6 text-secondary" />
+              <h3 className="type-h3 text-primary">{title}</h3>
+              <p className="type-body-sm mt-3 text-muted-foreground">{text}</p>
+            </li>
+          ))}
+        </ul>
+        <h3 className="type-h3 mb-3 text-primary">{title}</h3>
         <p className="type-body-sm mb-6 font-semibold text-secondary">{exampleLabel}</p>
         <ol className="divide-y border-y">
           {serviceSolutionExamples.map(({ title: exampleTitle, services, description: exampleDescription }, index) => (

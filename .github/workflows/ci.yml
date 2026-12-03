@@ -123,6 +123,7 @@ jobs:
             sleep 1
           done
           OW_BROWSER_TOOLS="$RUNNER_TEMP/ow-browser" OW_BROWSER_EVIDENCE="$RUNNER_TEMP/ow-browser-evidence" node scripts/test-portfolio-browser.mjs
+          OW_BROWSER_ORIGIN=http://127.0.0.1:3286 OW_BROWSER_TOOLS="$RUNNER_TEMP/ow-browser" OW_BROWSER_EVIDENCE="$RUNNER_TEMP/ow-browser-evidence" node scripts/test-modern-services-browser.mjs
 
       - name: Retain Home, Portfolio and Solutions browser evidence
         if: always() && github.event_name == 'pull_request'
