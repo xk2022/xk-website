@@ -3,14 +3,13 @@ import { ArrowUpRight, Mail } from "lucide-react";
 
 import { XkLogo } from "@/components/brand/xk-logo";
 import { Container } from "@/components/layout/container";
-import { serviceCategories } from "@/config/services";
+import { ServiceRegistry } from "@/config/service-registry";
 import { siteConfig } from "@/config/site";
 import {
   getDesignDirectoryGroups,
   getDesignNavigationModel,
   navigationCopy,
 } from "@/lib/design-collection/navigation-model";
-import { resolveDesignHref } from "@/lib/design-collection/routes";
 import { isPrivacyPolicyPublished } from "@/lib/privacy-publication";
 
 const footerLinkStyles =
@@ -24,28 +23,13 @@ export function SiteFooter() {
   )?.homeHref;
   if (!modern || !homeHref)
     throw new Error("Modern directory requires its published routes");
-  const serviceLabels = [
-    "網站設計與開發 | Website Design & Development",
-    "Java 企業系統開發 | JAVA ENTERPRISE DEVELOPMENT",
-    "系統整合與資料管理 | SYSTEM INTEGRATION",
-    "AI 應用與流程自動化 | AI & AUTOMATION",
-    "雲端與基礎架構 | CLOUD & INFRASTRUCTURE",
-  ];
-  const serviceLinks = serviceCategories.map((service, index) => {
-    const href = resolveDesignHref({
-      styleId: "modern",
-      pageKey: "services",
-      hash: service.id,
-    });
-    if (!href)
-      throw new Error("Service directory requires a published service anchor");
-    return { id: service.id, label: serviceLabels[index], href };
-  });
+  const serviceLinks = ServiceRegistry.map(({ serviceId, title, englishTitle, path }) => ({
+    id: serviceId,
+    label: `${title} | ${englishTitle}`,
+    href: path,
+  }));
   const primaryLinks = modern.entries.filter(
     ({ href }) => !href.includes("/portfolio/"),
-  );
-  const detailLinks = modern.entries.filter(({ href }) =>
-    href.includes("/portfolio/"),
   );
 
   return (
@@ -99,7 +83,7 @@ export function SiteFooter() {
             <ul className="type-body-sm space-y-1">
               {serviceLinks.map(({ id, href, label }) => (
                 <li key={id}>
-                  <Link href={href} className={footerLinkStyles}>
+                  <Link href={href} className={`${footerLinkStyles} max-w-full break-words`}>
                     {label}
                   </Link>
                 </li>

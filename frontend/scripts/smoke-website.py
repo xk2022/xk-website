@@ -394,7 +394,9 @@ class Smoke:
             style = identity.get("styleId", policy["galleryChromeStyle"] if path == self.design_contract["collectionRoute"]["path"] else "modern")
         style_routes = self.design_contract[style + "Routes"]
         expected_header = {route["path"] for route in style_routes if route["pageKey"] in policy["headerPageKeys"][style]}
-        expected_footer = {route["path"] for route in style_routes} | {self.design_contract["gatewayPath"]}
+        expected_footer = {route["path"] for route in style_routes if style != "modern" or not route.get("slug")} | {self.design_contract["gatewayPath"]}
+        if style == "modern":
+            expected_footer.update(route["path"] for route in self.design_contract["modernServiceRoutes"])
         if style == "modern" and self.data["privacyPolicy"]["status"] == "approved":
             expected_footer.add("/privacy")
         switchers = [element for element in doc.all() if "data-design-switcher" in element.attrs
@@ -415,6 +417,10 @@ class Smoke:
         footer_links = landmark_links("footer")
         self.check(f"{path} Header links exactly to current-style primary pages", sorted(expected_header), sorted({internal_path(url) for url, _ in header_links}))
         self.check(f"{path} Footer lists only current-style routes plus root gateway", sorted(expected_footer), sorted({internal_path(url) for url, _ in footer_links}))
+        if style == "modern":
+            for service in self.design_contract["modernServiceRoutes"]:
+                links = [(text, url.query, url.fragment) for url, text in footer_links if internal_path(url) == service["path"]]
+                self.check(f"{path} Footer has one correctly labelled {service['slug']} service link", [(service["footerLabel"], "", "")], links)
         gateway_links = [(text, url.query, url.fragment) for url, text in footer_links if internal_path(url) == self.design_contract["gatewayPath"]]
         self.check(f"{path} Footer has one explicitly labelled root gateway link", [(policy["gatewayLabel"], "", "")], gateway_links)
         portfolio_path = next(route["path"] for route in style_routes if route["pageKey"] == "portfolio")
@@ -553,7 +559,8 @@ import {contactInquiry} from './src/config/contact-inquiry.ts';
 import * as contactDraft from './src/lib/contact-inquiry.ts';
 import {quotationCatalog,quotationSources} from './src/config/quotation.ts';
 import {privacyPolicy,privacyDraftMarker} from './src/config/privacy.ts';
-console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pagesDeployment,contact,inquiry,contactInquiry,contactDraftExports:Object.keys(contactDraft),quotationCatalog,quotationSources,privacyPolicy,privacyDraftMarker}));
+import {ServiceRegistry} from './src/config/service-registry.ts';
+console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pagesDeployment,contact,inquiry,contactInquiry,contactDraftExports:Object.keys(contactDraft),quotationCatalog,quotationSources,privacyPolicy,privacyDraftMarker,ServiceRegistry}));
 """
         result = subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, capture_output=True, text=True)
         self.check("Native Node.js source import exits successfully", 0, result.returncode, result.stderr.strip())
@@ -576,7 +583,8 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / "src/components/sections/portfolio").rglob("*")) if path.suffix in {".ts", ".tsx", ".css"})
         sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / "src/components/design-collection").rglob("*")) if path.suffix in {".ts", ".tsx", ".css"})
         sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / "src/design-systems").rglob("*")) if path.suffix in {".ts", ".tsx", ".css"})
-        sources.extend(["src/config/navigation.ts", "src/components/layout/site-footer.tsx"])
+        sources.extend(["src/config/navigation.ts", "src/components/layout/site-footer.tsx", "src/config/service-registry.ts"])
+        sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / "src/components/sections/services").rglob("*")) if path.suffix in {".ts", ".tsx", ".css"})
         self.environment["sourceSha256"] = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in sources}
         config = self.data["showcases"]
         entries = config["websiteShowcases"]
@@ -669,10 +677,20 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         self.check("Protected SEO policy remains explicit", {"mode": "protected", "publishSitemap": False}, self.data["seoProtectionPolicy"])
         self.check("Privacy remains an unpublished draft", "draft", self.data["privacyPolicy"]["status"])
         self.public_pages = [page for page in self.data["seoPages"] if page["availability"] == "public"]
-        expected_paths = self.contract["existingPublicPaths"] + ["/portfolio/showcases/" + item for item in self.contract["brandOrder"]] + [self.quotation_contract["path"], self.design_contract["collectionRoute"]["path"]] + [route["path"] for route in self.presentation_routes]
+        shared_paths = self.contract["existingPublicPaths"] + ["/portfolio/showcases/" + item for item in self.contract["brandOrder"]] + [self.quotation_contract["path"], self.design_contract["collectionRoute"]["path"]] + [route["path"] for route in self.presentation_routes]
+        services = self.design_contract["modernServiceRoutes"]
+        expected_paths = shared_paths + [service["path"] for service in services]
         self.check("Independent approved three-series and gateway route count", 50, len(self.design_contract["publishedPaths"]))
-        self.check("Independent publication and content inventories agree", sorted(self.design_contract["publishedPaths"]), sorted(expected_paths))
+        self.check("Independent shared publication and content inventories agree", sorted(self.design_contract["publishedPaths"]), sorted(shared_paths))
+        self.check("Independent Modern-only service count", 5, len(services))
+        self.check("Shared pages and Modern-only services have exactly 55 distinct paths", 55, len(set(expected_paths)))
         self.check("Independent public route inventory", sorted(expected_paths), sorted(page["path"] for page in self.public_pages))
+        self.check("Service slug, legacy ID and path mapping", [{key: service[key] for key in ("slug", "serviceId", "path")} for service in services],
+                   [{key: service[key] for key in ("slug", "serviceId", "path")} for service in self.data["ServiceRegistry"]])
+        for service in services:
+            self.check(service["path"] + " retains independently approved SEO copy", {**{key: service[key] for key in ("path", "title", "description")}, "availability": "public"},
+                       next((page for page in self.public_pages if page["path"] == service["path"]), None))
+        self.check("Service pages retain empty approved case lists", [[] for _ in services], [service["featuredCases"] for service in self.data["ServiceRegistry"]])
         gallery = self.design_contract["collectionRoute"]
         self.check("Gallery retains its independently approved SEO copy", {"path": gallery["path"], "title": gallery["title"], "description": gallery["description"], "availability": "public"}, next((page for page in self.public_pages if page["path"] == gallery["path"]), None))
         self.check("SEO route paths are unique", len(self.data["seoPages"]), len({page["path"] for page in self.data["seoPages"]}))
@@ -939,6 +957,40 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         text = plans.text() + "".join(element.text() for element in pricing)
         self.check(f"{path} plans/pricing guide contain no unapproved numerical prices", [], re.findall(approved["unapprovedPricePattern"], text, re.I), "Only monetary price patterns in these sections are checked; case numbers and technical versions remain valid.")
 
+    def modern_services(self, path, doc):
+        service_route = next((service for service in self.design_contract["modernServiceRoutes"] if service["path"] == path), None)
+        if path != "/services" and service_route is None:
+            return
+        main = doc.all("main")[0]
+        self.check(f"{path} emits no undefined CSS Module classes", [], [element.attrs["class"] for element in main.all() if "undefined" in element.attrs.get("class", "").split()])
+        honeycombs = [nav for nav in main.all("nav") if "data-service-honeycomb" in nav.attrs]
+        self.check(f"{path} has one native five-service navigation", 1, len(honeycombs))
+        if honeycombs:
+            links = honeycombs[0].all("a")
+            expected = [(service["slug"], self.base_path + service["path"]) for service in self.design_contract["modernServiceRoutes"]]
+            actual = [(anchor.attrs.get("data-service-slug"), anchor.attrs.get("href", "").rstrip("/")) for anchor in links]
+            self.check(f"{path} honeycomb links to the five service pages in order", expected, actual)
+            self.check(f"{path} service destinations remain native links", 0, len(honeycombs[0].all("button")))
+            self.check(f"{path} honeycomb identifies only the current service", [(service["slug"], "page" if service_route and service["slug"] == service_route["slug"] else None) for service in self.design_contract["modernServiceRoutes"]],
+                       [(anchor.attrs.get("data-service-slug"), anchor.attrs.get("aria-current")) for anchor in links])
+            if service_route is None:
+                self.check("Services keeps legacy ServiceId destinations on its five links", [service["serviceId"] for service in self.design_contract["modernServiceRoutes"]], [anchor.attrs.get("id") for anchor in links])
+            for service, anchor in zip(self.design_contract["modernServiceRoutes"], links):
+                self.check(f"{path} honeycomb keeps the complete {service['slug']} link label", True, service["serviceTitle"] in anchor.text())
+        if service_route is None:
+            return
+        service = next(item for item in self.data["ServiceRegistry"] if item["slug"] == service_route["slug"])
+        self.check(f"{path} registered service heading", [service_route["serviceTitle"]], [heading.text() for heading in main.all("h1")])
+        for anchor in self.design_contract["modernServiceAnchors"]:
+            self.check(f"{path} has exactly one #{anchor} section", 1, len([section for section in main.all("section") if section.attrs.get("id") == anchor]))
+        content_groups = {"description": [service["description"]], "service items": service["items"], "scenarios": service["scenarios"],
+                          "technologies": [technology["name"] for technology in service["technologies"]],
+                          "FAQs": [text for faq in service["faqs"] for text in (faq["question"], faq["answer"])]}
+        for name, values in content_groups.items():
+            self.check(f"{path} renders registered {name}", [], [value for value in values if value not in main.text()])
+        self.check(f"{path} omits unapproved featured-case content and images", [0, 0],
+                   [len([section for section in main.all("section") if section.attrs.get("id") == "service-featured-cases"]), len(main.all("img"))])
+
     def run(self):
         if not self.source_contract():
             return
@@ -967,6 +1019,7 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
             self.scoped_navigation(path, doc)
             self.links_and_resources(path, doc)
             self.enquiry_markup(path, doc)
+            self.modern_services(path, doc)
             if any(route["path"] == path for route in self.design_contract["heritageRoutes"]):
                 for landmark, logo in self.design_contract["heritageLogos"].items():
                     images = [image for element in doc.all(landmark) for image in element.all("img") if image.attrs.get("src") == logo["src"]]
@@ -1026,12 +1079,13 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
             chunks = list(dict.fromkeys(element.text().strip() for element in original_main[0].all() if element.tag in {"p", "li"} and len(element.text().strip()) >= 12 and re.search(r"[\u4e00-\u9fff]", element.text())))
             missing = [text for text in chunks if re.sub(r"\s+", "", text) not in normalized]
             self.content_parity_diagnostics.append({"path": route["path"], "canonicalPath": route["canonicalPath"], "comparedChunks": len(chunks), "candidateMissingChunks": missing, "status": "REVIEW_REQUIRED" if missing else "NO_CANDIDATE_OMISSIONS", "notes": "Diagnostic only: distinguish missing DTO facts, limitations and prices from permitted editorial/UI changes. This does not prove that every source field is rendered."})
-        negative = ["/privacy", "/dev/design-system", "/sitemap.xml", "/portfolio/unknown-smoke-route", "/portfolio/showcases/unknown-smoke-route", "/quotation/unknown-smoke-route", "/api/quotation", "/unknown-smoke-route"]
+        negative = ["/privacy", "/dev/design-system", "/sitemap.xml", "/portfolio/unknown-smoke-route", "/portfolio/showcases/unknown-smoke-route", "/quotation/unknown-smoke-route", "/api/quotation", "/unknown-smoke-route", "/services/unknown-smoke-route", "/services/website-development", "/services/java-enterprise", "/services/ai-automation"]
         negative.extend(["/modern/about", "/design-collection/modern", "/design-collection/modern/about", "/design-collection/unknown-smoke-route"])
         for style_id in ("heritage", "luxury"):
             negative.extend(self.design_contract["namespace"] + "/" + style_id + suffix for suffix in (
                 "/privacy", "/dev/design-system", "/portfolio/unknown-smoke-route", "/portfolio/showcases/unknown-smoke-route",
                 "/quotation/unknown-smoke-route", "/api/quotation", "/sitemap.xml", "/services/website-development"))
+            negative.extend(self.design_contract["namespace"] + "/" + style_id + service["path"] for service in self.design_contract["modernServiceRoutes"])
         for path in negative:
             url = self.base + path.lstrip("/")
             response = self.fetch(url)

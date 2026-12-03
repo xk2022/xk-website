@@ -62,3 +62,5 @@
 DC-006 [PR #44](https://github.com/xk2022/xk-website/pull/44) 已合併並部署，滿足前置。本輪 `test/design-collection-release` 保存49頁雙模式驗收、47張實圖、8份實體PDF、18個cold樣本、維護與rollback文件。完整發布門檻仍有TBT目標FAIL、原始網路取消未解及真人讀屏BLOCKED；詳本輪報告，不改寫原FAIL，不自動合併或部署。
 
 本輪入口：[規格](../task/dc007.md)／[驗收報告](dc007-implementation.md)／[維護與 rollback](../03_engineering/design-collection-maintenance.md)。
+
+- 2026-12-03：[SRV-001 Modern Services](srv001-modern-services.md)，包含前置 Footer 部署查核、來源及實際驗收；遠端 CI 另記同 PR。
