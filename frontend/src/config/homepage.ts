@@ -95,6 +95,34 @@ export const services = [
   },
 ] as const satisfies readonly HomepageService[];
 
+/** Modern P0-02 groups the existing five capabilities without removing their public anchors. */
+export const modernCoreServices = [
+  {
+    key: "web", number: "01", label: "WEB", anchor: "service-website-development",
+    title: "網站設計與開發", englishTitle: "Website Design & Development",
+    value: "建立品牌，拓展商機",
+    description: "打造兼具品牌形象、使用體驗與商業轉換能力的網站，建立企業專屬的數位門面。",
+    items: [{ label: "企業與品牌網站" }, { label: "一頁式行銷網站" }, { label: "電子商務網站" }, { label: "客製化網站應用" }],
+    cta: "探索網站服務", href: "/services#website-development",
+  },
+  {
+    key: "system", number: "02", label: "SYSTEM", anchor: "service-java-enterprise",
+    title: "企業系統開發", englishTitle: "Enterprise Systems",
+    value: "整合流程，提升效率",
+    description: "依據企業實際營運需求，規劃可擴充、可維護的客製化系統，串聯資料與管理流程。",
+    items: [{ label: "企業營運管理系統" }, { label: "Java 系統與客製化應用" }, { label: "API 與跨系統整合", anchor: "service-system-integration" }, { label: "部署、維護與技術支援", anchor: "service-maintenance" }],
+    cta: "探索系統服務", href: "/services#java-enterprise",
+  },
+  {
+    key: "ai", number: "03", label: "AI", anchor: "service-ai-solutions",
+    title: "AI 智能應用", englishTitle: "AI & Digital Innovation",
+    value: "智能營運，創造價值",
+    description: "結合人工智慧與企業既有系統，依實際需求規劃知識查詢、資料處理與流程自動化應用。",
+    items: [{ label: "生成式 AI 應用" }, { label: "RAG 企業知識庫" }, { label: "AI Agents" }, { label: "智能流程自動化與整合" }],
+    cta: "探索 AI 服務", href: "/services#ai-automation",
+  },
+] as const;
+
 export const technologyGroups = [
   { name: "Frontend Development", description: "從品牌網站到 Web 應用，建立清楚、流暢的數位體驗。", items: ["Next.js", "React", "TypeScript", "Tailwind CSS"] },
   { name: "Backend Development", description: "以可維護的系統設計，支援企業營運與服務擴充。", items: ["Java", "Spring Boot", "REST API", "Enterprise Backend"] },

@@ -907,6 +907,12 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
     def service_plans(self, path, doc):
         content_path = self.content_path(path)
         approved = self.contact_contract
+        if path.rstrip("/") == "/modern":
+            self.check("Modern has three core services in order", ["web", "system", "ai"], [element.attrs["data-core-service"] for element in doc.all() if "data-core-service" in element.attrs])
+            plan_links = [anchor.attrs.get("href", "").replace("/#", "#") for anchor in doc.all("a") if anchor.attrs.get("id") == "service-plans"]
+            self.check("Modern retains website-plan anchor and directs to Services", [self.base_path + "/services#service-plans"], plan_links)
+            self.check("Modern contains no duplicate plan cards", [], [element.attrs["data-service-plan-id"] for element in doc.all() if "data-service-plan-id" in element.attrs])
+            return
         sections = [element for element in doc.all("section") if element.attrs.get("id") == "service-plans"]
         self.check(f"{path} has one service-plans section", 1, len(sections))
         if not sections:

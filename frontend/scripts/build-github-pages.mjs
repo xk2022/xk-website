@@ -752,7 +752,11 @@ for (const [relativePath, pagePath, label] of exportedPages) {
       }
     }
   }
-  if (contentPath === "/modern" || contentPath === "/services") verifyServicePlans(html, contentPath);
+  if (pagePath === "/modern") {
+    assert.deepEqual([...html.matchAll(/\bdata-core-service="([^"]+)"/g)].map(([, id]) => id), ["web", "system", "ai"], "Modern must show the three core services in order.");
+    assert.match(html, /<a\b(?=[^>]*\bid="service-plans")(?=[^>]*\bhref="\/services\/?#service-plans")[^>]*>/, "Modern must retain the website-plan link.");
+    assert.doesNotMatch(html, /\bdata-service-plan-id="/, "Modern keeps detailed plans on the Services page.");
+  } else if (contentPath === "/modern" || contentPath === "/services") verifyServicePlans(html, contentPath);
 
   if (pagePath === "/solutions") {
     const title = "解決方案 | Xplore Kaleidoscope";
