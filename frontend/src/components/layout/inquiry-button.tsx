@@ -12,12 +12,13 @@ type InquiryButtonProps = {
   className?: string;
   descriptionId?: string;
   context?: string;
+  label?: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
 };
 
-export function InquiryButton({ size = "lg", variant, className, descriptionId, context, onClick }: InquiryButtonProps) {
+export function InquiryButton({ size = "lg", variant, className, descriptionId, context, label: customLabel, onClick }: InquiryButtonProps) {
   const action = context ? getInquiryAction(verifiedContactChannels, context) : inquiryAction;
-  const label = context && action.state !== "preparation" ? "詢問方案" : action.label;
+  const label = action.state !== "preparation" ? customLabel ?? (context ? "詢問方案" : action.label) : action.label;
   const props = {
     href: action.href,
     "aria-label": context && action.state !== "preparation" ? `${label}：${context}` : undefined,
