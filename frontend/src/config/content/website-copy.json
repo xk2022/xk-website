@@ -102,7 +102,7 @@
       "title": "我們的願景",
       "note": "以上為品牌逐步發展的方向。",
       "directions": "發展方向",
-      "statement": "逐步發展成整合網站開發、企業系統、AI 應用與自動化服務的整合型 AI 網路公司。"
+      "statement": "逐步發展成整合網站開發、企業系統、AI 應用與自動化服務的整合型數位技術服務公司。"
     },
     "nextStep": {
       "eyebrow": "EXPLORE WHAT COMES NEXT",
@@ -111,10 +111,7 @@
     },
     "hero": {
       "eyebrow": "ABOUT XPLORE KALEIDOSCOPE",
-      "titleLines": [
-        "探索可能性，",
-        "創造數位價值。"
-      ],
+      "titleLines": ["探索可能性，", "創造數位價值。"],
       "description": "Xplore Kaleidoscope（XK）整合網站開發、Java 企業系統、系統架構與 AI 應用技術，協助企業將商業需求轉化為可靠、可擴充且具實際價值的數位解決方案。"
     },
     "founder": {
@@ -190,10 +187,7 @@
   },
   "services": {
     "hero": {
-      "titleLines": [
-        "我們提供的",
-        "數位技術服務"
-      ],
+      "titleLines": ["我們提供的", "數位技術服務"],
       "englishTitle": "Our Services",
       "description": "Xplore Kaleidoscope（XK）整合 Web、Java 與 AI 技術，從品牌網站、企業系統到跨系統整合，協助企業建立符合實際需求的數位解決方案。"
     },
