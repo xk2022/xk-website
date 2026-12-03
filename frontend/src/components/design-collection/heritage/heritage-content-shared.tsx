@@ -93,9 +93,8 @@ export function HeritageWebsiteEntry({ showcase, number, caseSummary = false, ho
         </dl> : <><p>{showcase.summary}</p>{!homeSummary && <HeritageList items={showcase.highlights} />}</>}
         <p className="htg-note">{showcase.note}</p>
         <div className="htg-actions">
-          {available && showcase.kind === "brand-demo" && showcase.detail && <HeritageLink href={heritageDetailHref("brand-showcase", showcase.id)}>查看作品介紹</HeritageLink>}
           {available && showcase.href && (showcase.kind === "brand-demo" ?
-            <HeritageLink {...crossSiteLinkProps(showcase.href)} aria-label={`${externalLabel}：${showcase.title}（${websiteCopy.portfolio.crossSite.externalLabel}）`}>{externalLabel}</HeritageLink> :
+            <HeritageLink {...crossSiteLinkProps(showcase.href)} aria-label={`${externalLabel}：${showcase.title}（外站，新分頁）`}>{externalLabel}</HeritageLink> :
             <HeritageLink href={showcase.href} target="_blank" rel="noopener noreferrer" aria-label={`${externalLabel}：${showcase.title}（另開分頁）`}>{externalLabel}</HeritageLink>)}
           {caseSummary && <HeritageLink href={heritagePageHref("solutions")} aria-label={`${copy.solution}：${showcase.title}`}>{copy.solution}</HeritageLink>}
         </div>

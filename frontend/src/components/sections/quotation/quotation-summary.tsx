@@ -72,7 +72,7 @@ export const QuotationSummary = memo(function QuotationSummary({ selection, cust
             <div className="quotation-paper-footer">
               <div><strong>Explore Possibilities. Create Digital Value.</strong><p>www.xplorekaleidoscope.com</p><p>請至官網聯絡頁提供本份摘要，取得正式報價。</p></div>
               <figure><Image id="quotation-website-qr" src="/images/quotation/website-qr.svg" alt="官網 QR Code" width={100} height={100} unoptimized loading="eager" className="quotation-qr" /><figcaption className="quotation-qr-caption">官網</figcaption></figure>
-              <figure><Image id="quotation-portfolio-qr" src="/images/quotation/portfolio-qr.svg" alt="作品集 QR Code" width={100} height={100} unoptimized loading="eager" className="quotation-qr" /><figcaption className="quotation-qr-caption">作品集</figcaption></figure>
+              <figure><Image id="quotation-portfolio-qr" src="/images/quotation/portfolio-qr.svg" alt="作品展示中心 Showcase QR Code" width={100} height={100} unoptimized loading="eager" className="quotation-qr" /><figcaption className="quotation-qr-caption">作品展示中心</figcaption></figure>
             </div>
           </article>
         </div>

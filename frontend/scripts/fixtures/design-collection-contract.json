@@ -6,7 +6,7 @@
   "styleHomePaths": {"modern": "/modern", "heritage": "/design-collection/heritage", "luxury": "/design-collection/luxury"},
   "gatewayPath": "/",
   "crossSiteNavigation": {
-    "externalNote": "外部網站，同頁開啟；可使用瀏覽器返回。",
+    "externalNote": "外部作品展示中心，另開新分頁；原官網頁面與操作狀態會保留。",
     "servicePreviewHref": "https://web.xplorekaleidoscope.com/",
     "returnDestinations": {
       "gateway": "https://www.xplorekaleidoscope.com/",
@@ -25,7 +25,7 @@
     },
     "pageLabels": {
       "home": "首頁", "about": "關於 XK", "services": "服務項目", "solutions": "解決方案",
-      "portfolio": "精選案例", "contact": "聯絡我們", "quotation": "方案試算"
+      "portfolio": "作品展示中心｜Showcase", "contact": "聯絡我們", "quotation": "方案試算"
     }
   },
   "modernFooter": {
@@ -55,7 +55,6 @@
     "internalPaths": [
       "/modern",
       "/contact",
-      "/portfolio",
       "/quotation",
       "/"
     ],
@@ -70,10 +69,6 @@
         "label": "聯絡我們 Contact Us"
       },
       {
-        "path": "/portfolio",
-        "label": "精選作品 Portfolio"
-      },
-      {
         "path": "/quotation",
         "label": "方案試算 Quotation Calculator"
       },
@@ -83,7 +78,7 @@
       }
     ],
     "hubHref": "https://showcase.xplorekaleidoscope.com/",
-    "hubLabel": "展示中心 Showcase",
+    "hubLabel": "作品展示中心｜Showcase",
     "privacyLabel": "隱私權政策 Privacy Policy"
   },
   "heritageLogos": {
@@ -108,7 +103,7 @@
       "https://showcase.xplorekaleidoscope.com/hongjia-birdnest/",
       "https://showcase.xplorekaleidoscope.com/yupinyuan-bento/",
       "https://showcase.xplorekaleidoscope.com/honest/",
-      "https://showcase.xplorekaleidoscope.com/qiangang-windows/"
+      "https://showcase.xplorekaleidoscope.com/templates/qiangang-windows/"
     ]
   },
   "homeFeatured": {

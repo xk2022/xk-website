@@ -1,9 +1,8 @@
+import { PortfolioCompatibilityRedirect } from "@/components/sections/portfolio/portfolio-gateway";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HeritageFrame } from "@/components/design-collection/heritage/heritage-frame";
-import { HeritageBrandShowcase } from "@/components/design-collection/heritage/heritage-content-details";
 import { LuxuryFrame } from "@/components/design-collection/luxury/luxury-frame";
-import { LuxuryBrandShowcase } from "@/components/design-collection/luxury/luxury-content-details";
 import { assertPresentationStyle, presentationPageMetadata } from "@/components/design-collection/shared/style-route";
 import { getDesignContent } from "@/lib/design-collection/content";
 
@@ -19,6 +18,6 @@ export default async function Page({ params }: PageProps) {
   assertPresentationStyle(style);
   if (!getDesignContent().portfolio.websiteShowcases.some((item) => item.id === slug && (item.kind === "brand-demo" && item.detail && item.href))) notFound();
   return style === "heritage"
-    ? <HeritageFrame pageKey="brand-showcase" slug={slug}><HeritageBrandShowcase slug={slug} /></HeritageFrame>
-    : <LuxuryFrame pageKey="brand-showcase" slug={slug}><LuxuryBrandShowcase slug={slug} /></LuxuryFrame>;
+    ? <HeritageFrame pageKey="brand-showcase" slug={slug}><PortfolioCompatibilityRedirect style="heritage" kind="brand-showcase" slug={slug} /></HeritageFrame>
+    : <LuxuryFrame pageKey="brand-showcase" slug={slug}><PortfolioCompatibilityRedirect style="luxury" kind="brand-showcase" slug={slug} /></LuxuryFrame>;
 }

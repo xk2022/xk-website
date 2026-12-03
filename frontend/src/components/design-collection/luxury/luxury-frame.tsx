@@ -6,6 +6,7 @@ import { InquiryButton } from "@/components/layout/inquiry-button";
 import { luxuryThemeStyle } from "@/design-systems/luxury";
 import { getDesignContent } from "@/lib/design-collection/content";
 import { getDesignDirectoryGroups, getDesignHeaderItems, getDesignNavigationModel, navigationCopy } from "@/lib/design-collection/navigation-model";
+import { showcaseExternalNote } from "@/config/portfolio-compatibility";
 import type { DesignContentPageKey } from "@/lib/design-collection/types";
 
 import { LuxuryNavigation } from "./luxury-navigation";
@@ -35,8 +36,8 @@ export function LuxuryFrame({ children, pageKey }: Readonly<{ children: ReactNod
       <footer className="lx-footer">
         <div className="lx-container">
           <div className="lx-footer-intro"><Link href={home} className="lx-footer-brand" aria-label={`${site.name} Luxury 首頁`}><Image src="/brand/source/xk-logo-white.svg" alt={site.name} width={620} height={410} unoptimized loading="lazy" className="lx-footer-logo" /></Link><p lang="en" className="lx-footer-slogan">{site.slogan}</p></div>
-          <div className="lx-footer-directory">{groups.map(({ id, title, entries }) => <nav key={id} aria-labelledby={`luxury-directory-${id}`}><h2 id={`luxury-directory-${id}`}>{title}</h2><ul>{entries.map(({ href, label }) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul></nav>)}</div>
-          <div className="lx-footer-end"><p lang="en">© {new Date().getFullYear()} {site.name}. All rights reserved.</p><Link href="/" className="lx-footer-gateway">{navigationCopy.gateway}</Link><p>{navigationCopy.privacyPending}</p></div>
+          <div className="lx-footer-directory">{groups.map(({ id, title, entries }) => <nav key={id} aria-labelledby={`luxury-directory-${id}`}><h2 id={`luxury-directory-${id}`}>{title}</h2><ul>{entries.map(({ href, label, linkProps }) => <li key={href}><Link {...linkProps} href={href}>{label}</Link></li>)}</ul></nav>)}</div>
+          <p>{showcaseExternalNote}</p><div className="lx-footer-end"><p lang="en">© {new Date().getFullYear()} {site.name}. All rights reserved.</p><Link href="/" className="lx-footer-gateway">{navigationCopy.gateway}</Link><p>{navigationCopy.privacyPending}</p></div>
         </div>
       </footer>
       <div id="luxury-portal-root" className="lx-portal-root" data-design-portal-container="luxury" />

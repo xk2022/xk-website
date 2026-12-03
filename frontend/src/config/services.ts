@@ -80,8 +80,8 @@ export const servicesPage = {
   websiteGuide: {
     title: websiteCopy.services.websiteGuide.title,
     description: websiteCopy.services.websiteGuide.description,
-    samplesLink: { label: "瀏覽網站範例", href: "/portfolio#website-samples" },
-    showcasesLink: { label: "查看展示案例", href: "/portfolio#website-cases" },
+    samplesLink: { label: "作品展示中心｜Showcase", href: "https://showcase.xplorekaleidoscope.com/" },
+    showcasesLink: { label: "作品展示中心｜Showcase", href: "https://showcase.xplorekaleidoscope.com/" },
   },
   integration: {
     title: websiteCopy.services.integration.title,

@@ -1,6 +1,7 @@
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { brandWebsiteShowcases } from "@/config/website-showcases";
 import { getDesignContent } from "./content";
+import { portfolioCompatibilityEntries } from "@/config/portfolio-compatibility";
 
 const hubOrigin = "https://showcase.xplorekaleidoscope.com";
 export const showcaseRootHref = websiteCopy.portfolio.crossSite.hubHref;
@@ -24,11 +25,11 @@ export function crossSiteLinkProps(href: string) {
   const legacy = brandWebsiteShowcases.some(entry => entry.href === href && (entry.availability ?? "available") === "available");
   const approved = getDesignContent().portfolio.featuredCases.some(entry => entry.approvedPublicUrl === href);
   if (href === servicePreviewHref && legacy) {
-    return { href, rel: "noreferrer", "data-cross-site-cta": "service-preview" } as const;
+    return { href, target: "_blank", rel: "noopener noreferrer", "data-cross-site-cta": "service-preview" } as const;
   }
   if (href.startsWith(hubOrigin + "/") && /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*$/.test(href.slice(hubOrigin.length))
-    && (href === showcaseRootHref || legacy || approved)) {
-    return { href, rel: "noreferrer", "data-cross-site-cta": "showcase" } as const;
+    && (href === showcaseRootHref || legacy || approved || portfolioCompatibilityEntries.some(entry => entry.href === href))) {
+    return { href, target: "_blank", rel: "noopener noreferrer", "data-cross-site-cta": "showcase" } as const;
   }
   throw new TypeError("Unapproved cross-site destination");
 }

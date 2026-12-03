@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { expectedModernFooterPaths, footerText, modernFooterMarkup, verifyModernFooterMarkup } from "./modern-footer-contract.mjs";
+import { portfolioCompatibilityIdentity, verifyPortfolioCompatibilityMarkup, verifyNoPortfolioPromotionMarkup, verifyShowcaseAnchor } from "./portfolio-showcase-contract.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { pagesDeployment, assertPagesBasePath } = await import(new URL("../src/config/deployment.ts", import.meta.url));
@@ -14,11 +15,16 @@ assert.deepEqual(pagesDeployment, { origin: "https://www.xplorekaleidoscope.com"
 assertPagesBasePath(process.env.XK_PAGES_BASE_PATH);
 const basePath = pagesDeployment.basePath;
 const { privacyPolicy, privacyDraftMarker, privacyPageMetadata } = await import(new URL("../src/config/privacy.ts", import.meta.url));
-const { websiteShowcases, showcaseSettings, showcaseDetailPath, showcaseSeoPages, presentationLabels, showcaseStateLabels } = await import(new URL("../src/config/website-showcases.ts", import.meta.url));
+const { websiteShowcases, showcaseSettings, showcaseSeoPages, presentationLabels, showcaseStateLabels } = await import(new URL("../src/config/website-showcases.ts", import.meta.url));
 const showcaseContract = JSON.parse(readFileSync(new URL("./fixtures/showcase-contract.json", import.meta.url), "utf8"));
 const contactContract = JSON.parse(readFileSync(new URL("./fixtures/contact-contract.json", import.meta.url), "utf8"));
 const quotationContract = JSON.parse(readFileSync(new URL("./fixtures/quotation-contract.json", import.meta.url), "utf8"));
 const designContract = JSON.parse(readFileSync(new URL("./fixtures/design-collection-contract.json", import.meta.url), "utf8"));
+const portfolioContract = JSON.parse(readFileSync(new URL("./fixtures/portfolio-showcase-contract.json", import.meta.url), "utf8"));
+const compatibility = await import(new URL("../src/config/portfolio-compatibility.ts", import.meta.url));
+assert.deepEqual(compatibility.portfolioCompatibilityEntries, portfolioContract.entries, "Legacy identities and exact Showcase destinations must match the independent PTF-001 contract.");
+assert.equal(compatibility.showcaseExternalNote, portfolioContract.externalNote);
+assert.equal(compatibility.showcaseNavigationLabel, portfolioContract.label);
 const { ServiceRegistry } = await import(new URL("../src/config/service-registry.ts", import.meta.url));
 const modernServicePaths = designContract.modernServiceRoutes.map(({ path }) => path);
 assert.equal(designContract.modernServiceRoutes.length, 5, "SRV-001 adds exactly five Modern-only service pages.");
@@ -202,8 +208,8 @@ function verifyScopedNavigation(html, path, label) {
   const style = presentationRoutes.find((route) => route.path === path)?.styleId
     ?? (path === designContract.collectionRoute.path ? designContract.navigationScope.galleryChromeStyle : "modern");
   const styleRoutes = designContract[`${style}Routes`];
-  const expectedHeader = styleRoutes.filter(({ pageKey }) => designContract.navigationScope.headerPageKeys[style].includes(pageKey)).map(({ path }) => path);
-  const expectedFooter = style === "modern" ? expectedModernFooterPaths(designContract, privacyApproved) : [...styleRoutes.map(({ path }) => path), designContract.gatewayPath];
+  const expectedHeader = styleRoutes.filter(({ pageKey }) => pageKey !== "portfolio" && designContract.navigationScope.headerPageKeys[style].includes(pageKey)).map(({ path }) => path);
+  const expectedFooter = style === "modern" ? expectedModernFooterPaths(designContract, privacyApproved) : [...styleRoutes.filter(({ pageKey }) => !["portfolio", "technical-project", "brand-showcase"].includes(pageKey)).map(({ path }) => path), designContract.gatewayPath];
   if (style === "modern") verifyModernFooterMarkup(markup, designContract, { ownerEmail: contactContract.ownerEmail, privacyPublished: privacyApproved, origin: siteConfig.url, label });
   else assert.equal(modernFooterMarkup(markup), "", `${label} must preserve its original Footer, without Modern-only integration.`);
   const elements = [...markup.matchAll(/<[a-z][\w-]*\b[^>]*>/gi)].map(([tag]) => tag);
@@ -232,20 +238,22 @@ function verifyScopedNavigation(html, path, label) {
   const gatewayLinks = footerLinks.filter((link) => internalPath(link) === designContract.gatewayPath);
   const gatewayLabel = style === "modern" ? designContract.modernFooter.links.find(({ path }) => path === designContract.gatewayPath).label : designContract.navigationScope.gatewayLabel;
   assert.deepEqual(gatewayLinks.map(({ text, url }) => [text, url.search, url.hash]), [[gatewayLabel, "", ""]], `${label} Footer must contain one explicitly labelled root gateway link.`);
-  const portfolioPath = styleRoutes.find(({ pageKey }) => pageKey === "portfolio").path;
-  for (const [landmark, links] of [["Header", landmarkLinks("header").filter(sameSite)], ["Footer", footerLinks]]) {
-    const portfolioLinks = links.filter((link) => internalPath(link) === portfolioPath);
-    const expectedLabel = landmark === "Footer" && style === "modern" ? designContract.modernFooter.links.find(({ path }) => path === "/portfolio").label : designContract.navigationScope.pageLabels.portfolio;
-    assert.ok(portfolioLinks.length > 0 && portfolioLinks.every(({ text }) => text === expectedLabel), `${label} ${landmark} must retain its separately approved Portfolio label.`);
+  for (const name of ["header", "footer"]) {
+    const content = markup.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)<\\/${name}>`))?.[1] ?? "";
+    const links = [...content.matchAll(/(<a\b[^>]*>)([\s\S]*?)<\/a>/g)].map(([, tag, text]) => ({ attributes: htmlAttributes(tag), text: footerText(text) }));
+    const hub = links.filter(({ attributes }) => attributes.get("href") === portfolioContract.hubHref);
+    assert.equal(hub.length, name === "header" ? 2 : 1, `${label} ${name} requires one Showcase item in each actual navigation rendering`);
+    for (const link of hub) {
+      assert.equal(link.text, portfolioContract.label, `${label} ${name} uses the unified Showcase label`);
+      verifyShowcaseAnchor(link, portfolioContract, `${label} ${name}`);
+    }
   }
 }
 
-// OW-002 keeps all current approved pages. Only the three Portfolio landing
-// pages acquire the concise case cards and the full-Hub handoff.
+// PTF-001 supersedes only the old same-tab exhibition handoff. URL, data and
+// presentation safety remain independently checked on every public document.
 function verifyCrossSiteNavigation(html, label) {
-  const policy = designContract.crossSiteNavigation;
-  const hub = designContract.portfolioSummary;
-  const destinations = new Map([...[hub.hubHref, ...hub.approvedHubUrls].map(href => [href, "showcase"]), [policy.servicePreviewHref, "service-preview"]]);
+  const destinations = new Map([...portfolioContract.publishedShowcaseHrefs.map(href => [href, "showcase"]), [portfolioContract.servicePreviewHref, "service-preview"]]);
   const hosts = new Set([...destinations.keys()].map(href => new URL(href).hostname));
   const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
   let count = 0;
@@ -258,162 +266,83 @@ function verifyCrossSiteNavigation(html, label) {
     count++;
     assert.ok(destinations.has(href), `${label} unreviewed external URL or extra data: ${href}`);
     assert.equal(marker, destinations.get(href), `${label} cross-site CTA type: ${href}`);
-    assert.equal(attrs.has("target"), false, `${label} must use native same-tab navigation: ${href}`);
-    assert.equal(attrs.get("rel"), "noreferrer", `${label} must not transfer referrer: ${href}`);
-    for (const attr of ["ping", "download", "onclick"]) assert.equal(attrs.has(attr), false, `${label} unexpected ${attr} on ${href}`);
+    if (marker === "showcase") verifyShowcaseAnchor({ attributes: attrs }, portfolioContract, label);
+    else {
+      assert.equal(attrs.get("target"), "_blank", `${label} service preview preserves the official-site tab`);
+      assert.equal(attrs.get("rel"), "noopener noreferrer", `${label} service preview prevents opener and referrer transfer`);
+      assert.match(attrs.get("aria-label") ?? "", /新分頁|new tab/i, `${label} service preview announces the new tab`);
+      for (const attr of ["ping", "download", "onclick"]) assert.equal(attrs.has(attr), false, `${label} unexpected ${attr} on ${href}`);
+    }
   }
-  if (count) assert.ok(decodePublicText(visible.replace(/<[^>]*>/g, "")).includes(policy.externalNote), `${label} must explain the external same-tab navigation.`);
+  if (count) assert.ok(decodePublicText(visible.replace(/<[^>]*>/g, "")).includes(portfolioContract.externalNote), `${label} must explain new-tab navigation and retained official-site state.`);
 }
 
 function verifyPortfolioSummaryScope(html, pagePath, contentPath, label) {
   const markup = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
-  const policy = designContract.portfolioSummary;
   const homePolicy = designContract.homeFeatured;
-  const isPortfolio = contentPath === "/portfolio";
   const isHome = contentPath === "/modern" && pagePath !== "/modern";
   const tags = markup.match(/<[a-z][\w-]*\b[^>]*>/gi) ?? [];
-  const summaryTags = tags.filter(tag => tagAttribute(tag, "data-case-summary") !== undefined);
-  assert.deepEqual(summaryTags.map(tag => [tagAttribute(tag, "data-showcase-id"), tagAttribute(tag, "data-case-summary")]), isPortfolio ? showcaseContract.brandOrder.map(id => [id, "true"]) : [], `${label} compact legacy cards must appear only on Portfolio, in the reviewed order.`);
-  const homeTags = tags.filter(tag => tagAttribute(tag, "data-home-case-summary") !== undefined);
+  assert.deepEqual(tags.filter(tag => tagAttribute(tag, "data-case-summary") !== undefined), [], `${label} must not duplicate a Portfolio exhibition.`);
   const expectedHome = [...homePolicy.legacyFeaturedIds, ...homePolicy.approvedFeaturedIds];
-  assert.deepEqual(homeTags.map(tag => [tagAttribute(tag, "data-showcase-id") ?? tagAttribute(tag, "data-featured-case-id"), tagAttribute(tag, "data-home-case-summary")]), isHome ? expectedHome.map(id => [id, "true"]) : [], `${label} concise home cards must appear only on Home in reviewed order.`);
-  assert.deepEqual(tags.map(tag => tagAttribute(tag, "data-featured-case-id")).filter(id => id !== undefined), isPortfolio ? policy.approvedFeaturedIds : isHome ? homePolicy.approvedFeaturedIds : [], `${label} must not fabricate unapproved catalog entries.`);
-  const anchorsIn = (source) => [...source.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map(([tag, content]) => ({
-    href: decodePublicText(tagAttribute(tag, "href") ?? ""),
-    text: decodePublicText(content.replace(/<[^>]*>/g, "")).trim(),
-  }));
-  // The approved Modern Footer handoff is a separate, exact landmark contract.
-  // Keep the original Home/Portfolio main-content allowlists unchanged.
-  const footer = markup.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/i)?.[0] ?? "";
-  const footerHubLabels = anchorsIn(footer).filter(({ href }) => href === policy.hubHref).map(({ text }) => footerText(text));
-  const isModern = !presentationRoutes.some(({ path }) => path === pagePath);
-  assert.deepEqual(footerHubLabels, isModern && footer ? [designContract.modernFooter.hubLabel] : [], `${label} Showcase Footer handoff is limited to the approved Modern Footer.`);
-  const anchors = anchorsIn(isModern ? markup.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi, "") : markup);
-  const hubLinks = anchors.filter(({ href }) => href === policy.hubHref);
-  assert.deepEqual(hubLinks.map(({ text }) => text), isPortfolio ? [policy.hubLabel] : isHome ? [homePolicy.hubLabel] : [], `${label} complete Showcase handoff must be explicitly labelled and scoped to Portfolio or Home.`);
-  if (isHome) {
-    assert.ok(expectedHome.length <= homePolicy.maximumCases, `${label} home cards must remain selective.`);
-    const section = [...markup.matchAll(/<section\b[^>]*>[\s\S]*?<\/section>/g)].map(([element]) => element)
-      .find(element => tagAttribute(element.match(/^<section\b[^>]*>/)?.[0], "id") === homePolicy.sectionId);
-    assert.ok(section, `${label} missing featured home section.`);
-    const sectionLinks = anchorsIn(section);
-    const links = sectionLinks.filter(({ text }) => text === homePolicy.moreLabel).map(({ href }) => new URL(href, siteConfig.url));
-    assert.deepEqual(links.map(url => `${url.pathname.replace(/\/$/, "")}${url.hash}`), [`${basePath}${presentationHref("/portfolio", pagePath)}${homePolicy.portfolioHash}`], `${label} requires one same-style all-cases CTA inside Home featured section.`);
-    assert.deepEqual(sectionLinks.filter(({ href }) => href === policy.hubHref).map(({ text }) => text), [homePolicy.hubLabel], `${label} Showcase handoff must be inside Home featured section.`);
-    const approved = new Set([policy.hubHref, ...homePolicy.legacyFeaturedIds.map(id => websiteShowcases.find(entry => entry.id === id).href)]);
-    const hubDestinations = anchors.filter(({ href }) => {
-      try { return new URL(href, siteConfig.url).hostname === new URL(policy.hubHref).hostname; } catch { return false; }
-    }).map(({ href }) => href);
-    assert.deepEqual([...new Set(hubDestinations)].sort(), [...approved].sort(), `${label} may expose only the reviewed Home Hub destinations.`);
-    for (const id of homePolicy.legacyFeaturedIds) {
-      const card = [...section.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(([article]) => article)
-        .find(article => tagAttribute(article.match(/^<article\b[^>]*>/)?.[0], "data-showcase-id") === id);
-      const entry = websiteShowcases.find(({ id: entryId }) => entryId === id);
-      assert.ok(card, `${label} missing reviewed Home case ${id}.`);
-      const cardTag = card.match(/^<article\b[^>]*>/)?.[0];
-      assert.equal(tagAttribute(cardTag, "data-showcase-state"), entry.availability ?? "available");
-      assert.equal(tagAttribute(cardTag, "data-showcase-presentation"), entry.presentation);
-      const plainText = decodePublicText(card.replace(/<[^>]*>/g, ""));
-      for (const text of [entry.title, entry.category, entry.summary, entry.note, presentationLabels[entry.presentation], showcaseStateLabels[entry.availability ?? "available"]]) assert.ok(plainText.includes(text), `${label} ${id} retains reviewed concise content: ${text}.`);
-      const listItems = [...card.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(([, item]) => decodePublicText(item.replace(/<[^>]*>/g, "")).trim());
-      assert.ok(entry.highlights.every(highlight => !listItems.includes(highlight)), `${label} ${id} detailed highlights stay on the case pages.`);
-      const image = card.match(/<img\b[^>]*>/)?.[0];
-      assert.equal(tagAttribute(image, "src"), basePath + entry.image.src);
-      assert.equal(tagAttribute(image, "alt"), entry.image.alt);
-      const cardLinks = anchorsIn(card);
-      assert.ok(cardLinks.some(({ href }) => href.replace(/\/$/, "") === basePath + presentationHref(showcaseDetailPath(id), pagePath)), `${label} ${id} must preserve same-style detail route.`);
-      assert.ok(cardLinks.some(({ href }) => href === entry.href), `${label} ${id} must preserve reviewed public Demo URL.`);
-    }
-  }
-  if (isPortfolio) {
-    const approved = new Set([policy.hubHref, ...policy.approvedHubUrls]);
-    const hubDestinations = anchors.filter(({ href }) => {
-      try { return new URL(href, siteConfig.url).hostname === new URL(policy.hubHref).hostname; } catch { return false; }
-    }).map(({ href }) => href);
-    assert.ok(hubDestinations.every(href => approved.has(href)), `${label} must not invent a Showcase classification or case URL.`);
-    assert.deepEqual([...new Set(hubDestinations)].sort(), [...approved].sort(), `${label} must retain all six reviewed Hub destinations.`);
-    for (const id of showcaseContract.brandOrder) {
-      const card = [...markup.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(([article]) => article)
-        .find(article => tagAttribute(article.match(/^<article\b[^>]*>/)?.[0], "data-showcase-id") === id);
-      assert.ok(card, `${label} missing compact case ${id}.`);
-      const entry = websiteShowcases.find(({ id: entryId }) => entryId === id);
-      const plainText = decodePublicText(card.replace(/<[^>]*>/g, ""));
-      for (const text of [policy.problemLabel, policy.valueLabel, entry.summary, entry.note]) {
-        assert.ok(plainText.includes(text), `${label} ${id} must retain business summary and public boundaries: ${text}.`);
-      }
-      assert.ok([entry.detail?.context, entry.detail?.audience].some(text => text && plainText.includes(text)), `${label} ${id} business need must use existing supported context or audience.`);
-      const cardLinks = [...card.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map(([tag, content]) => ({
-        href: decodePublicText(tagAttribute(tag, "href") ?? ""),
-        text: decodePublicText(content.replace(/<[^>]*>/g, "")).trim(),
-      }));
-      const solution = basePath + presentationHref("/solutions", pagePath);
-      assert.deepEqual(cardLinks.filter(({ text }) => text === policy.solutionLabel).map(({ href }) => href.replace(/\/$/, "")), [solution], `${label} ${id} must provide one same-style solution CTA.`);
-      const externalLabel = id === "campaign-website-design" ? policy.campaignLabel : policy.legacyShowcaseLabel;
-      assert.deepEqual(cardLinks.filter(({ text }) => text === externalLabel).map(({ href }) => href), [entry.href], `${label} ${id} must keep the reviewed external destination with an accurate CTA.`);
-    }
+  const homeTags = tags.filter(tag => tagAttribute(tag, "data-home-case-summary") !== undefined);
+  assert.deepEqual(homeTags.map(tag => [tagAttribute(tag, "data-showcase-id") ?? tagAttribute(tag, "data-featured-case-id"), tagAttribute(tag, "data-home-case-summary")]), isHome ? expectedHome.map(id => [id, "true"]) : [], `${label} only the reviewed concise Home summaries remain.`);
+  assert.deepEqual(tags.map(tag => tagAttribute(tag, "data-featured-case-id")).filter(id => id !== undefined), isHome ? homePolicy.approvedFeaturedIds : [], `${label} must not fabricate unapproved catalog entries.`);
+  verifyNoPortfolioPromotionMarkup(markup, pagePath, portfolioContract, label);
+  verifyPortfolioCompatibilityMarkup(html, pagePath, portfolioContract, label);
+  if (!isHome) return;
+  assert.ok(expectedHome.length <= homePolicy.maximumCases, `${label} Home must remain selective.`);
+  const section = [...markup.matchAll(/<section\b[^>]*>[\s\S]*?<\/section>/g)].map(([element]) => element)
+    .find(element => tagAttribute(element.match(/^<section\b[^>]*>/)?.[0], "id") === homePolicy.sectionId);
+  assert.ok(section, `${label} missing featured Home section.`);
+  const anchors = [...section.matchAll(/<a\b[^>]*>/g)].map(([tag]) => htmlAttributes(tag));
+  assert.equal(anchors.filter(attrs => attrs.get("href") === portfolioContract.hubHref).length, 1, `${label} Home has one unified Hub CTA.`);
+  const approved = new Set([portfolioContract.hubHref, ...homePolicy.legacyFeaturedIds.map(id => websiteShowcases.find(entry => entry.id === id).href)]);
+  assert.ok(anchors.every(attrs => approved.has(attrs.get("href"))), `${label} Home must not introduce unapproved case destinations or internal detail links.`);
+  for (const id of homePolicy.legacyFeaturedIds) {
+    const card = [...section.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(([article]) => article)
+      .find(article => tagAttribute(article.match(/^<article\b[^>]*>/)?.[0], "data-showcase-id") === id);
+    const entry = websiteShowcases.find(({ id: entryId }) => entryId === id);
+    assert.ok(card, `${label} missing reviewed Home case ${id}.`);
+    const cardTag = card.match(/^<article\b[^>]*>/)?.[0];
+    assert.equal(tagAttribute(cardTag, "data-showcase-state"), entry.availability ?? "available");
+    assert.equal(tagAttribute(cardTag, "data-showcase-presentation"), entry.presentation);
+    const plainText = decodePublicText(card.replace(/<[^>]*>/g, ""));
+    for (const text of [entry.title, entry.category, entry.summary, entry.note, presentationLabels[entry.presentation], showcaseStateLabels[entry.availability ?? "available"]]) assert.ok(plainText.includes(text), `${label} ${id} retains concise truthful copy: ${text}.`);
+    const listItems = [...card.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(([, item]) => decodePublicText(item.replace(/<[^>]*>/g, "")).trim());
+    assert.ok(entry.highlights.every(highlight => !listItems.includes(highlight)), `${label} ${id} must leave detailed exhibition to Showcase.`);
+    const image = card.match(/<img\b[^>]*>/)?.[0];
+    assert.equal(tagAttribute(image, "src"), basePath + entry.image.src);
+    assert.equal(tagAttribute(image, "alt"), entry.image.alt);
+    const cardLinks = [...card.matchAll(/<a\b[^>]*>/g)].map(([tag]) => htmlAttributes(tag));
+    assert.deepEqual(cardLinks.map(attrs => attrs.get("href")), [entry.href], `${label} ${id} has only its exact Showcase destination.`);
   }
 }
 
 function verifySolutionCaseScope(html, pagePath, contentPath, label) {
   const markup = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, "");
-  const policy = designContract.solutionCases;
   const isSolutions = contentPath === "/solutions";
   const tags = markup.match(/<[a-z][\w-]*\b[^>]*>/gi) ?? [];
-  const expectedGroups = isSolutions ? Object.keys(policy.groups) : [];
-  assert.deepEqual(tags.map(tag => tagAttribute(tag, "data-solution-case-group")).filter(id => id !== undefined), expectedGroups, `${label} must render the four solution groups only on Solutions.`);
-  const expectedRows = isSolutions ? Object.values(policy.groups).flat() : [];
-  assert.deepEqual(tags.filter(tag => tagAttribute(tag, "data-solution-case-id") !== undefined)
-    .map(tag => [tagAttribute(tag, "data-solution-case-id"), tagAttribute(tag, "data-solution-case-kind")]), expectedRows.map(({ id, kind }) => [id, kind]), `${label} case identities and kinds must match the reviewed order.`);
+  assert.deepEqual(tags.filter(tag => tagAttribute(tag, "data-solution-case-id") !== undefined), [], `${label} must not duplicate Showcase case cards or planned projects.`);
+  const expectedGroups = isSolutions ? Object.keys(portfolioContract.solutions) : [];
+  assert.deepEqual(tags.map(tag => tagAttribute(tag, "data-solution-showcase-links")).filter(id => id !== undefined), expectedGroups, `${label} exact lightweight solution handoffs`);
+  assert.deepEqual(tags.map(tag => tagAttribute(tag, "data-solution-case-group")).filter(id => id !== undefined), expectedGroups, `${label} retains four related-work landmarks only on Solutions`);
   if (!isSolutions) return;
-  const anchorsIn = source => [...source.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map(([tag, content]) => ({
-    href: decodePublicText(tagAttribute(tag, "href") ?? ""),
-    text: decodePublicText(content.replace(/<[^>]*>/g, "")).trim(),
-  }));
-  const textOf = source => decodePublicText(source.replace(/<[^>]*>/g, ""));
-  const groupMarkup = [...markup.matchAll(/<section\b[^>]*\bdata-solution-case-group="[^"]+"[^>]*>[\s\S]*?<\/section>/g)].map(([section]) => section);
-  assert.equal(groupMarkup.length, expectedGroups.length, `${label} case groups require their own section.`);
-  for (const group of groupMarkup) {
-    const id = tagAttribute(group.match(/^<section\b[^>]*>/)?.[0], "data-solution-case-group");
-    const expected = policy.groups[id];
-    assert.ok(expected && textOf(group).includes(policy.heading), `${label} missing reviewed group heading: ${id}.`);
-    const rows = [...group.matchAll(/<(li|article)\b[^>]*\bdata-solution-case-id="[^"]+"[^>]*>[\s\S]*?<\/\1>/g)].map(([row]) => row);
-    assert.deepEqual(rows.map(row => tagAttribute(row.match(/^<[^>]+>/)?.[0], "data-solution-case-id")), expected.map(row => row.id), `${label} ${id} group must preserve row scope and order.`);
-    if (expected.every(({ kind }) => kind === "candidate")) assert.ok(textOf(group).includes(policy.emptyLabel), `${label} no approved case requires accurate status.`);
-    rows.forEach((row, index) => {
-      const entry = expected[index];
-      const links = anchorsIn(row);
-      if (entry.kind === "candidate") {
-        assert.ok(textOf(row).includes(policy.candidateLabel), `${label} ${entry.id} must be clearly labelled a planning candidate.`);
-        assert.deepEqual(links, [], `${label} ${entry.id} must not publish a candidate link.`);
-      } else {
-        const source = websiteShowcases.find(({ id }) => id === entry.id);
-        assert.ok(source && textOf(row).includes(source.title) && textOf(row).includes(source.summary), `${label} ${entry.id} must reuse approved title and summary.`);
-        assert.deepEqual(links.filter(({ text }) => text === policy.detailLabel).map(({ href }) => href.replace(/\/$/, "")), [basePath + presentationHref(showcaseDetailPath(entry.id), pagePath)]);
-        assert.deepEqual(links.filter(({ text }) => text === policy.hubLabel).map(({ href }) => href), [entry.hubHref]);
-        assert.equal(links.length, 2);
-      }
-    });
+  const groups = [...markup.matchAll(/<section\b[^>]*\bdata-solution-showcase-links="[^"]+"[^>]*>[\s\S]*?<\/section>/g)].map(([section]) => section);
+  assert.equal(groups.length, expectedGroups.length, `${label} lightweight related-work group count`);
+  for (const group of groups) {
+    const id = tagAttribute(group.match(/^<section\b[^>]*>/)?.[0], "data-solution-showcase-links");
+    assert.ok(decodePublicText(group.replace(/<[^>]*>/g, "")).includes("相關作品｜Related Showcase"), `${label} ${id} must explain the Showcase handoff`);
+    assert.doesNotMatch(group, /<(?:img|article)\b|data-solution-case-id/, `${label} ${id} must not duplicate an exhibition`);
+    const links = [...group.matchAll(/<a\b[^>]*>/g)].map(([tag]) => htmlAttributes(tag).get("href"));
+    assert.deepEqual(links, portfolioContract.solutions[id], `${label} ${id} exact source-verified Showcase destinations`);
     const solution = [...markup.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(([article]) => article)
       .find(article => tagAttribute(article.match(/^<article\b[^>]*>/)?.[0], "id") === `solution-${id}`);
-    assert.ok(solution?.includes(group), `${label} ${id} must retain its own detail anchor and case group.`);
-    assert.ok(textOf(solution).includes("Planned／規劃中"), `${label} ${id} technical plan stays planned.`);
-    const solutionLinks = anchorsIn(solution).map(({ href }) => new URL(href, siteConfig.url));
-    const normalized = solutionLinks.map(url => url.pathname.replace(/\/$/, "") + url.hash);
-    for (const service of policy.serviceIds[id]) assert.ok(normalized.includes(basePath + presentationHref("/services", pagePath) + "#" + service), `${label} ${id} keeps same-style service ${service}.`);
-    assert.ok(normalized.includes(basePath + presentationHref("/portfolio/" + policy.technicalPlanSlugs[id], pagePath)), `${label} ${id} keeps same-style technical plan.`);
-    assert.ok(normalized.includes(basePath + presentationHref("/modern", pagePath) + "#contact"), `${label} ${id} keeps same-style enquiry CTA.`);
+    assert.ok(solution?.includes(group), `${label} ${id} handoff remains within its proper solution`);
+    const urls = [...solution.matchAll(/<a\b[^>]*>/g)].map(([tag]) => new URL(decodePublicText(tagAttribute(tag, "href") ?? ""), siteConfig.url));
+    const normalized = urls.filter(url => url.origin === siteConfig.url).map(url => url.pathname.replace(/\/$/, "") + url.hash);
+    for (const service of designContract.solutionCases.serviceIds[id]) assert.ok(normalized.includes(basePath + presentationHref("/services", pagePath) + "#" + service), `${label} ${id} keeps same-style service ${service}`);
+    assert.ok(normalized.includes(basePath + presentationHref("/modern", pagePath) + "#contact"), `${label} ${id} keeps its same-style enquiry CTA`);
   }
-  const hub = new URL(designContract.homeFeatured.hubHref).hostname;
-  let contentMarkup = markup;
-  if (!presentationRoutes.some(({ path }) => path === pagePath)) {
-    // The only extra Hub root is independently validated inside Modern Footer.
-    // The Solutions content itself retains its exact three legacy destinations.
-    verifyModernFooterMarkup(markup, designContract, { ownerEmail: contactContract.ownerEmail, privacyPublished: privacyApproved, origin: siteConfig.url, label });
-    contentMarkup = markup.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi, "");
-  }
-  const links = anchorsIn(contentMarkup).map(({ href }) => href);
-  const hubLinks = links.filter(href => { try { return new URL(href, siteConfig.url).hostname === hub; } catch { return false; } });
-  assert.deepEqual(hubLinks.sort(), expectedRows.filter(({ kind }) => kind === "legacy").map(({ hubHref }) => hubHref).sort(), `${label} may link only to reviewed legacy Hub destinations.`);
 }
 
 function verifyMailtoHref(href, label) {
@@ -687,32 +616,8 @@ function verifyReferencedAssets(html, pagePath, label) {
   }
 }
 
-const portfolioPages = [
-  {
-    pagePath: "/portfolio",
-    label: "Portfolio",
-    title: "作品展示 | Xplore Kaleidoscope",
-    description: "瀏覽 XK 的品牌網站展示、一頁式網站範例與技術展示規劃，探索餐飲、禮贈及工業情境的網站內容與介面風格。",
-  },
-  {
-    pagePath: "/portfolio/corporate-website",
-    label: "Corporate Website portfolio detail",
-    title: "XK Corporate Website Showcase | XK 技術作品集",
-    description: "XK Corporate Website Showcase 自製展示規劃，目前為 Planned；探索企業網站的品牌資訊、響應式版面與可維護前端方向，尚未提供完整案例系統的實作與部署證據。",
-  },
-  {
-    pagePath: "/portfolio/enterprise-management",
-    label: "Enterprise Management portfolio detail",
-    title: "XK Enterprise Management System | XK 技術作品集",
-    description: "XK Enterprise Management System 自製展示規劃，目前為 Planned；了解 Java 管理系統的流程、資料與權限規劃，模組範圍仍待確認，尚未提供實作完成證據。",
-  },
-  {
-    pagePath: "/portfolio/integration-hub",
-    label: "Integration Hub portfolio detail",
-    title: "XK Enterprise Integration Hub | XK 技術作品集",
-    description: "XK Enterprise Integration Hub 自製展示規劃，目前為 Planned；探索模擬系統之間的 API 與資料交換方向，AI 與 n8n 屬後續規劃，尚未提供實作完成證據。",
-  },
-];
+const portfolioPages = portfolioContract.metadata.map(({ path, ...metadata }) => ({ pagePath: path, label: `Portfolio compatibility ${path}`, ...metadata }));
+for (const expected of portfolioContract.metadata) assert.deepEqual(getSeoPage(expected.path), expected, `Exact independently reviewed migration metadata: ${expected.path}`);
 
 const expectedShowcasePaths = showcaseContract.brandOrder.map((id) => `/portfolio/showcases/${id}`);
 assert.deepEqual(websiteShowcases.map(({ id }) => id), [...showcaseContract.brandOrder, ...showcaseContract.templateIds], "Showcase inventory must match the independently reviewed contract.");
@@ -727,7 +632,7 @@ const approvedShowcaseLinks = JSON.parse(readFileSync(join(root, "src/config/con
 assert.deepEqual(approvedFeatured.cases.map(({ caseId }) => caseId), designContract.portfolioSummary.approvedFeaturedIds, "OW-002 must not introduce unapproved public catalog entries.");
 assert.deepEqual(approvedShowcaseLinks.entries, [], "OW-002 must not introduce unapproved Showcase link entries.");
 assert.deepEqual(showcaseSeoPages.map(({ path }) => path), expectedShowcasePaths, "Brand detail SEO pages must match all approved brand IDs.");
-assert.deepEqual(portfolioPages.slice(1).map(({ pagePath }) => pagePath.split("/").at(-1)), showcaseContract.technicalPlanSlugs, "Retain the three original technical plan routes.");
+assert.deepEqual(portfolioPages.slice(1).filter(({ pagePath }) => !pagePath.includes("/showcases/")).map(({ pagePath }) => pagePath.split("/").at(-1)), showcaseContract.technicalPlanSlugs, "Retain the three original technical plan routes.");
 const sharedPublicPaths = [...showcaseContract.existingPublicPaths, ...expectedShowcasePaths, quotationContract.path, designContract.collectionRoute.path, ...presentationRoutes.map(({ path }) => path)];
 const expectedPublicPaths = [...sharedPublicPaths, ...modernServicePaths, ...(privacyApproved ? ["/privacy"] : [])];
 const publicSeoPages = seoPages.filter(({ availability }) => availability === "public");
@@ -738,7 +643,7 @@ assert.deepEqual([...expectedPublicPaths].sort(), [...designContract.publishedPa
 assert.deepEqual(publicSeoPages.map(({ path }) => path).sort(), expectedPublicPaths.sort(), "Public SEO routes must match the independently reviewed route contract.");
 for (const { path, title, description } of designContract.modernServiceRoutes) assert.deepEqual(getSeoPage(path), { path, title, description, availability: "public" }, `${path} must retain its independently approved SEO copy.`);
 assert.deepEqual(getSeoPage(designContract.collectionRoute.path), { path: designContract.collectionRoute.path, title: designContract.collectionRoute.title, description: designContract.collectionRoute.description, availability: "public" }, "Gallery must retain its independently approved SEO copy.");
-portfolioPages.push(...showcaseSeoPages.map(({ path, title, description }) => ({ pagePath: path, label: `Showcase ${path.split("/").at(-1)}`, title, description })));
+
 
 const exportedPages = [
   ["index.html", "", "immersive gateway"],
@@ -795,7 +700,7 @@ for (const [relativePath, pagePath, label] of exportedPages) {
       assert.equal(createHash("sha256").update(readFileSync(join(output, logo.src))).digest("hex"), logo.sha256, `${label} exported Logo geometry/colors must remain unchanged.`);
     }
   }
-  if (identity) for (const id of designContract.semanticAnchors[identity.pageKey]) {
+  if (identity && !portfolioCompatibilityIdentity(pagePath, portfolioContract)?.entry) for (const id of designContract.semanticAnchors[identity.pageKey]) {
     assert.equal([...html.matchAll(/<[a-z][\w-]*\b[^>]*>/g)].filter(([tag]) => tagAttribute(tag, "id") === id).length, 1, `${label} must preserve exactly one declared #${id} anchor.`);
   }
   if (pagePath === designContract.collectionRoute.path) {
@@ -824,10 +729,10 @@ for (const [relativePath, pagePath, label] of exportedPages) {
     assert.deepEqual([...html.matchAll(/\bdata-core-service="([^"]+)"/g)].map(([, id]) => id), ["web", "system", "ai"], "Modern must show the three core services in order.");
     assert.match(html, /<a\b(?=[^>]*\bid="service-plans")(?=[^>]*\bhref="\/services\/?#service-plans")[^>]*>/, "Modern must retain the website-plan link.");
     assert.doesNotMatch(html, /\bdata-service-plan-id="/, "Modern keeps detailed plans on the Services page.");
-    for (const [id, path] of [["featured-websites", "/portfolio#website-cases"], ["solutions", "/solutions"], ["technologies", "/about#capabilities"]]) {
+    for (const [id, path] of [["featured-websites", portfolioContract.hubHref], ["solutions", "/solutions"], ["technologies", "/about#capabilities"]]) {
       const link = [...main.matchAll(/<a\b[^>]*>/g)].map(([tag]) => tag).find(tag => tagAttribute(tag, "id") === id);
       assert.ok(link, `Modern legacy #${id} remains a real interior-page link`);
-      assert.equal(tagAttribute(link, "href").replace(/\/(?=#|$)/, ""), path);
+      assert.equal(path === portfolioContract.hubHref ? tagAttribute(link, "href") : tagAttribute(link, "href").replace(/\/(?=#|$)/, ""), path);
     }
   } else if (contentPath === "/modern" || contentPath === "/services") verifyServicePlans(html, contentPath);
 
@@ -841,57 +746,7 @@ for (const [relativePath, pagePath, label] of exportedPages) {
   }
 
   const portfolioPage = portfolioPages.find((page) => page.pagePath === pagePath);
-  if (showcaseContract.technicalPlanSlugs.some((slug) => contentPath === `/portfolio/${slug}`)) {
-    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
-    assert.ok(main.includes("Planned／規劃中") && main.includes("尚未提供可核對的實作與測試證據。") && main.includes("尚無可驗證的系統畫面"), `${label} must preserve the technical plan and evidence boundaries.`);
-    assert.doesNotMatch(main, /<img\b/i, `${label} must not invent an implemented-system screenshot.`);
-  }
-  if (contentPath === "/portfolio") {
-    const visibleHtml = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
-    const brandOrder = showcaseContract.brandOrder;
-    let previousPosition = -1;
-    for (const id of brandOrder) {
-      const position = visibleHtml.indexOf(`data-showcase-id="${id}"`);
-      assert.ok(position > previousPosition, `Incorrect rendered brand order: ${id}.`);
-      previousPosition = position;
-    }
-    for (const id of showcaseContract.portfolioAnchors) {
-      assert.ok(visibleHtml.includes(`id="${id}"`), `Missing Portfolio category anchor: ${id}.`);
-    }
-    for (const showcase of websiteShowcases) {
-      const cards = [...visibleHtml.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(([card]) => card)
-        .filter((card) => tagAttribute(card.match(/^<article\b[^>]*>/)?.[0], "data-showcase-id") === showcase.id);
-      assert.equal(cards.length, 1, `Portfolio must render one card for ${showcase.id}.`);
-      const card = cards[0];
-      const cardTag = card.match(/^<article\b[^>]*>/)?.[0];
-      const state = showcase.availability ?? "available";
-      assert.equal(tagAttribute(cardTag, "data-showcase-state"), state, `Incorrect card state: ${showcase.id}.`);
-      assert.equal(tagAttribute(cardTag, "data-showcase-presentation"), showcase.presentation, `Incorrect card presentation: ${showcase.id}.`);
-      assert.ok(presentationLabels[showcase.presentation] && card.includes(presentationLabels[showcase.presentation]), `Missing visible presentation label: ${showcase.id}.`);
-      assert.ok(showcaseStateLabels[state] && card.includes(showcaseStateLabels[state]), `Missing visible availability label: ${showcase.id}.`);
-      if (state !== "available") {
-        assert.ok(["preparing", "reference-only"].includes(state), `Unknown showcase state: ${showcase.id}.`);
-        assert.equal(showcase.href, null, "Unavailable entries must not expose unavailable links.");
-        assert.equal(showcase.image, null, "Unavailable entries must not fabricate previews.");
-        assert.doesNotMatch(card, /<img\b/i, `Unavailable card must not show a fake preview: ${showcase.id}.`);
-        if (showcase.sourceHref) assert.ok(!card.includes(`href="${showcase.sourceHref}"`), `Unavailable source must not be an active showcase link: ${showcase.id}.`);
-        const cardLinks = [...card.matchAll(/<a\b[^>]*>/g)].map(([tag]) => tagAttribute(tag, "href"));
-        const detailHref = presentationHref(showcaseDetailPath(showcase.id), pagePath);
-        assert.ok(cardLinks.every((href) => href === showcase.attribution?.href || href === `${basePath}${detailHref}` || href === `${basePath}${detailHref}/`), `Unavailable card exposes an unexpected link: ${showcase.id}.`);
-      } else {
-        assert.ok(card.includes(`href="${showcase.href}"`), `Missing public showcase link: ${showcase.id}.`);
-        assert.ok(card.includes(`src="${basePath}${showcase.image.src}"`), `Incorrect showcase preview base path: ${showcase.id}.`);
-        assert.ok(existsSync(join(output, showcase.image.src)), `Missing local preview: ${showcase.id}.`);
-      }
-      if (showcase.kind === "template") {
-        assert.ok(showcase.attribution?.href && card.includes(`href="${showcase.attribution.href}"`) && card.includes(showcase.attribution.label), `Missing template attribution: ${showcase.id}.`);
-      } else {
-        const detailHref = presentationHref(showcaseDetailPath(showcase.id), pagePath);
-        assert.ok(card.includes(`href="${basePath}${detailHref}"`) || card.includes(`href="${basePath}${detailHref}/"`), `Missing brand detail link: ${showcase.id}.`);
-      }
-    }
-    assert.deepEqual(websiteShowcases.filter(({ availability }) => availability === "reference-only").map(({ id }) => id), showcaseContract.referenceOnlyIds, "Reference-only templates must match the reviewed source limitations.");
-  }
+
   if (portfolioPage) {
     const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/)?.[1] ?? "";
     assert.equal(decodePublicText(head.match(/<title>([^<]*)<\/title>/)?.[1] ?? ""), portfolioPage.title, `${label} title is incorrect.`);
@@ -1051,7 +906,10 @@ for (const route of navigation.plannedRoutes) {
   assert.equal(publicPaths.has(route.path), route.status === "implemented", `${route.path} navigation and SEO availability disagree.`);
 }
 for (const link of [...navigation.primaryNavigation, navigation.contactNavigation]) {
-  assert.ok(publicPaths.has(new URL(link.href, siteConfig.url).pathname), "Navigation must target a public SEO page.");
+  if (link.href === portfolioContract.hubHref) continue;
+  const url = new URL(link.href, siteConfig.url);
+  assert.equal(url.origin, siteConfig.url, "Navigation must not invent an external destination.");
+  assert.ok(publicPaths.has(url.pathname), "Navigation must target a public SEO page or the exact Showcase Hub.");
 }
 for (const page of portfolioPages) {
   const seoPage = getSeoPage(page.pagePath);

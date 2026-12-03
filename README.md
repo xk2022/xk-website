@@ -27,12 +27,12 @@ Xplore Kaleidoscope 的自有企業形象官網，介紹網站建置、Java 企�
 | --- | --- |
 | 公司與服務資訊 | `/about/`、`/services/`：定位、能力、服務及合作流程 |
 | 解決方向 | `/solutions/`：需求情境及相關服務，依實際規劃狀態標示 |
-| 作品瀏覽 | `/portfolio/` 與已登錄詳頁；保留品牌提案、第三方模板署名及技術規劃狀態 |
+| 作品瀏覽 | [作品展示中心｜Showcase](https://showcase.xplorekaleidoscope.com/)：完整作品與互動展示集中於 Hub；舊 `/portfolio/` 與詳頁保留靜態相容導流 |
 | 聯絡需求整理 | `/contact/`：檢查、預覽、複製摘要及開啟 Email 草稿，由訪客自行寄出 |
 | 方案參考試算 | `/quotation/`：選項與費用狀態、標準 A4 摘要、固定 QR 及 Email 詢價草稿 |
 | Design Collection | `/design-collection/`：Modern、Heritage、Luxury 三種呈現，共用內容與互動核心 |
 
-本版程式碼包含三系列各 16 頁、Gallery、獨立品牌入口及五個 Modern 專用服務子頁，驗證清冊合計 55 頁；實際公開版本以 PR 合併及部署紀錄為準。Design Collection 是官網內的呈現系列，並非不同服務等級或另一個公司。本站的正式 www／Pages 部署與作品集的 XK Showcase Hub 分開管理；不把此 repo 改成中央展示平台，也不填入未確認的展示 slug 或網域。
+本版保留 55 個公開 URL：25 個官網內容／入口頁與 30 個三風格 Portfolio 相容路由（3 個精簡導流入口、27 個同站靜態轉址子頁）；實際公開版本以 PR 合併及部署紀錄為準。Design Collection 是官網內的呈現系列，並非不同服務等級或另一個公司。本站的正式 www／Pages 部署與作品集的 XK Showcase Hub 分開管理；不把此 repo 改成中央展示平台，也不填入未確認的展示 slug 或網域。
 
 展示、提案與規劃不等於客戶交付。試算保留參考／待審價格、面議及一次／年度費用差異，不是正式報價、訂單或付款承諾。Contact／Quotation 沒有站內直接收件端點；個人欄位只留目前頁面記憶體，試算 LocalStorage 僅保存選項 ID。詳見[聯絡流程](docs/reports/contact-inquiry-form.md)與[試算規格](docs/task/quotation-estimator-v1.md)。
 
@@ -43,6 +43,12 @@ Xplore Kaleidoscope 的自有企業形象官網，介紹網站建置、Java 企�
 內容集中於 [ServiceRegistry](frontend/src/config/service-registry.ts)，共用 [ServiceDetailPage](frontend/src/components/sections/services/service-detail-page.tsx) 與 [ServiceHoneycomb](frontend/src/components/sections/services/service-honeycomb.tsx)。核准精選案例清單為空時不顯示案例區塊。原始實測見 [SRV-001](docs/task/srv001.md)／[驗證報告](docs/reports/srv001-modern-services.md)。
 
 [SRV-001-FINAL](docs/task/srv001-final.md) 整合核准的 Modern 雙語三欄 Footer，五服務直接連結上述子頁；僅刊登核准商務 Email，保留法律／索引與跨站保護。Owner 已授權在完整驗收與 CI 通過後合併部署；實際狀態及證據以 [整合報告](docs/reports/srv001-final.md)與 [PR #66](https://github.com/xk2022/xk-website/pull/66) 為準，不能由授權推認已部署。原始失敗與其他 release 缺口不回寫。
+
+## Portfolio 與 Showcase（PTF-001）
+
+完整作品集中於 Showcase Hub；三套 Header、Footer 與各頁作品 CTA 另開分頁，保留原官網操作。Footer 原精選作品與 Showcase 合併為「作品展示中心｜Showcase」。Modern 首頁保留現行三區塊與作品錨點入口，Heritage／Luxury 保留原三筆精簡商業摘要，Solutions 僅保留相關作品入口，不重複完整展覽。
+
+舊 Portfolio 子頁以零秒 meta refresh 轉到同風格官網導流入口，再由訪客開啟已驗證的作品網址；GitHub Pages 的此實作不是 HTTP 301。停用 JavaScript 仍可使用 Hub 連結；沒有精確公開對應的舊計畫導向總覽，不虛構作品完成狀態。見 [規格](docs/task/ptf001.md)、[實作與驗收](docs/reports/ptf001-portfolio-showcase.md)、[跨站契約](docs/03_engineering/showcase-return-contract.md)。本次只交付 PR，沒有授權合併或部署。
 
 ## 交付與驗收狀態
 

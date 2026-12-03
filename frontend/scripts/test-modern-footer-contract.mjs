@@ -19,24 +19,24 @@ function fixture(privacyPublished = false) {
   return `<footer data-modern-footer="${policy.marker}">${linkFor("/modern")}
     <section data-footer-column="contact"><h2>聯絡資訊 CONTACT</h2>${email}${linkFor("/contact")}</section>
     <nav data-footer-column="services" aria-label="服務分類 Services"><h2>服務項目 SERVICES</h2>${serviceLinks}</nav>
-    <nav data-footer-column="solutions" aria-label="解決方案 Solutions"><h2>解決方案 SOLUTIONS</h2>${linkFor("/portfolio")}${anchor(policy.hubHref, policy.hubLabel, 'data-cross-site-cta="showcase" rel="noreferrer"')}${linkFor("/quotation")}<p>${contract.crossSiteNavigation.externalNote}</p></nav>
+    <nav data-footer-column="solutions" aria-label="解決方案 Solutions"><h2>解決方案 SOLUTIONS</h2>${anchor(policy.hubHref, policy.hubLabel, 'data-cross-site-cta="showcase" rel="noopener noreferrer" target="_blank" aria-label="作品展示中心｜Showcase（另開新分頁）"')}${linkFor("/quotation")}<p>${contract.crossSiteNavigation.externalNote}</p></nav>
     ${linkFor("/")}${privacyPublished ? anchor("/privacy", policy.privacyLabel) : ""}</footer>`;
 }
 const original = fixture();
 const check = markup => verifyModernFooterMarkup(markup, contract, options);
 
-test("SRV-FINAL-FOOTER approved three columns contain exactly10 internal paths and five direct service links", () => {
+test("SRV-FINAL-FOOTER approved three columns contain exactly9 internal paths and five direct service links", () => {
   const result = check(original);
-  assert.equal(result.paths.length, 10);
+  assert.equal(result.paths.length, 9);
   assert.deepEqual(result.paths.slice().sort(), expectedModernFooterPaths(contract));
-  assert.equal(result.links.length, 12);
+  assert.equal(result.links.length, 11);
   assert.equal(modernFooterMarkup(original), original);
   assert.equal(modernFooterMarkup('<footer aria-label="Heritage">unchanged</footer>'), "");
 });
 test("SRV-FINAL-FOOTER existing Privacy gate is required, never inferred from a deployment instruction", () => {
   assert.throws(() => check(fixture(true)));
   assert.throws(() => verifyModernFooterMarkup(original, contract, { ownerEmail, privacyPublished: true }));
-  assert.equal(verifyModernFooterMarkup(fixture(true), contract, { ownerEmail, privacyPublished: true }).paths.length, 11);
+  assert.equal(verifyModernFooterMarkup(fixture(true), contract, { ownerEmail, privacyPublished: true }).paths.length, 10);
 });
 for (const [name, from, to] of [
   ["legacy service fragments", 'href="/services/web-design"', 'href="/services#website-development"'],
@@ -44,7 +44,7 @@ for (const [name, from, to] of [
   ["unknown service URL", 'href="/services/java-development"', 'href="/services/java"'],
   ["extra slash normalization", 'href="/contact"', 'href="/contact//"'],
   ["protocol-relative URL", 'href="/contact"', 'href="//www.xplorekaleidoscope.com/contact"'],
-  ["single-language label", "精選作品 Portfolio", "精選作品"],
+  ["single-language label", ">作品展示中心｜Showcase</a>", ">作品展示中心</a>"],
   ["missing three-column marker", 'data-modern-footer="bilingual-three-column"', ""],
   ["unexpected column order", 'data-footer-column="contact"', 'data-footer-column="solutions"'],
   ["old directory copy", "聯絡資訊 CONTACT", "網站導覽"],
@@ -59,9 +59,11 @@ for (const [name, from, to] of [
   ["raw Email draft-action impersonation", 'data-footer-contact-email="true"', 'data-footer-contact-email="true" data-inquiry-state="ready"'],
   ["unapproved Hub URL", contract.modernFooter.hubHref, contract.modernFooter.hubHref + "?customer=synthetic"],
   ["missing cross-site marker", 'data-cross-site-cta="showcase"', ""],
-  ["missing noreferrer protection", 'rel="noreferrer"', ""],
-  ["forced new-tab Hub", 'rel="noreferrer"', 'rel="noreferrer" target="_blank"'],
-  ["Hub side effect", 'rel="noreferrer"', 'rel="noreferrer" ping="https://unapproved.example.invalid/"'],
+  ["missing noreferrer protection", 'rel="noopener noreferrer"', 'rel="noopener"'],
+  ["same-tab Hub", 'target="_blank"', 'target="_self"'],
+  ["missing opener protection", 'rel="noopener noreferrer"', 'rel="noreferrer"'],
+  ["missing new-tab warning", 'aria-label="作品展示中心｜Showcase（另開新分頁）"', ""],
+  ["Hub side effect", 'rel="noopener noreferrer"', 'rel="noopener noreferrer" ping="https://unapproved.example.invalid/"'],
   ["missing existing external-site notice", contract.crossSiteNavigation.externalNote, ""],
 ]) {
   test(`SRV-FINAL-FOOTER rejects ${name} without relaxing other links`, () => {

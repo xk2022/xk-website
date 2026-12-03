@@ -73,8 +73,10 @@ export function verifyModernFooterMarkup(html, contract, { ownerEmail, privacyPu
   assert.equal(hubLinks[0].text, policy.hubLabel);
   const hub = hubLinks[0].attributes;
   assert.equal(hub.get("data-cross-site-cta"), "showcase");
-  assert.equal(hub.get("rel"), "noreferrer");
-  for (const name of ["target", "ping", "download", "onclick"]) assert.ok(!hub.has(name), `${label} Showcase must preserve native same-tab and no-transfer policy: ${name}`);
+  assert.equal(hub.get("rel"), "noopener noreferrer");
+  assert.equal(hub.get("target"), "_blank", `${label} Showcase must preserve the official page in its original tab`);
+  assert.ok(/另開新分頁|new tab/i.test(hub.get("aria-label") ?? ""), `${label} Showcase must announce its new-tab behavior`);
+  for (const name of ["ping", "download", "onclick"]) assert.ok(!hub.has(name), `${label} Showcase must preserve native no-transfer policy: ${name}`);
   assert.ok(footerText(footer).includes(contract.crossSiteNavigation.externalNote), `${label} requires the existing external-site notice`);
   const remote = links.filter(({ attributes }) => !attributes.get("href")?.startsWith("/") && !attributes.get("href")?.startsWith("mailto:"));
   assert.deepEqual(remote.map(({ attributes }) => attributes.get("href")), [policy.hubHref], `${label} no unapproved external destinations`);

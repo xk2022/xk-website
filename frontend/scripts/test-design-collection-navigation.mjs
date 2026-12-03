@@ -102,28 +102,35 @@ test("DC-NAV-SCOPE shared navigation copy matches the approved labels", () => {
   assert.deepEqual(navigationCopy.pages, fixture.navigationScope.pageLabels);
   assert.equal(navigationCopy.gateway, fixture.navigationScope.gatewayLabel);
 });
+const showcaseLink = {
+  href: "https://showcase.xplorekaleidoscope.com/", label: "作品展示中心｜Showcase",
+  linkProps: { href: "https://showcase.xplorekaleidoscope.com/", target: "_blank", rel: "noopener noreferrer", "data-cross-site-cta": "showcase", "aria-label": "作品展示中心｜Showcase（另開新分頁）" },
+};
 for (const style of styles) {
-  test(`DC-NAV-SCOPE ${style}: Header has current-style primary routes only`, () => {
+  test(`PTF-NAV-SCOPE ${style}: only Portfolio entry changes to protected external Showcase`, () => {
     const keys = fixture.navigationScope.headerPageKeys[style];
     const actual = getDesignHeaderItems(style, "about", keys);
-    const expected = keys.map((pageKey) => ({
-      href: routeRows.find((row) => row.styleId === style && row.pageKey === pageKey).path,
-      label: fixture.navigationScope.pageLabels[pageKey], pageKey, current: pageKey === "about",
-    }));
+    const expected = keys.map((pageKey) => pageKey === "portfolio"
+      ? { ...showcaseLink, pageKey, current: false }
+      : { href: routeRows.find((row) => row.styleId === style && row.pageKey === pageKey).path,
+        label: fixture.navigationScope.pageLabels[pageKey], pageKey, current: pageKey === "about" });
     assert.deepEqual(actual, expected);
     assert.ok(getDesignHeaderItems(style).every(({ pageKey }) => pageKey !== "collection"));
+    assert.equal(getDesignHeaderItems(style, "portfolio").find(({ pageKey }) => pageKey === "portfolio").current, false, "An external website is never the current local compatibility route");
   });
-  test(`DC-NAV-SCOPE ${style}: Footer model exposes exactly its own 16 pages; shared gateway is separate`, () => {
+  test(`PTF-NAV-SCOPE ${style}: Footer exposes six real content pages and one Showcase entry without promoting compatibility routes`, () => {
     const groups = getDesignDirectoryGroups(style);
     assert.equal(groups.length, 1);
     assert.equal(groups[0].id, style);
-    const expected = fixture[`${style}Routes`].map(({ path }) => path).sort();
-    assert.deepEqual(groups[0].entries.map(({ href }) => href).sort(), expected);
-    assert.equal(groups[0].entries.length, 16);
-    for (const { pageKey, path } of fixture[`${style}Routes`]) {
+    const active = fixture[`${style}Routes`].filter(({ pageKey }) => !["portfolio", "technical-project", "brand-showcase"].includes(pageKey));
+    assert.deepEqual(groups[0].entries.map(({ href }) => href).sort(), [...active.map(({ path }) => path), showcaseLink.href].sort());
+    assert.equal(groups[0].entries.length, 7);
+    for (const { pageKey, path } of active) {
       const entry = groups[0].entries.find(({ href }) => href === path);
-      assert.ok(entry?.label);
-      if (Object.hasOwn(fixture.navigationScope.pageLabels, pageKey)) assert.equal(entry.label, fixture.navigationScope.pageLabels[pageKey]);
+      assert.equal(entry.label, fixture.navigationScope.pageLabels[pageKey]);
+      assert.equal(Object.hasOwn(entry, "linkProps"), false);
     }
+    assert.deepEqual(groups[0].entries.find(({ href }) => href === showcaseLink.href), showcaseLink);
+    assert.ok(!groups[0].entries.some(({ href }) => /\/portfolio(?:\/|$)/.test(href)));
   });
 }

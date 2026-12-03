@@ -6,6 +6,7 @@ import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { Button } from "@/components/ui/button";
 import { aboutPage, aboutCommitments, aboutApproach } from "@/config/about";
+import { crossSiteLinkProps, showcaseRootHref } from "@/lib/design-collection/cross-site-navigation";
 
 export function AboutStory() {
   return (
@@ -95,7 +96,7 @@ export function AboutExpertise() {
         </ul>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild variant="outline"><Link href="/services">了解服務能力 <ArrowUpRight aria-hidden="true" /></Link></Button>
-          <Button asChild variant="outline"><Link href="/portfolio">探索精選案例 <ArrowUpRight aria-hidden="true" /></Link></Button>
+          <Button asChild variant="outline"><a {...crossSiteLinkProps(showcaseRootHref)} aria-label="作品展示中心｜Showcase（外站，新分頁）">作品展示中心｜Showcase <ArrowUpRight aria-hidden="true" /></a></Button>
         </div>
       </Container>
     </Section>

@@ -130,6 +130,102 @@ class Document(HTMLParser):
         self.stack[-1].children.append(data)
 
 
+
+def portfolio_compatibility_identity(path, contract):
+    for style, prefix in contract["stylePrefixes"].items():
+        gateway = prefix + "/portfolio"
+        if path == gateway:
+            return {"style": style, "gateway": gateway, "entry": None}
+        for entry in contract["entries"]:
+            legacy = gateway + ("/showcases/" if entry["kind"] == "brand-showcase" else "/") + entry["slug"]
+            if path == legacy:
+                return {"style": style, "gateway": gateway, "entry": entry}
+    return None
+
+
+def compatibility_redirect_href(href, identity):
+    if not isinstance(href, str) or not identity or not identity["entry"]:
+        return False
+    return href in {identity["gateway"] + "#" + identity["entry"]["hash"], identity["gateway"] + "/#" + identity["entry"]["hash"]}
+
+
+def showcase_anchor_errors(anchor, contract):
+    attrs, errors = anchor.attrs, []
+    for key, expected in [("data-cross-site-cta", "showcase"), ("target", contract["target"]), ("rel", contract["rel"])]:
+        if attrs.get(key) != expected:
+            errors.append(key + " must be " + expected)
+    if attrs.get("href") not in contract["publishedShowcaseHrefs"]:
+        errors.append("href is not an exact source-verified public Showcase URL")
+    if not re.search(r"新分頁|new tab", attrs.get("aria-label", ""), re.I):
+        errors.append("accessible name must announce the new tab")
+    errors.extend("unexpected " + key for key in ["ping", "download", "onclick"] if key in attrs)
+    return errors
+
+
+def portfolio_compatibility_errors(path, doc, contract):
+    identity = portfolio_compatibility_identity(path, contract)
+    if identity is None:
+        return []
+    errors, mains = [], doc.all("main")
+    if len(mains) != 1:
+        return ["requires exactly one usable main"]
+    main = mains[0]
+    if any(main.all(tag) for tag in ["article", "img", "form", "input", "textarea", "select"]):
+        errors.append("legacy Portfolio must not duplicate galleries, screenshots or forms")
+    for marker in [*contract["forbiddenExhibitionMarkers"], "data-showcase-id", "data-home-case-summary"]:
+        if any(marker in element.attrs for element in main.all()):
+            errors.append("retired exhibition marker " + marker)
+    markers = lambda name: [element for element in main.all() if name in element.attrs]
+    refresh = [element for element in doc.all("meta") if element.attrs.get("http-equiv", "").lower() == "refresh"]
+    if identity["entry"] is None:
+        if len(markers(contract["gatewayMarker"])) != 1 or markers(contract["redirectMarker"]):
+            errors.append("root requires exactly one gateway and no deep redirect")
+        links = [anchor for anchor in main.all("a") if contract["gatewayLinkMarker"] in anchor.attrs]
+        if len(links) != 1 or links[0].attrs.get("href") != contract["hubHref"]:
+            errors.append("root requires exactly one no-JavaScript Hub overview fallback")
+        else:
+            errors.extend(showcase_anchor_errors(links[0], contract))
+        if refresh or markers(contract["fallbackMarker"]):
+            errors.append("root must never auto-navigate away or duplicate a local fallback")
+        for item_id in [*contract["rootAnchors"], *(entry["hash"] for entry in contract["entries"])]:
+            if len([element for element in main.all() if element.attrs.get("id") == item_id]) != 1:
+                errors.append("missing or duplicate compatibility anchor #" + item_id)
+    else:
+        if len(markers(contract["redirectMarker"])) != 1 or markers(contract["gatewayMarker"]):
+            errors.append("deep route requires exactly one local redirect and no duplicate gateway")
+        content = refresh[0].attrs.get("content", "") if len(refresh) == 1 else ""
+        if len(refresh) != 1 or not content.startswith("0;url=") or not compatibility_redirect_href(content[6:], identity):
+            errors.append("deep route must have one immediate exact same-site static redirect")
+        links = [anchor for anchor in main.all("a") if contract["fallbackMarker"] in anchor.attrs]
+        if len(links) != 1 or not compatibility_redirect_href(links[0].attrs.get("href"), identity) or links[0].attrs.get("href") != content[6:]:
+            errors.append("one visible native fallback must match the static redirect exactly")
+        else:
+            if not links[0].text().strip():
+                errors.append("fallback must be labelled")
+            errors.extend("fallback has unexpected " + key for key in ["target", "ping", "download", "onclick"] if key in links[0].attrs)
+        if any(anchor.attrs.get("data-cross-site-cta") == "showcase" for anchor in main.all("a")):
+            errors.append("deep redirect must not duplicate remote entry links")
+    return errors
+
+
+def portfolio_promotion_errors(path, doc, contract, origin_url):
+    """Only a literal native skip to the unique main is exempt from retired-route promotion."""
+    identity = portfolio_compatibility_identity(path, contract)
+    origin = urlsplit(origin_url)
+    main_targets = [element for element in doc.all() if element.attrs.get("id") == "main-content"]
+    valid_skip_target = len(main_targets) == 1 and main_targets[0].tag == "main"
+    errors = []
+    for anchor in doc.all("a"):
+        attrs, href = anchor.attrs, anchor.attrs.get("href", "")
+        if href == "#main-content" and valid_skip_target and not any(name in attrs for name in ["target", "ping", "download", "onclick"]):
+            continue
+        url = urlsplit(urljoin(origin_url.rstrip("/") + path + "/", href))
+        same_site = (url.scheme, url.netloc) == (origin.scheme, origin.netloc) or (url.scheme in {"http", "https"} and url.hostname in {"www.xplorekaleidoscope.com", "xplorekaleidoscope.com"})
+        if same_site and re.search(r"(?:^|/)portfolio(?:/|$)", url.path):
+            if not (identity and identity["entry"] and contract["fallbackMarker"] in attrs and compatibility_redirect_href(href, identity)):
+                errors.append(href)
+    return errors
+
 def modern_frame_errors(doc):
     errors = []
     for tag in ["header", "main", "footer", "h1"]:
@@ -349,6 +445,7 @@ class Smoke:
         self.contact_contract = json.loads((ROOT / "scripts/fixtures/contact-contract.json").read_text())
         self.quotation_contract = json.loads((ROOT / "scripts/fixtures/quotation-contract.json").read_text())
         self.design_contract = json.loads((ROOT / "scripts/fixtures/design-collection-contract.json").read_text())
+        self.portfolio_contract = json.loads((ROOT / "scripts/fixtures/portfolio-showcase-contract.json").read_text())
         self.presentation_routes = [{**route, "styleId": style_id} for style_id in ("heritage", "luxury")
                                     for route in self.design_contract[style_id + "Routes"]]
         self.data = None
@@ -430,8 +527,7 @@ class Smoke:
             self.check(f"{path} raw Email marker remains unique and inside Footer", True, [element for element in doc.all("a") if "data-footer-contact-email" in element.attrs] == [anchor])
         hub = [anchor for anchor in links if anchor.attrs.get("href") == policy["hubHref"]]
         self.check(f"{path} exact approved Footer Showcase label", [policy["hubLabel"]], [" ".join(anchor.text().split()) for anchor in hub])
-        self.check(f"{path} Footer Showcase keeps exact marker and noreferrer", [("showcase", "noreferrer")], [(anchor.attrs.get("data-cross-site-cta"), anchor.attrs.get("rel")) for anchor in hub])
-        self.check(f"{path} Footer Showcase native same tab without data transfer", [], [name for anchor in hub for name in ["target", "ping", "download", "onclick"] if name in anchor.attrs])
+        self.check(f"{path} Footer Showcase exact new-tab and no-transfer contract", [], [error for anchor in hub for error in showcase_anchor_errors(anchor, self.portfolio_contract)])
         self.check(f"{path} Footer explains existing cross-site behavior", True, self.design_contract["crossSiteNavigation"]["externalNote"] in footer.text())
         remote = [anchor.attrs.get("href") for anchor in links if not anchor.attrs.get("href", "").startswith(("/", "mailto:"))]
         self.check(f"{path} Footer exact sole external destination", [policy["hubHref"]], remote)
@@ -442,8 +538,8 @@ class Smoke:
             identity = self.design_identity(path) or {}
             style = identity.get("styleId", policy["galleryChromeStyle"] if path == self.design_contract["collectionRoute"]["path"] else "modern")
         style_routes = self.design_contract[style + "Routes"]
-        expected_header = {route["path"] for route in style_routes if route["pageKey"] in policy["headerPageKeys"][style]}
-        expected_footer = {route["path"] for route in style_routes} | {self.design_contract["gatewayPath"]}
+        expected_header = {route["path"] for route in style_routes if route["pageKey"] != "portfolio" and route["pageKey"] in policy["headerPageKeys"][style]}
+        expected_footer = {route["path"] for route in style_routes if route["pageKey"] not in {"portfolio", "technical-project", "brand-showcase"}} | {self.design_contract["gatewayPath"]}
         if style == "modern":
             expected_footer = set(self.design_contract["modernFooter"]["internalPaths"]) | {route["path"] for route in self.design_contract["modernServiceRoutes"]}
             if self.data["privacyPolicy"]["status"] == "approved":
@@ -476,139 +572,86 @@ class Smoke:
         gateway_links = [(text, url.query, url.fragment) for url, text in footer_links if internal_path(url) == self.design_contract["gatewayPath"]]
         gateway_label = next(row["label"] for row in self.design_contract["modernFooter"]["links"] if row["path"] == "/") if style == "modern" else policy["gatewayLabel"]
         self.check(f"{path} Footer has one explicitly labelled root gateway link", [(gateway_label, "", "")], gateway_links)
-        portfolio_path = next(route["path"] for route in style_routes if route["pageKey"] == "portfolio")
-        for landmark, links in [("Header", header_links), ("Footer", footer_links)]:
-            labels = [text for url, text in links if internal_path(url) == portfolio_path]
-            expected_label = next(row["label"] for row in self.design_contract["modernFooter"]["links"] if row["path"] == "/portfolio") if landmark == "Footer" and style == "modern" else policy["pageLabels"]["portfolio"]
-            self.check(f"{path} {landmark} retains its separately approved Portfolio label", True,
-                       bool(labels) and all(text == expected_label for text in labels))
+        for landmark in ["header", "footer"]:
+            entries = [anchor for section in doc.all(landmark) for anchor in section.all("a") if anchor.attrs.get("href") == self.portfolio_contract["hubHref"]]
+            self.check(f"{path} {landmark} single Showcase item in each rendered navigation", 2 if landmark == "header" else 1, len(entries))
+            self.check(f"{path} {landmark} unified Showcase label", [self.portfolio_contract["label"]] * len(entries), [" ".join(anchor.text().split()) for anchor in entries])
+            self.check(f"{path} {landmark} accessible native new-tab handoff", [], [error for anchor in entries for error in showcase_anchor_errors(anchor, self.portfolio_contract)])
 
     def cross_site_navigation(self, path, doc):
-        policy = self.design_contract["crossSiteNavigation"]
-        hub = self.design_contract["portfolioSummary"]
-        destinations = {href: "showcase" for href in [hub["hubHref"], *hub["approvedHubUrls"]]}
+        policy = self.portfolio_contract
+        destinations = {href: "showcase" for href in policy["publishedShowcaseHrefs"]}
         destinations[policy["servicePreviewHref"]] = "service-preview"
-        hosts = {urlsplit(href).hostname for href in destinations}
-        links = []
+        hosts, links = {urlsplit(href).hostname for href in destinations}, []
         for anchor in doc.all("a"):
-            attrs = anchor.attrs
-            href = attrs.get("href", "")
+            attrs, href = anchor.attrs, anchor.attrs.get("href", "")
             if urlsplit(urljoin(self.route_url(path), href)).hostname not in hosts and "data-cross-site-cta" not in attrs:
                 continue
             links.append(attrs)
             self.check(f"{path} approved exact cross-site URL {href}", True, href in destinations)
             self.check(f"{path} correct cross-site CTA marker {href}", destinations.get(href), attrs.get("data-cross-site-cta"))
-            self.check(f"{path} native same-tab CTA without data transfer {href}", ["noreferrer", []], [attrs.get("rel"), [attr for attr in ["target", "ping", "download", "onclick"] if attr in attrs]])
+            if destinations.get(href) == "showcase":
+                self.check(f"{path} accessible native new-tab Showcase without data transfer {href}", [], showcase_anchor_errors(anchor, policy))
+            else:
+                self.check(f"{path} service preview preserves the official-site tab without data transfer {href}", ["_blank", "noopener noreferrer", []], [attrs.get("target"), attrs.get("rel"), [attr for attr in ["ping", "download", "onclick"] if attr in attrs]])
+                self.check(f"{path} service preview announces the new tab {href}", True, bool(re.search(r"新分頁|new tab", attrs.get("aria-label", ""), re.I)))
         if links:
-            self.check(f"{path} explains external same-tab behavior and browser return", True, policy["externalNote"] in doc.text())
+            self.check(f"{path} explains new-tab behavior and retained official-site state", True, policy["externalNote"] in doc.text())
 
     def portfolio_summary_scope(self, path, doc):
-        policy = self.design_contract["portfolioSummary"]
-        home_policy = self.design_contract["homeFeatured"]
-        is_portfolio = self.content_path(path) == "/portfolio"
+        policy, home_policy = self.portfolio_contract, self.design_contract["homeFeatured"]
         is_home = self.content_path(path) == "/modern" and path.rstrip("/") != "/modern"
-        summary_tags = [(element.attrs.get("data-showcase-id"), element.attrs["data-case-summary"])
-                        for element in doc.all() if "data-case-summary" in element.attrs]
-        expected = [(item, "true") for item in self.contract["brandOrder"]] if is_portfolio else []
-        self.check(f"{path} compact legacy cards scoped to Portfolio and reviewed order", expected, summary_tags)
+        self.check(f"{path} no duplicated Portfolio exhibition cards", [], [element.attrs["data-case-summary"] for element in doc.all() if "data-case-summary" in element.attrs])
         expected_home = home_policy["legacyFeaturedIds"] + home_policy["approvedFeaturedIds"]
         home_tags = [(element.attrs.get("data-showcase-id", element.attrs.get("data-featured-case-id")), element.attrs["data-home-case-summary"])
                      for element in doc.all() if "data-home-case-summary" in element.attrs]
-        self.check(f"{path} concise cards scoped to Home and reviewed order", [(item, "true") for item in expected_home] if is_home else [], home_tags)
+        self.check(f"{path} only reviewed concise Home summaries remain", [(item, "true") for item in expected_home] if is_home else [], home_tags)
         featured_ids = [element.attrs["data-featured-case-id"] for element in doc.all() if "data-featured-case-id" in element.attrs]
-        self.check(f"{path} no fabricated unapproved catalog entries", policy["approvedFeaturedIds"] if is_portfolio else home_policy["approvedFeaturedIds"] if is_home else [], featured_ids)
-        # Footer has a separate exact Modern-only Hub handoff; main-content
-        # Home/Portfolio allowlists and case claims remain unchanged.
-        modern = not any(route["path"] == path for route in self.presentation_routes)
-        footer_anchors = [anchor for footer in doc.all("footer") for anchor in footer.all("a")]
-        footer_labels = [" ".join(anchor.text().split()) for anchor in footer_anchors if anchor.attrs.get("href") == policy["hubHref"]]
-        self.check(f"{path} Showcase Footer handoff limited to approved Modern Footer", [self.design_contract["modernFooter"]["hubLabel"]] if modern and doc.all("footer") else [], footer_labels)
-        anchors = [(anchor.attrs.get("href"), anchor.text().strip()) for anchor in doc.all("a") if not modern or anchor not in footer_anchors]
-        hub_labels = [text for href, text in anchors if href == policy["hubHref"]]
-        self.check(f"{path} full Showcase handoff is explicitly labelled and scoped", [policy["hubLabel"]] if is_portfolio else [home_policy["hubLabel"]] if is_home else [], hub_labels)
-        if is_home:
-            self.check(f"{path} selective home case limit", True, len(expected_home) <= home_policy["maximumCases"])
-            sections = [element for element in doc.all("section") if element.attrs.get("id") == home_policy["sectionId"]]
-            self.check(f"{path} exactly one featured section", 1, len(sections))
-            if sections:
-                section = sections[0]
-                section_links = [(anchor.attrs.get("href", ""), anchor.text().strip()) for anchor in section.all("a")]
-                more = [urlsplit(urljoin(self.route_url(path), href)) for href, label in section_links if label == home_policy["moreLabel"]]
-                expected_more = self.base_path + self.presentation_href("/portfolio", path) + home_policy["portfolioHash"]
-                self.check(f"{path} same-style all-cases CTA within featured section", [expected_more], [url.path.rstrip("/") + "#" + url.fragment for url in more])
-                self.check(f"{path} Hub CTA inside featured section", [home_policy["hubLabel"]], [label for href, label in section_links if href == home_policy["hubHref"]])
-                self.check(f"{path} reviewed cards are within featured section", home_policy["legacyFeaturedIds"],
-                           [item.attrs["data-showcase-id"] for item in section.all("article") if "data-showcase-id" in item.attrs])
-            config = self.data["showcases"]
-            approved = {home_policy["hubHref"], *(entry["href"] for entry in config["websiteShowcases"] if entry["id"] in home_policy["legacyFeaturedIds"])}
-            hub = urlsplit(home_policy["hubHref"]).hostname
-            hub_destinations = [href for href, _ in anchors if href and urlsplit(urljoin(self.route_url(path), href)).hostname == hub]
-            self.check(f"{path} only reviewed Home Hub destinations", sorted(approved), sorted(set(hub_destinations)))
-        if is_portfolio:
-            approved = {policy["hubHref"], *policy["approvedHubUrls"]}
-            hub = urlsplit(policy["hubHref"]).hostname
-            hub_destinations = [href for href, _ in anchors if href and urlsplit(urljoin(self.route_url(path), href)).hostname == hub]
-            self.check(f"{path} no invented Showcase classifications or case paths", [], [href for href in hub_destinations if href not in approved])
-            self.check(f"{path} retains all reviewed Hub destinations", sorted(approved), sorted(set(hub_destinations)))
+        self.check(f"{path} no fabricated unapproved catalog entries", home_policy["approvedFeaturedIds"] if is_home else [], featured_ids)
+        identity = portfolio_compatibility_identity(path, policy)
+        promotion_errors = portfolio_promotion_errors(path, doc, policy, self.base)
+        self.check(f"{path} no navigation or CTA promotes retired local Portfolio routes", [], promotion_errors)
+        if identity:
+            self.check(f"{path} exact static compatibility gateway or redirect", [], portfolio_compatibility_errors(path, doc, policy))
+        if not is_home:
+            return
+        self.check(f"{path} selective Home case limit", True, len(expected_home) <= home_policy["maximumCases"])
+        sections = [element for element in doc.all("section") if element.attrs.get("id") == home_policy["sectionId"]]
+        self.check(f"{path} one featured Home section", 1, len(sections))
+        if not sections:
+            return
+        section = sections[0]
+        links = section.all("a")
+        self.check(f"{path} one unified Showcase Hub handoff in Home section", 1, len([anchor for anchor in links if anchor.attrs.get("href") == policy["hubHref"]]))
+        self.check(f"{path} reviewed Home cards stay selective and ordered", home_policy["legacyFeaturedIds"], [item.attrs["data-showcase-id"] for item in section.all("article") if "data-showcase-id" in item.attrs])
+        approved = {policy["hubHref"], *(entry["href"] for entry in self.data["showcases"]["websiteShowcases"] if entry["id"] in home_policy["legacyFeaturedIds"])}
+        self.check(f"{path} Home links only to verified Showcase destinations", [], [anchor.attrs.get("href") for anchor in links if anchor.attrs.get("href") not in approved])
 
     def solution_case_scope(self, path, doc):
-        policy = self.design_contract["solutionCases"]
+        policy = self.portfolio_contract
         is_solutions = self.content_path(path) == "/solutions"
-        groups = [element for element in doc.all() if "data-solution-case-group" in element.attrs]
+        groups = [element for element in doc.all() if "data-solution-showcase-links" in element.attrs]
         rows = [element for element in doc.all() if "data-solution-case-id" in element.attrs]
-        expected_groups = list(policy["groups"]) if is_solutions else []
-        expected_rows = [row for group in policy["groups"].values() for row in group] if is_solutions else []
-        self.check(f"{path} four case groups scoped to Solutions", expected_groups, [group.attrs["data-solution-case-group"] for group in groups])
-        self.check(f"{path} reviewed solution case identities and kinds", [(row["id"], row["kind"]) for row in expected_rows],
-                   [(row.attrs["data-solution-case-id"], row.attrs.get("data-solution-case-kind")) for row in rows])
+        expected_groups = list(policy["solutions"]) if is_solutions else []
+        self.check(f"{path} four lightweight Showcase handoffs scoped to Solutions", expected_groups, [group.attrs["data-solution-showcase-links"] for group in groups])
+        self.check(f"{path} related-work landmarks retain their exact scope", expected_groups, [element.attrs["data-solution-case-group"] for element in doc.all() if "data-solution-case-group" in element.attrs])
+        self.check(f"{path} no duplicate case cards or planned-project links", [], [row.attrs["data-solution-case-id"] for row in rows])
         if not is_solutions:
             return
-        config = self.data["showcases"]["websiteShowcases"]
         for group in groups:
-            group_id = group.attrs["data-solution-case-group"]
-            expected = policy["groups"].get(group_id, [])
-            self.check(f"{path} {group_id} representative heading", True, policy["heading"] in group.text())
-            group_rows = [element for element in group.all() if "data-solution-case-id" in element.attrs]
-            self.check(f"{path} {group_id} case group order", [row["id"] for row in expected], [row.attrs["data-solution-case-id"] for row in group_rows])
-            if all(entry["kind"] == "candidate" for entry in expected):
-                self.check(f"{path} {group_id} empty status", True, policy["emptyLabel"] in group.text())
-            for row, entry in zip(group_rows, expected):
-                links = [(anchor.attrs.get("href", ""), anchor.text().strip()) for anchor in row.all("a")]
-                if entry["kind"] == "candidate":
-                    self.check(f"{path} {group_id} {entry['id']} candidate status", True, policy["candidateLabel"] in row.text())
-                    self.check(f"{path} {group_id} {entry['id']} no candidate link", [], links)
-                else:
-                    source = next((item for item in config if item["id"] == entry["id"]), None)
-                    self.check(f"{path} {group_id} {entry['id']} original title and summary", True,
-                               bool(source) and source["title"] in row.text() and source["summary"] in row.text())
-                    detail = self.base_path + self.presentation_href("/portfolio/showcases/" + entry["id"], path)
-                    self.check(f"{path} {entry['id']} same-style detail", [detail], [href.rstrip("/") for href, label in links if label == policy["detailLabel"]])
-                    self.check(f"{path} {entry['id']} exact reviewed Hub URL", [entry["hubHref"]], [href for href, label in links if label == policy["hubLabel"]])
-                    self.check(f"{path} {entry['id']} only two approved links", 2, len(links))
+            group_id = group.attrs["data-solution-showcase-links"]
+            self.check(f"{path} {group_id} accurate handoff heading", True, "相關作品｜Related Showcase" in group.text())
+            self.check(f"{path} {group_id} exact source-verified Showcase destinations", policy["solutions"].get(group_id, []), [anchor.attrs.get("href") for anchor in group.all("a")])
+            self.check(f"{path} {group_id} handoff has no screenshots or duplicate exhibition articles", [0, 0], [len(group.all("img")), len(group.all("article"))])
             solutions = [element for element in doc.all("article") if element.attrs.get("id") == "solution-" + group_id]
-            self.check(f"{path} {group_id} retains detail anchor and case group", True,
-                       len(solutions) == 1 and group in solutions[0].all())
-            if solutions:
-                solution = solutions[0]
-                self.check(f"{path} {group_id} plan remains planned", True, "Planned／規劃中" in solution.text())
-                destinations = [urlsplit(urljoin(self.route_url(path), anchor.attrs.get("href", ""))) for anchor in solution.all("a")]
-                normalized = [url.path.rstrip("/") + ("#" + url.fragment if url.fragment else "") for url in destinations]
-                expected_destinations = [self.base_path + self.presentation_href("/services", path) + "#" + service for service in policy["serviceIds"][group_id]]
-                expected_destinations += [self.base_path + self.presentation_href("/portfolio/" + policy["technicalPlanSlugs"][group_id], path),
-                                          self.base_path + self.presentation_href("/modern", path) + "#contact"]
-                self.check(f"{path} {group_id} retains same-style services, technical plan and enquiry", [],
-                           [destination for destination in expected_destinations if destination not in normalized])
-        hub = urlsplit(self.design_contract["homeFeatured"]["hubHref"]).hostname
-        footer_hub_links = []
-        if not any(route["path"] == path for route in self.presentation_routes):
-            # Validate the complete Modern Footer before excluding its one root
-            # handoff from this independent Solutions-content legacy allowlist.
-            self.modern_footer_contract(path, doc)
-            footer_policy = self.design_contract["modernFooter"]
-            footer_hub_links = [anchor for footer in doc.all("footer") if footer.attrs.get("data-modern-footer") == footer_policy["marker"]
-                                for anchor in footer.all("a") if anchor.attrs.get("href") == footer_policy["hubHref"]]
-        hubs = [anchor.attrs["href"] for anchor in doc.all("a") if anchor not in footer_hub_links and anchor.attrs.get("href") and urlsplit(urljoin(self.route_url(path), anchor.attrs["href"])).hostname == hub]
-        self.check(f"{path} only reviewed legacy Hub destinations outside the separately validated Modern Footer", sorted(row["hubHref"] for row in expected_rows if row["kind"] == "legacy"), sorted(hubs))
+            self.check(f"{path} {group_id} keeps its proper solution anchor and handoff", True, len(solutions) == 1 and group in solutions[0].all())
+            if not solutions:
+                continue
+            destinations = [urlsplit(urljoin(self.route_url(path), anchor.attrs.get("href", ""))) for anchor in solutions[0].all("a")]
+            normalized = [url.path.rstrip("/") + ("#" + url.fragment if url.fragment else "") for url in destinations]
+            expected = [self.base_path + self.presentation_href("/services", path) + "#" + service for service in self.design_contract["solutionCases"]["serviceIds"][group_id]]
+            expected += [self.base_path + self.presentation_href("/modern", path) + "#contact"]
+            self.check(f"{path} {group_id} retains same-style service and enquiry links", [], [href for href in expected if href not in normalized])
 
     def uses_legacy_project_path(self, url):
         website_origins = {self.origin, ("https", "www.xplorekaleidoscope.com"), ("https", "xplorekaleidoscope.com"), ("https", "xk2022.github.io")}
@@ -628,7 +671,8 @@ import * as contactDraft from './src/lib/contact-inquiry.ts';
 import {quotationCatalog,quotationSources} from './src/config/quotation.ts';
 import {privacyPolicy,privacyDraftMarker} from './src/config/privacy.ts';
 import {ServiceRegistry} from './src/config/service-registry.ts';
-console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pagesDeployment,contact,inquiry,contactInquiry,contactDraftExports:Object.keys(contactDraft),quotationCatalog,quotationSources,privacyPolicy,privacyDraftMarker,ServiceRegistry}));
+import {portfolioCompatibilityEntries,showcaseHubHref,showcaseExternalNote,showcaseNavigationLabel} from './src/config/portfolio-compatibility.ts';
+console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pagesDeployment,contact,inquiry,contactInquiry,contactDraftExports:Object.keys(contactDraft),quotationCatalog,quotationSources,privacyPolicy,privacyDraftMarker,ServiceRegistry,portfolioCompatibilityEntries,showcaseHubHref,showcaseExternalNote,showcaseNavigationLabel}));
 """
         result = subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, capture_output=True, text=True)
         self.check("Native Node.js source import exits successfully", 0, result.returncode, result.stderr.strip())
@@ -651,11 +695,15 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / "src/components/sections/portfolio").rglob("*")) if path.suffix in {".ts", ".tsx", ".css"})
         sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / "src/components/design-collection").rglob("*")) if path.suffix in {".ts", ".tsx", ".css"})
         sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / "src/design-systems").rglob("*")) if path.suffix in {".ts", ".tsx", ".css"})
-        sources.extend(["src/config/navigation.ts", "src/components/layout/site-footer.tsx", "src/config/service-registry.ts"])
+        sources.extend(["src/config/navigation.ts", "src/components/layout/site-footer.tsx", "src/config/service-registry.ts", "src/config/portfolio-compatibility.ts", "scripts/fixtures/portfolio-showcase-contract.json"])
         sources.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / "src/components/sections/services").rglob("*")) if path.suffix in {".ts", ".tsx", ".css"})
         self.environment["sourceSha256"] = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in sources}
         config = self.data["showcases"]
         entries = config["websiteShowcases"]
+        self.check("PTF-001 independent exact legacy-to-published-Showcase map", self.portfolio_contract["entries"], self.data["portfolioCompatibilityEntries"])
+        self.check("PTF-001 exact unified Hub copy", [self.portfolio_contract["hubHref"], self.portfolio_contract["externalNote"], self.portfolio_contract["label"]], [self.data["showcaseHubHref"], self.data["showcaseExternalNote"], self.data["showcaseNavigationLabel"]])
+        for page in self.portfolio_contract["metadata"]:
+            self.check("PTF-001 independently reviewed migration metadata " + page["path"], page, next((entry for entry in self.data["seoPages"] if entry["path"] == page["path"]), None))
         self.check("OW-002 approved catalog remains empty until new publication authorization", self.design_contract["portfolioSummary"]["approvedFeaturedIds"],
                    [entry["caseId"] for entry in json.loads((ROOT / "src/config/content/featured-cases.json").read_text())["cases"]])
         self.check("OW-002 Showcase link approvals remain empty", [],
@@ -817,7 +865,7 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         content_path = self.content_path(path)
         config = self.data["showcases"]
         articles = [element for element in doc.all("article") if "data-showcase-id" in element.attrs]
-        expected_ids = self.contract["featuredIds"] if content_path == "/modern" else self.contract["brandOrder"] + self.contract["templateIds"]
+        expected_ids = self.contract["featuredIds"] if content_path == "/modern" else []
         # Featured cards retain the approved brand order, independently of the selection-list order.
         if content_path == "/modern":
             expected_ids = [item for item in self.contract["brandOrder"] if item in expected_ids]
@@ -849,28 +897,11 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
                 self.check(f"{path} {item_id} publisher attribution link", True, entry["attribution"]["href"] in hrefs)
                 self.check(f"{path} {item_id} publisher attribution text", True, entry["attribution"]["label"] in card.text())
             else:
-                detail = self.base_path + self.presentation_href("/portfolio/showcases/" + item_id, path)
-                self.check(f"{path} {item_id} internal detail link", True, detail in hrefs or detail + "/" in hrefs)
+                self.check(f"{path} {item_id} has only one exact Showcase link", [entry["href"]], hrefs)
                 if content_path == "/modern":
                     text = card.text()
-                    self.check(f"{path} {item_id} retains shared concise case copy and boundary", [],
-                               [value for value in [entry["title"], entry["category"], entry["summary"], entry["note"]] if value not in text])
-                    self.check(f"{path} {item_id} detailed highlights are not repeated in Home", [],
-                               [item.text().strip() for item in card.all("li") if item.text().strip() in entry["highlights"]])
-                if content_path == "/portfolio":
-                    policy = self.design_contract["portfolioSummary"]
-                    text = card.text()
-                    self.check(f"{path} {item_id} business labels and reviewed summary/limitation", [],
-                               [value for value in [policy["problemLabel"], policy["valueLabel"], entry["summary"], entry["note"]] if value not in text])
-                    self.check(f"{path} {item_id} supported source for business need", True,
-                               any(value and value in text for value in [entry.get("detail", {}).get("context"), entry.get("detail", {}).get("audience")]))
-                    card_links = [(anchor.attrs.get("href", ""), anchor.text().strip()) for anchor in card.all("a")]
-                    solution = self.base_path + self.presentation_href("/solutions", path)
-                    self.check(f"{path} {item_id} one same-style solution CTA", [solution],
-                               [href.removesuffix("/") for href, label in card_links if label == policy["solutionLabel"]])
-                    external_label = policy["campaignLabel"] if item_id == "campaign-website-design" else policy["legacyShowcaseLabel"]
-                    self.check(f"{path} {item_id} accurate public external CTA", [entry["href"]],
-                               [href for href, label in card_links if label == external_label])
+                    self.check(f"{path} {item_id} retains concise truthful copy and boundaries", [], [value for value in [entry["title"], entry["category"], entry["summary"], entry["note"]] if value not in text])
+                    self.check(f"{path} {item_id} detailed highlights are not repeated in Home", [], [item.text().strip() for item in card.all("li") if item.text().strip() in entry["highlights"]])
 
     def links_and_resources(self, path, doc):
         page_url = self.route_url(path)
@@ -1006,9 +1037,9 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
             mains = doc.all("main")
             sections = mains[0].all("section") if mains else []
             self.check("Modern retains exactly Hero, core services and design philosophy", ["home-title", "services-title", "about-title"], [section.attrs.get("aria-labelledby") for section in sections])
-            for alias, target in [("featured-websites", "/portfolio#website-cases"), ("solutions", "/solutions"), ("technologies", "/about#capabilities")]:
+            for alias, target in [("featured-websites", self.portfolio_contract["hubHref"]), ("solutions", "/solutions"), ("technologies", "/about#capabilities")]:
                 links = [a.attrs.get("href", "").replace("/#", "#").rstrip("/") for a in doc.all("a") if a.attrs.get("id") == alias]
-                self.check(f"Modern #{alias} links to the interior page", [self.base_path + target], links)
+                self.check(f"Modern #{alias} links to its approved destination", [target if alias == "featured-websites" else self.base_path + target], [href + "/" if alias == "featured-websites" and not href.endswith("/") else href for href in links])
             self.check("Modern has three core services in order", ["web", "system", "ai"], [element.attrs["data-core-service"] for element in doc.all() if "data-core-service" in element.attrs])
             plan_links = [anchor.attrs.get("href", "").replace("/#", "#") for anchor in doc.all("a") if anchor.attrs.get("id") == "service-plans"]
             self.check("Modern retains website-plan anchor and directs to Services", [self.base_path + "/services#service-plans"], plan_links)
@@ -1105,7 +1136,8 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
                     self.check(f"{path} {landmark} original Logo HTTP status", 200, response["status"])
                     self.check(f"{path} {landmark} original SVG byte hash", logo["sha256"], hashlib.sha256(response["body"]).hexdigest(), "Preserves asset geometry/colors; CSS rendering and effects require separate browser checks.")
             identity = self.design_identity(path)
-            if identity:
+            compatibility_identity = portfolio_compatibility_identity(path, self.portfolio_contract)
+            if identity and not (compatibility_identity and compatibility_identity["entry"]):
                 for anchor in self.design_contract["semanticAnchors"][identity["pageKey"]]:
                     self.check(f"{path} retains exactly one semantic #{anchor} anchor", 1, len([element for element in doc.all() if element.attrs.get("id") == anchor]))
             if path == self.design_contract["collectionRoute"]["path"]:
@@ -1121,19 +1153,13 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
                     if self.design_contract["styleStatus"].get(style_id) == "planned":
                         self.check(f"Gallery {style_id} has no fake button", 0, len(card.all("button")))
                         self.check(f"Gallery {style_id} states that it is planned", True, "規劃中" in card.text())
-            if content_path in {"/modern", "/portfolio"}:
+            if content_path == "/modern":
                 self.cards(path, doc)
             if content_path in {"/modern", "/services"}:
                 self.service_plans(path, doc)
             if content_path == "/portfolio":
                 ids = {element.attrs["id"] for element in doc.all() if "id" in element.attrs}
                 self.check("Portfolio retains all existing category anchors", [], [item for item in self.contract["portfolioAnchors"] if item not in ids])
-            if content_path in {"/portfolio/" + slug for slug in self.contract["technicalPlanSlugs"]}:
-                main = doc.all("main")
-                text = main[0].text() if main else ""
-                self.check(f"{path} technical plan remains Planned", True, "Planned／規劃中" in text)
-                self.check(f"{path} technical plan retains empty implementation/media", True, "尚無可驗證的系統畫面" in text and "尚未提供可核對的實作與測試證據。" in text)
-                self.check(f"{path} technical plan has no fabricated screenshot", 0, len(main[0].all("img")) if main else -1)
             if content_path in {"/about", "/solutions"}:
                 self.check(f"{path} revised visible operating-model copy", [], re.findall(r"一人全職|由一人|創辦人一人", doc.text()))
             if content_path == "/contact":
@@ -1192,6 +1218,10 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         expected.extend("disallow: " + self.base_path + page["path"] for page in self.data["seoPages"] if page["availability"] == "draft")
         self.check("Protected robots exact rules without Sitemap", sorted(expected), sorted(lines))
         if self.args.check_external:
+            for href in self.portfolio_contract["publishedShowcaseHrefs"]:
+                response = self.fetch(href)
+                self.check("PTF-001 source-verified Showcase destination HTTP status " + href, 200, response["status"], response.get("error", ""))
+                self.check("PTF-001 Showcase destination does not redirect away " + href, href, response["finalUrl"])
             for entry in self.data["showcases"]["websiteShowcases"]:
                 if entry.get("availability", "available") == "available":
                     response = self.fetch(entry["href"])

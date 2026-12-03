@@ -335,3 +335,7 @@ DC-006 [PR #44](https://github.com/xk2022/xk-website/pull/44) 已合併並部署
 ## SRV-001｜Modern Services（2026-12-03）
 
 [工程規格](srv001.md)／[實作與驗證](../reports/srv001-modern-services.md)：Modern 五個服務子頁與可操作蜂巢，沿用現有架構；以 PR 交付，不自行合併或部署。
+
+## PTF-001｜2026-12-03
+
+[Portfolio 與 Showcase 職責分離](ptf001.md)：官網保留服務與商業摘要，完整作品集中 Showcase；三套新分頁入口、55 路由相容、驗收與 PR 交付。不自動合併或部署。

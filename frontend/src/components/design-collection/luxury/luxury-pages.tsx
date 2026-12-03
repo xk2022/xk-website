@@ -1,11 +1,11 @@
 import "server-only";
 
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
-import { getDesignContent, getDesignProject, getHomeFeaturedCases, getPortfolioAdditionalCases, getSolutionCaseRelations } from "@/lib/design-collection/content";
-import { crossSiteLinkProps } from "@/lib/design-collection/cross-site-navigation";
-import { luxuryDetailHref, luxuryHref, luxuryPageHref } from "./luxury-links";
+import { getDesignContent, getHomeFeaturedCases, getSolutionCaseRelations } from "@/lib/design-collection/content";
+import { crossSiteLinkProps, showcaseRootHref } from "@/lib/design-collection/cross-site-navigation";
+import { luxuryHref, luxuryPageHref } from "./luxury-links";
 import { LuxuryBadge, LuxuryDisclosure, LuxuryHero, LuxuryLink, LuxurySection } from "./luxury-ui";
-import { LuxuryChapterLinks, LuxuryCooperation, LuxuryFeaturedCaseWork, LuxuryInquiry, LuxuryServiceLinks, LuxuryServicePlans, LuxuryTechnicalCard, LuxuryTextList, LuxuryWebsiteWork } from "./luxury-content-shared";
+import { LuxuryChapterLinks, LuxuryCooperation, LuxuryFeaturedCaseWork, LuxuryInquiry, LuxuryServiceLinks, LuxuryServicePlans, LuxuryTextList, LuxuryWebsiteWork } from "./luxury-content-shared";
 
 export { LuxuryTechnicalProject, LuxuryBrandShowcase } from "./luxury-content-details";
 
@@ -18,7 +18,8 @@ export function LuxuryHome() {
         <LuxuryInquiry describedBy="home-inquiry-note" />
       </div>
       <p id="home-inquiry-note" className="lx-note">{contact.action.description}</p>
-      <LuxuryChapterLinks items={[{ href: "/modern#services", label: "探索我們的服務" }, { href: "/portfolio", label: websiteCopy.home.featuredWebsites.heroLink }]} />
+      <LuxuryChapterLinks items={[{ href: "/modern#services", label: "探索我們的服務" }]} />
+      <LuxuryLink {...crossSiteLinkProps(showcaseRootHref)} aria-label="作品展示中心｜Showcase（外站，新分頁）">作品展示中心｜Showcase</LuxuryLink>
       <p className="lx-note">{home.hero.portfolioNote}</p>
       <p lang="en">{site.tagline}</p>
       <p lang="en">{site.slogan}</p>
@@ -38,7 +39,7 @@ export function LuxuryHome() {
         <p lang="en">{service.id} · {service.englishName}</p>
         <h3>{service.name}</h3>
         <p>{service.description}</p>
-        <LuxuryDisclosure title={`${service.name}：需求與{websiteCopy.home.services.labels.deliverables}`}>
+        <LuxuryDisclosure title={`${service.name}：需求與${websiteCopy.home.services.labels.deliverables}`}>
           <dl className="lx-definition">
             <div>
               <dt>{websiteCopy.home.services.labels.need}</dt>
@@ -68,8 +69,7 @@ export function LuxuryHome() {
         {additional.map((entry) => <LuxuryFeaturedCaseWork key={entry.caseId} entry={entry} homeSummary />)}
       </div>
       <div className="lx-actions">
-        <LuxuryLink href={luxuryPageHref("portfolio", "website-cases")}>{websiteCopy.home.featuredWebsites.more}</LuxuryLink>
-        <LuxuryLink {...crossSiteLinkProps(websiteCopy.portfolio.crossSite.hubHref)}>{websiteCopy.home.featuredWebsites.hubLink}</LuxuryLink>
+        <LuxuryLink {...crossSiteLinkProps(showcaseRootHref)} aria-label="作品展示中心｜Showcase（外站，新分頁）">作品展示中心｜Showcase</LuxuryLink>
       </div>
       <p className="lx-note">{websiteCopy.portfolio.crossSite.externalNote}</p>
     </LuxurySection>
@@ -230,8 +230,7 @@ export function LuxuryServices() {
         <h3 id="one-page-website-title">{page.websiteGuide.title}</h3>
         <p>{page.websiteGuide.description}</p>
         <div className="lx-actions">
-          <LuxuryLink href={luxuryHref(page.websiteGuide.samplesLink.href)} variant="button">{page.websiteGuide.samplesLink.label}</LuxuryLink>
-          <LuxuryLink href={luxuryHref(page.websiteGuide.showcasesLink.href)}>{page.websiteGuide.showcasesLink.label}</LuxuryLink>
+          <LuxuryLink {...crossSiteLinkProps(showcaseRootHref)} aria-label="作品展示中心｜Showcase（外站，新分頁）">作品展示中心｜Showcase</LuxuryLink>
         </div>
       </aside>}
     </LuxurySection>)}
@@ -258,7 +257,7 @@ export function LuxuryServices() {
 }
 
 export function LuxurySolutions() {
-  const { solutions, services, portfolio, site } = getDesignContent();
+  const { solutions, services, site } = getDesignContent();
   const { page, definitions } = solutions;
   return <div className="lx-pages">
     <LuxuryHero id="solutions-hero" title={page.hero.title} description={page.hero.description} eyebrow={page.hero.englishTitle}>
@@ -288,11 +287,9 @@ export function LuxurySolutions() {
     </LuxurySection>
     <LuxurySection id="solution-details" title={page.details.title} description={page.details.description} eyebrow="FROM CONTEXT TO IMPLEMENTATION">
       <div className="lx-stack">{definitions.map((solution) => {
-        const reference = solutions.showcases.find(({ solutionId }) => solutionId === solution.id);
-        const project = reference && getDesignProject(reference.slug);
-        if (!reference || !project) throw new Error(`Missing Luxury related technical plan: ${solution.id}`);
-        const caseRelations = getSolutionCaseRelations(solution.id);
-        const caseCopy = websiteCopy.solutions.caseRelations;
+        const caseRelations = getSolutionCaseRelations(solution.id)
+          .filter((entry) => entry.kind !== "candidate" && entry.showcaseUrl)
+          .filter((entry, index, entries) => entries.findIndex((item) => item.showcaseUrl === entry.showcaseUrl) === index);
         return <article key={solution.id} id={solution.anchor} aria-labelledby={`${solution.anchor}-title`} className="lx-story lx-stack" data-solution-status={solution.status}>
           <p lang="en">{solution.englishTitle}</p>
           <h3 id={`${solution.anchor}-title`}>{solution.title}</h3>
@@ -321,32 +318,14 @@ export function LuxurySolutions() {
               <LuxuryServiceLinks ids={solution.serviceIds} />
             </div>
           </LuxuryDisclosure>
-          {solution.id === "digital-presence" && <div className="lx-note">
-            <h4>品牌網站展示</h4>
-            <div className="lx-actions">
-              <LuxuryLink href={luxuryPageHref("portfolio", "website-cases")}>查看展示案例</LuxuryLink>
-              <LuxuryLink href={luxuryPageHref("portfolio", "website-samples")}>瀏覽網站範例</LuxuryLink>
-            </div>
-          </div>}
-          <div className="lx-note lx-stack">
-            <h4>{solution.id === "digital-presence" ? "延伸技術規劃" : "相關展示規劃"}</h4>
-            <p>{reference.note}</p>
-            <LuxuryBadge>{portfolio.page.statusLabels[project.status]}</LuxuryBadge>
-            <LuxuryLink href={luxuryDetailHref("technical-project", project.slug)}>{project.title}</LuxuryLink>
-          </div>
-          <section className="lx-stack" data-solution-case-group={solution.id} aria-labelledby={`${solution.anchor}-cases-title`}>
-            <h4 id={`${solution.anchor}-cases-title`}>{caseCopy.title}</h4>
-            {!caseRelations.some((entry) => entry.kind !== "candidate") && <p className="lx-note">{caseCopy.pending}</p>}
-            {caseRelations.length > 0 && <ul className="lx-stack">{caseRelations.map((entry) => <li key={entry.caseId} className="lx-stack" data-solution-case-id={entry.caseId} data-solution-case-kind={entry.kind}>
-              <h5>{entry.title}</h5>
-              <LuxuryBadge>{entry.statusLabel}</LuxuryBadge>
-              <p>{entry.summary}</p>
-              {entry.kind !== "candidate" && (entry.detailSlug || entry.showcaseUrl) && <div className="lx-actions">
-                {entry.detailSlug && <LuxuryLink href={luxuryDetailHref("brand-showcase", entry.detailSlug)} aria-label={`${caseCopy.detail}：${entry.title}`}>{caseCopy.detail}</LuxuryLink>}
-                {entry.showcaseUrl && <LuxuryLink {...crossSiteLinkProps(entry.showcaseUrl)} aria-label={`${caseCopy.hub}：${entry.title}（${websiteCopy.portfolio.crossSite.externalLabel}）`}>{caseCopy.hub}</LuxuryLink>}
-              </div>}
-              {entry.kind !== "candidate" && entry.showcaseUrl && <p className="lx-note">{websiteCopy.portfolio.crossSite.externalNote}</p>}
-            </li>)}</ul>}
+          <section className="lx-stack" data-solution-case-group={solution.id} data-solution-showcase-links={solution.id} aria-labelledby={`${solution.anchor}-cases-title`}>
+            <h4 id={`${solution.anchor}-cases-title`}>相關作品｜Related Showcase</h4>
+            <p className="lx-note">完整作品介紹與互動展示統一於作品展示中心維護。</p>
+            {caseRelations.length > 0 ? <ul className="lx-stack">{caseRelations.map((entry) => <li key={entry.caseId}>
+              {entry.showcaseUrl && <LuxuryLink {...crossSiteLinkProps(entry.showcaseUrl)} aria-label={`查看作品：${entry.title}（外站，新分頁）`}>{entry.title}</LuxuryLink>}
+              <p className="lx-note">{entry.statusLabel}</p>
+            </li>)}</ul> : <LuxuryLink {...crossSiteLinkProps(showcaseRootHref)} aria-label="作品展示中心｜Showcase（外站，新分頁）">作品展示中心｜Showcase</LuxuryLink>}
+            <p className="lx-note">{websiteCopy.portfolio.crossSite.externalNote}</p>
           </section>
           <LuxuryLink href={luxuryHref(solution.cta.href)} aria-label={`${solution.cta.label}：${solution.title}`}>{solution.cta.label}</LuxuryLink>
         </article>;
@@ -407,87 +386,6 @@ export function LuxurySolutions() {
       </div>
     </LuxurySection>
     <LuxurySection id="solutions-next-step" title={page.cta.title} description={page.cta.description}>
-      <div className="lx-contact-panel lx-actions">
-        <LuxuryLink href={luxuryHref(page.cta.primaryCta.href)} variant="button">{page.cta.primaryCta.label}</LuxuryLink>
-        <LuxuryLink href={luxuryHref(page.cta.secondaryCta.href)}>{page.cta.secondaryCta.label}</LuxuryLink>
-        <LuxuryInquiry />
-      </div>
-    </LuxurySection>
-  </div>;
-}
-
-export function LuxuryPortfolio() {
-  const { portfolio, site } = getDesignContent();
-  const { page } = portfolio;
-  const copy = websiteCopy.portfolio.caseSummary;
-  const brands = portfolio.websiteShowcases.filter((showcase) => showcase.kind === "brand-demo");
-  const templates = portfolio.websiteShowcases.filter((showcase) => showcase.kind === "template");
-  const additionalCases = getPortfolioAdditionalCases();
-  return <div className="lx-pages">
-    <LuxuryHero id="portfolio-hero" title={page.hero.title} description={page.hero.description} eyebrow={page.hero.englishTitle}>
-      <p lang="en">{site.tagline}</p>
-      <p lang="en">{site.slogan}</p>
-      <div className="lx-actions">
-        <LuxuryLink href={luxuryHref(page.hero.primaryCta.href)} variant="button">{page.hero.primaryCta.label}</LuxuryLink>
-        <LuxuryLink href={luxuryHref(page.hero.secondaryCta.href)}>{page.hero.secondaryCta.label}</LuxuryLink>
-      </div>
-    </LuxuryHero>
-    <LuxurySection id="portfolio-introduction" title={page.introduction.title} description={page.introduction.description} eyebrow="ABOUT THE PORTFOLIO">
-      <LuxuryChapterLinks label={copy.chapterLabel} items={[{ href: "#website-cases", label: websiteCopy.portfolio.websiteCases.title }, { href: "#website-samples", label: "第三方模板範例" }, { href: "#portfolio-projects", label: "技術展示規劃" }]} />
-      <p className="lx-note">{copy.legacyIntro}</p>
-      <div className="lx-actions"><LuxuryLink {...crossSiteLinkProps(websiteCopy.portfolio.crossSite.hubHref)} variant="button">{copy.hubLink}</LuxuryLink></div>
-      <p className="lx-note">{websiteCopy.portfolio.crossSite.externalNote}</p>
-    </LuxurySection>
-    <LuxurySection id="website-cases" title={websiteCopy.portfolio.websiteCases.title} eyebrow={websiteCopy.portfolio.websiteCases.eyebrow} description={websiteCopy.portfolio.websiteCases.description}>
-      <div className="lx-stack">
-        {brands.map((showcase) => <LuxuryWebsiteWork key={showcase.id} showcase={showcase} caseSummary />)}
-        {additionalCases.map((entry) => <LuxuryFeaturedCaseWork key={entry.caseId} entry={entry} />)}
-      </div>
-    </LuxurySection>
-    <LuxurySection id="website-samples" title={websiteCopy.portfolio.websiteSamples.title} eyebrow={websiteCopy.portfolio.websiteSamples.eyebrow} description={websiteCopy.portfolio.websiteSamples.description}>
-      <ul className="lx-list" aria-label="模板可用狀態">{templates.map((showcase) => <li key={showcase.id}>{showcase.title}：{portfolio.stateLabels[showcase.availability ?? "available"]}</li>)}</ul>
-      <LuxuryDisclosure title={`查看 ${templates.length} 個第三方模板範例`}>
-        <div className="lx-stack">{templates.map((showcase) => <LuxuryWebsiteWork key={showcase.id} showcase={showcase} />)}</div>
-      </LuxuryDisclosure>
-    </LuxurySection>
-    <LuxurySection id="portfolio-projects" title={page.projects.title} description={page.projects.description} eyebrow="PROJECT PLANS">
-      <ul className="lx-list" aria-label="技術展示規劃狀態">{portfolio.projects.map((project) => <li key={project.slug}>
-        <span lang="en">{project.title}</span>：{page.statusLabels[project.status]}</li>)}</ul>
-      <LuxuryDisclosure title={`查看 ${portfolio.projects.length} 個技術展示規劃（Planned）`}>
-        <div className="lx-stack">{portfolio.projects.map((project) => <LuxuryTechnicalCard key={project.slug} project={project} />)}</div>
-      </LuxuryDisclosure>
-    </LuxurySection>
-    <LuxurySection id="portfolio-technology" title={page.technology.title} description={page.technology.description} eyebrow="TECHNOLOGY DIRECTIONS">
-      <LuxuryDisclosure title="展開規劃技術與實作界線">
-        <div className="lx-stack">{portfolio.projects.map((project) => <article key={project.slug} className="lx-story lx-stack">
-          <h3 lang="en">{project.category}</h3>
-          <p lang="en">{project.title}</p>
-          <dl className="lx-definition">
-            <div>
-              <dt>規劃中技術</dt>
-              <dd>
-                <LuxuryTextList items={project.plannedTechnologies} />
-              </dd>
-            </div>
-            <div>
-              <dt>已實作技術</dt>
-              <dd>{project.implementedTechnologies.length ? <LuxuryTextList items={project.implementedTechnologies} /> : page.detail.emptyImplementation}</dd>
-            </div>{project.futureTechnologies.length > 0 && <div>
-              <dt>{page.detail.futureLabel}</dt>
-              <dd>
-                <LuxuryTextList items={project.futureTechnologies} />
-              </dd>
-            </div>}</dl>
-        </article>)}</div>
-      </LuxuryDisclosure>
-    </LuxurySection>
-    <LuxurySection id="portfolio-transparency" title={page.transparency.title} description={page.transparency.description} eyebrow="STATUS AND EVIDENCE">
-      <div className="lx-grid">{page.transparency.principles.map((principle) => <article key={principle.title} className="lx-story">
-        <h3>{principle.title}</h3>
-        <p>{principle.description}</p>
-      </article>)}</div>
-    </LuxurySection>
-    <LuxurySection id="portfolio-next-step" title={page.cta.title} description={page.cta.description}>
       <div className="lx-contact-panel lx-actions">
         <LuxuryLink href={luxuryHref(page.cta.primaryCta.href)} variant="button">{page.cta.primaryCta.label}</LuxuryLink>
         <LuxuryLink href={luxuryHref(page.cta.secondaryCta.href)}>{page.cta.secondaryCta.label}</LuxuryLink>

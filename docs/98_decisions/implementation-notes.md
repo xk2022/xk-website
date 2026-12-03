@@ -545,3 +545,7 @@ DC-006 PR #44 已經使用者另次授權合併為 `ee4b4709a9f8daa755e2595a46c1
 ## 2026-12-03｜SRV-001-FINAL 整合發布
 
 Owner 已授權 PR #66 整合 PR #65 核准的 Modern 雙語三欄 Footer，完成網路與 axe 限定問題、完整 CI 後合併部署；舊 SRV-001 不發布階段保留為歷史。PR #65 的有效內容只有 Footer 一檔，失敗為 Pages 舊摘要契約不接受全站 Footer 的 Hub 入口。新契約將 Footer 的合法外站／核准原始 Email 限定於明確 scope，Home／Portfolio 原要求及其他套系保護不放寬；未發布 Privacy 隱藏，不改正式法律／SEO／資料狀態。原 FAIL／incomplete 不回寫，fresh 驗收與真正公開版本依[本輪規格](../task/srv001-final.md)、[報告](../reports/srv001-final.md)及 PR 的實際事件分列。
+
+## PTF-001｜2026-12-03
+
+以 `main@80afa4dc0815f08b75bcd32db76d9e2ffef65331` 進行 Portfolio／Showcase 職責分離。當次指示將官網出站改新分頁，優先於 OW-006 舊同頁規則；Hub 固定返回與法律／SEO 保護不變。舊 30 Portfolio URL 保留，27 子頁只做同源靜態轉址至三個精簡 Gateway，不能宣稱 HTTP 301。精確公開目的地、無對應作品的 Hub fallback、外部 CI 限制及實際驗收見 [規格](../task/ptf001.md)／[報告](../reports/ptf001-portfolio-showcase.md)。來源 Repo 唯讀，不 Merge／Deploy。

@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import type { DesignNavigationLink } from "@/lib/design-collection/navigation";
 
-export type HeritageNavigationItem = Readonly<{ href: string; label: string; current: boolean }>;
+export type HeritageNavigationItem = DesignNavigationLink & Readonly<{ current: boolean }>;
 
 const inStyleSwitcher = (target: EventTarget | null) => target instanceof Element && Boolean(target.closest("[data-design-switcher]"));
 
@@ -52,13 +53,13 @@ export function HeritageNavigation({ items }: { items: readonly HeritageNavigati
     <div className="htg-navigation">
       <div className="htg-container">
         <nav className="htg-desktop-navigation" aria-label="Heritage 主要導覽">
-          <ul>{items.map(({ href, label, current }) => <li key={href}><Link href={href} aria-current={current ? "page" : undefined}>{label}</Link></li>)}</ul>
+          <ul>{items.map(({ href, label, current, linkProps }) => <li key={href}><Link {...linkProps} href={href} aria-current={current ? "page" : undefined}>{label}</Link></li>)}</ul>
         </nav>
         <details ref={disclosureRef} className="htg-mobile-navigation" onBlurCapture={(event) => {
           if ((!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) && !inStyleSwitcher(event.relatedTarget)) event.currentTarget.open = false;
         }}>
           <summary ref={summaryRef}>網站導覽<span className="htg-navigation-hint">展開／收合目錄</span></summary>
-          <nav aria-label="Heritage 手機導覽"><ul>{items.map(({ href, label, current }) => <li key={href}><Link href={href} aria-current={current ? "page" : undefined} onClick={() => { if (disclosureRef.current) disclosureRef.current.open = false; }}>{label}</Link></li>)}</ul></nav>
+          <nav aria-label="Heritage 手機導覽"><ul>{items.map(({ href, label, current, linkProps }) => <li key={href}><Link {...linkProps} href={href} aria-current={current ? "page" : undefined} onClick={() => { if (linkProps?.target !== "_blank" && disclosureRef.current) disclosureRef.current.open = false; }}>{label}</Link></li>)}</ul></nav>
         </details>
       </div>
     </div>

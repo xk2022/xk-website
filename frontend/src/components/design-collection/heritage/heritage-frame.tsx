@@ -5,6 +5,7 @@ import Link from "next/link";
 import { heritageThemeStyle } from "@/design-systems/heritage";
 import { getDesignContent } from "@/lib/design-collection/content";
 import { getDesignDirectoryGroups, getDesignHeaderItems, getDesignNavigationModel, navigationCopy } from "@/lib/design-collection/navigation-model";
+import { showcaseExternalNote } from "@/config/portfolio-compatibility";
 import type { DesignContentPageKey } from "@/lib/design-collection/types";
 
 import { HeritageNavigation } from "./heritage-navigation";
@@ -36,8 +37,8 @@ export function HeritageFrame({ children, pageKey }: Readonly<{ children: ReactN
       <footer className="htg-footer">
         <div className="htg-container">
           <div className="htg-footer-introduction"><Link href={homeHref} className="htg-footer-brand" aria-label={`${site.name} Heritage 首頁`}><Image src="/brand/source/xk-logo-white.svg" width={620} height={410} alt={site.name} unoptimized loading="lazy" className="htg-footer-logo" /></Link><div><p lang="en" className="htg-footer-slogan">{site.slogan}</p><p>同一份 XK 品牌、服務與作品資料，以 Heritage 編輯式版面呈現。</p></div></div>
-          <div className="htg-footer-directories">{directories.map(({ id, title, entries }) => <nav key={id} aria-labelledby={`heritage-directory-${id}`}><h2 id={`heritage-directory-${id}`}>{title}</h2><ul>{entries.map(({ href, label }) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul></nav>)}</div>
-          <div className="htg-footer-end"><p lang="en">© {new Date().getFullYear()} {site.name}. All rights reserved.</p><Link href="/" className="htg-footer-gateway">{navigationCopy.gateway}</Link><p>{navigationCopy.privacyPending}</p></div>
+          <div className="htg-footer-directories">{directories.map(({ id, title, entries }) => <nav key={id} aria-labelledby={`heritage-directory-${id}`}><h2 id={`heritage-directory-${id}`}>{title}</h2><ul>{entries.map(({ href, label, linkProps }) => <li key={href}><Link {...linkProps} href={href}>{label}</Link></li>)}</ul></nav>)}</div>
+          <p>{showcaseExternalNote}</p><div className="htg-footer-end"><p lang="en">© {new Date().getFullYear()} {site.name}. All rights reserved.</p><Link href="/" className="htg-footer-gateway">{navigationCopy.gateway}</Link><p>{navigationCopy.privacyPending}</p></div>
         </div>
       </footer>
       <div id="heritage-portal-root" className="htg-portal-root" data-design-portal-container="heritage" />

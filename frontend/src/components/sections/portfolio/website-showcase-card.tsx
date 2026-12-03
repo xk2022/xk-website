@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { presentationLabels, showcaseDetailPath, showcaseStateLabels, type WebsiteShowcase } from "@/config/website-showcases";
+import { presentationLabels, showcaseStateLabels, type WebsiteShowcase } from "@/config/website-showcases";
 import websiteCopy from "@/config/content/website-copy.json" with { type: "json" };
 import { crossSiteLinkProps } from "@/lib/design-collection/cross-site-navigation";
 
@@ -17,7 +17,6 @@ type WebsiteShowcaseCardProps = {
 
 export function WebsiteShowcaseCard({ showcase, headingLevel = "h3", summaryMode = false, homeSummary = false }: WebsiteShowcaseCardProps) {
   const state = showcase.availability ?? "available";
-  const hasDetail = showcase.kind === "brand-demo" && state === "available" && showcase.detail;
   const labels = websiteCopy.portfolio.caseSummary;
 
   return (
@@ -71,18 +70,13 @@ export function WebsiteShowcaseCard({ showcase, headingLevel = "h3", summaryMode
               <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
             </a>
           )}
-          {hasDetail && <Button asChild className="w-full">
-            <Link href={showcaseDetailPath(showcase.id)} aria-label={`查看作品介紹：${showcase.title}`}>
-              查看作品介紹<ArrowUpRight aria-hidden="true" />
-            </Link>
-          </Button>}
           {summaryMode && <Button asChild variant="outline" className="w-full">
             <Link href="/solutions">{labels.solution}<ArrowUpRight aria-hidden="true" /></Link>
           </Button>}
           {showcase.href ? <Button asChild variant="outline" className="w-full">
             <a
               {...(showcase.kind === "brand-demo" ? crossSiteLinkProps(showcase.href) : { href: showcase.href, target: "_blank", rel: "noopener noreferrer" })}
-              aria-label={`${summaryMode ? (showcase.presentation === "service-preview" ? labels.servicePreview : labels.showcase) : "開啟展示網站"}：${showcase.title}（${showcase.kind === "brand-demo" ? websiteCopy.portfolio.crossSite.externalLabel : "另開分頁"}）`}
+              aria-label={`${summaryMode ? (showcase.presentation === "service-preview" ? labels.servicePreview : labels.showcase) : "開啟展示網站"}：${showcase.title}（${showcase.kind === "brand-demo" ? "外站，新分頁" : "另開分頁"}）`}
             >
               {summaryMode ? (showcase.presentation === "service-preview" ? labels.servicePreview : labels.showcase) : "開啟展示網站"}<ArrowUpRight aria-hidden="true" />
             </a>

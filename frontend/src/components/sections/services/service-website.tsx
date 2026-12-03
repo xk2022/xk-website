@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
@@ -7,6 +6,7 @@ import { ServiceDetail } from "@/components/sections/services/service-detail";
 import { ServicePlans } from "@/components/sections/service-plans";
 import { Button } from "@/components/ui/button";
 import { serviceCategories, servicesPage } from "@/config/services";
+import { showcaseLinkProps } from "@/config/portfolio-compatibility";
 
 export function ServiceWebsite() {
   const { websiteGuide } = servicesPage;
@@ -26,10 +26,7 @@ export function ServiceWebsite() {
             </div>
             <div className="flex min-w-0 shrink-0 flex-wrap gap-3">
               <Button asChild>
-                <Link href={websiteGuide.samplesLink.href}>{`${websiteGuide.samplesLink.label} `}<ArrowRight aria-hidden="true" /></Link>
-              </Button>
-              <Button asChild variant="outline">
-                <Link href={websiteGuide.showcasesLink.href}>{`${websiteGuide.showcasesLink.label} `}<ArrowRight aria-hidden="true" /></Link>
+                <a {...showcaseLinkProps()} aria-label="作品展示中心｜Showcase（另開新分頁）">作品展示中心｜Showcase<ArrowRight aria-hidden="true" /></a>
               </Button>
             </div>
           </aside>

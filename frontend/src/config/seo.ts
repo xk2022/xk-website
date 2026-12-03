@@ -52,30 +52,30 @@ const modernSeoPages = [
   },
   {
     path: "/portfolio",
-    title: "作品展示 | Xplore Kaleidoscope",
+    title: "作品展示中心 | Xplore Kaleidoscope",
     description:
-      "瀏覽 XK 的品牌網站展示、一頁式網站範例與技術展示規劃，探索餐飲、禮贈及工業情境的網站內容與介面風格。",
+      "完整作品與互動展示統一由 XK Showcase Hub 提供。本頁保留舊 Portfolio 網址，開啟新分頁瀏覽展示中心，原官網操作狀態會保留。",
     availability: "public",
   },
   {
     path: "/portfolio/corporate-website",
-    title: "XK Corporate Website Showcase | XK 技術作品集",
+    title: "XK Corporate Website Showcase｜作品入口相容導流 | Xplore Kaleidoscope",
     description:
-      "XK Corporate Website Showcase 自製展示規劃，目前為 Planned；探索企業網站的品牌資訊、響應式版面與可維護前端方向，尚未提供完整案例系統的實作與部署證據。",
+      "此舊 Portfolio 網址已整合至作品展示中心入口。原技術專案仍為規劃，不宣稱已完成；繼續前往官網導流頁，再另開分頁瀏覽 Showcase 總覽。",
     availability: "public",
   },
   {
     path: "/portfolio/enterprise-management",
-    title: "XK Enterprise Management System | XK 技術作品集",
+    title: "XK Enterprise Management System｜作品入口相容導流 | Xplore Kaleidoscope",
     description:
-      "XK Enterprise Management System 自製展示規劃，目前為 Planned；了解 Java 管理系統的流程、資料與權限規劃，模組範圍仍待確認，尚未提供實作完成證據。",
+      "此舊 Portfolio 網址已整合至作品展示中心入口。原技術專案仍為規劃，不宣稱已完成；繼續前往官網導流頁，再另開分頁瀏覽 Showcase 總覽。",
     availability: "public",
   },
   {
     path: "/portfolio/integration-hub",
-    title: "XK Enterprise Integration Hub | XK 技術作品集",
+    title: "XK Enterprise Integration Hub｜作品入口相容導流 | Xplore Kaleidoscope",
     description:
-      "XK Enterprise Integration Hub 自製展示規劃，目前為 Planned；探索模擬系統之間的 API 與資料交換方向，AI 與 n8n 屬後續規劃，尚未提供實作完成證據。",
+      "此舊 Portfolio 網址已整合至作品展示中心入口。原技術專案仍為規劃，不宣稱已完成；繼續前往官網導流頁，再另開分頁瀏覽 Showcase 總覽。",
     availability: "public",
   },
   {

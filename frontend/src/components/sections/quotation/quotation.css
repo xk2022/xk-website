@@ -78,6 +78,8 @@
   body:has([data-quotation-page="true"]) .quotation-preview-outer { width: 210mm !important; max-width: 210mm !important; margin: 0 !important; padding: 0 !important; }
   body:has([data-quotation-page="true"]) .quotation-screen-only { display: none !important; }
   body:has([data-quotation-page="true"]) .quotation-preview-container { width: 210mm; max-width: 210mm; margin: 0; padding: 0; }
-  body:has([data-quotation-page="true"]) .quotation-paper { width: 100%; min-height: 296mm; border: 0; box-shadow: none; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  /* Leave room for the longest permitted names and all 17 applicable addons.
+     Keep type sizes/content intact; screen preview spacing is unchanged. */
+  body:has([data-quotation-page="true"]) .quotation-paper { width: 100%; min-height: 296mm; padding-block: 2.5cqw; border: 0; box-shadow: none; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   body:has([data-quotation-page="true"]) .quotation-qr { width: 24mm; height: 24mm; }
 }
