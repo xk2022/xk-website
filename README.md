@@ -17,7 +17,7 @@ Xplore Kaleidoscope 的自有企業形象官網，介紹網站建置、Java 企�
 | 核心用途 | 公司與服務資訊、合作流程、展示瀏覽、需求整理與參考試算 |
 | 正式網址／部署 | `https://www.xplorekaleidoscope.com/`；自有 GitHub Actions → GitHub Pages，網域根路徑 |
 | 維護狀態 | 持續維護；驗收缺口見下方報告 |
-| 最後更新 | 2026-11-27 |
+| 最後更新 | 2026-12-03 |
 
 分類及資訊結構依公司 [README 範本](https://github.com/xk2022/xplore-kaleidoscope/blob/76252e621ecb5c508494b49d4cd1eabd340b7e81/06_engineering/website-project-readme-template.md)與[網站分類規範](https://github.com/xk2022/xplore-kaleidoscope/blob/76252e621ecb5c508494b49d4cd1eabd340b7e81/06_engineering/website-repository-naming.md)。保留既有 repo 名稱；網站分類不觸發改名或 DNS 變更。
 
@@ -32,9 +32,17 @@ Xplore Kaleidoscope 的自有企業形象官網，介紹網站建置、Java 企�
 | 方案參考試算 | `/quotation/`：選項與費用狀態、標準 A4 摘要、固定 QR 及 Email 詢價草稿 |
 | Design Collection | `/design-collection/`：Modern、Heritage、Luxury 三種呈現，共用內容與互動核心 |
 
-既有正式網站已有三系列各 16 頁＋Gallery，共 49 個公開 URL。Design Collection 是官網內的呈現系列，並非不同服務等級或另一個公司。本站的正式 www／Pages 部署與作品集的 XK Showcase Hub 分開管理；不把此 repo 改成中央展示平台，也不填入未確認的展示 slug 或網域。
+本版程式碼包含三系列各 16 頁、Gallery、獨立品牌入口及五個 Modern 專用服務子頁，驗證清冊合計 55 頁；實際公開版本以 PR 合併及部署紀錄為準。Design Collection 是官網內的呈現系列，並非不同服務等級或另一個公司。本站的正式 www／Pages 部署與作品集的 XK Showcase Hub 分開管理；不把此 repo 改成中央展示平台，也不填入未確認的展示 slug 或網域。
 
 展示、提案與規劃不等於客戶交付。試算保留參考／待審價格、面議及一次／年度費用差異，不是正式報價、訂單或付款承諾。Contact／Quotation 沒有站內直接收件端點；個人欄位只留目前頁面記憶體，試算 LocalStorage 僅保存選項 ID。詳見[聯絡流程](docs/reports/contact-inquiry-form.md)與[試算規格](docs/task/quotation-estimator-v1.md)。
+
+## Modern Services（SRV-001）
+
+`/services/` 提供可操作的 SVG／CSS 蜂巢導覽，五個 Modern 專用子頁依序為 `/services/web-design/`、`/services/java-development/`、`/services/system-integration/`、`/services/ai-solutions/`、`/services/cloud-infrastructure/`。保留原 Services 錨點與服務方案入口；Heritage／Luxury 不產生這五頁的鏡像。
+
+內容集中於 [ServiceRegistry](frontend/src/config/service-registry.ts)，共用 [ServiceDetailPage](frontend/src/components/sections/services/service-detail-page.tsx) 與 [ServiceHoneycomb](frontend/src/components/sections/services/service-honeycomb.tsx)。核准精選案例清單為空時不顯示案例區塊。原始實測見 [SRV-001](docs/task/srv001.md)／[驗證報告](docs/reports/srv001-modern-services.md)。
+
+[SRV-001-FINAL](docs/task/srv001-final.md) 整合核准的 Modern 雙語三欄 Footer，五服務直接連結上述子頁；僅刊登核准商務 Email，保留法律／索引與跨站保護。Owner 已授權在完整驗收與 CI 通過後合併部署；實際狀態及證據以 [整合報告](docs/reports/srv001-final.md)與 [PR #66](https://github.com/xk2022/xk-website/pull/66) 為準，不能由授權推認已部署。原始失敗與其他 release 缺口不回寫。
 
 ## 交付與驗收狀態
 

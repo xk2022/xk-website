@@ -8,6 +8,8 @@
 
 ## 目前功能任務
 
+- [SRV-001-FINAL](srv001-final.md)：Modern Services／雙語 Footer 整合、嚴格網路與 axe 覆核、精確 CI 與核准發布；延續 [SRV-001](srv001.md)。
+
 最新功能任務、Bugfix、Design Collection 與文件整理進度以 [Roadmap](ROADMAP.md) 為集中入口。原始規格、工作包及下方歷史進度快照保留，避免重複維護最新狀態。
 
 - [DC-008-01 萬花筒入口](dc008-01.md)：Gallery 首屏整合。
@@ -329,3 +331,7 @@ DC-006 [PR #44](https://github.com/xk2022/xk-website/pull/44) 已合併並部署
 ## OW-001～OW-007｜官網與 Showcase 整合（2026-11-29）
 
 [整合規劃與任務總覽](ow-roadmap.md)：官方網站保留精選案例的商業價值與詢價動線，完整展示、公開開發歷程及互動 Demo 由 Showcase 承擔。OW-001、OW-005、OW-002、OW-003、OW-004 已合併；OW-006 官網實作待驗收與跨站交接，OW-007 PLANNED；Showcase SC 任務由獨立工作線負責。
+
+## SRV-001｜Modern Services（2026-12-03）
+
+[工程規格](srv001.md)／[實作與驗證](../reports/srv001-modern-services.md)：Modern 五個服務子頁與可操作蜂巢，沿用現有架構；以 PR 交付，不自行合併或部署。

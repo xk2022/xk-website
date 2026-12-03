@@ -537,3 +537,11 @@ DC-006 PR #44 已經使用者另次授權合併為 `ee4b4709a9f8daa755e2595a46c1
 沿用現有發布測試分支與 Draft PR #45。根據相同效能環境的 fresh before 與 trace，調整 Noto Sans TC 的原生子集載入、screen 離屏排版及試算摘要 memo；完整 100–900 字重軸、字形／UVS、原分片、授權、導覽、靜態輸出、SEO 與業務資料保留。未採用的 Font Loading API、Footer 委派、Suspense、runtime priority、deferred store 及縮窄字體軸原型，與實際失敗／回退證據均保留。
 
 最終來源、各測試真實退出碼與版本影響判斷以 [R01 報告](../reports/dc007-r01-performance.md) 為準；原 [DC-007 報告](../reports/dc007-implementation.md) 保留歷史結果。效能改善不自動解除真人讀屏、歷史網路未知、法律、索引或正式發布門檻；不合併、部署或修改 DNS。
+
+## 2026-12-03｜SRV-001 Modern Services
+
+沿用官網既有五類技術展示與 ServiceId，以指定新 slug 建立 Modern-only 五頁；公司最新 main `d8accb21f8e1be1f6ce88c7c1c5cc6c8a3e06d11` 的 R01–R06 與五類對照仍待確認，不改公司分類或 Heritage／Luxury。核准 featured-cases 清單為空，不公開補造精選案例。最新 main Footer 移除案例目錄後有未使用變數及舊驗證期待，保留版面意圖、修正程式並明列 Modern Footer 新的五子頁目的地；既有案例路由保留。詳細[規格](../task/srv001.md)與[報告](../reports/srv001-modern-services.md)。
+
+## 2026-12-03｜SRV-001-FINAL 整合發布
+
+Owner 已授權 PR #66 整合 PR #65 核准的 Modern 雙語三欄 Footer，完成網路與 axe 限定問題、完整 CI 後合併部署；舊 SRV-001 不發布階段保留為歷史。PR #65 的有效內容只有 Footer 一檔，失敗為 Pages 舊摘要契約不接受全站 Footer 的 Hub 入口。新契約將 Footer 的合法外站／核准原始 Email 限定於明確 scope，Home／Portfolio 原要求及其他套系保護不放寬；未發布 Privacy 隱藏，不改正式法律／SEO／資料狀態。原 FAIL／incomplete 不回寫，fresh 驗收與真正公開版本依[本輪規格](../task/srv001-final.md)、[報告](../reports/srv001-final.md)及 PR 的實際事件分列。

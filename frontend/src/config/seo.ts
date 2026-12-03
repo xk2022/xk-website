@@ -1,4 +1,5 @@
 import { showcaseSeoPages } from "./website-showcases.ts";
+import { ServiceRegistry } from "./service-registry.ts";
 
 export type SeoPage = Readonly<{
   path: `/${string}`;
@@ -138,6 +139,13 @@ export const seoPages: readonly SeoPage[] = [
         }),
       ),
   ),
+  // SRV-001 is a Modern-only extension, never implicitly mirrored to other styles.
+  ...ServiceRegistry.map((service): SeoPage => ({
+    path: service.path,
+    title: `${service.title} | Xplore Kaleidoscope`,
+    description: service.description,
+    availability: "public",
+  })),
 ];
 
 export function getSeoPage(path: string): SeoPage {

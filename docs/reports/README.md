@@ -2,6 +2,8 @@
 
 本索引集中查找已交付工作及原始證據，不重述測試結果。每份報告是特定版本的快照，最新合併、部署與未完成事項以 [任務索引](../task/README.md)、[GitHub PR](https://github.com/xk2022/xk-website/pulls) 及實際 CI 為準。
 
+- [SRV-001-FINAL 整合與發布驗證](srv001-final.md)：Modern Services 與核准雙語 Footer、原問題覆核及實際發布階段；[SRV-001 原始報告](srv001-modern-services.md)保留。
+
 ## 基礎與主要頁面
 
 | 任務 | 原始規格 | 實作／驗收 |
@@ -62,3 +64,5 @@
 DC-006 [PR #44](https://github.com/xk2022/xk-website/pull/44) 已合併並部署，滿足前置。本輪 `test/design-collection-release` 保存49頁雙模式驗收、47張實圖、8份實體PDF、18個cold樣本、維護與rollback文件。完整發布門檻仍有TBT目標FAIL、原始網路取消未解及真人讀屏BLOCKED；詳本輪報告，不改寫原FAIL，不自動合併或部署。
 
 本輪入口：[規格](../task/dc007.md)／[驗收報告](dc007-implementation.md)／[維護與 rollback](../03_engineering/design-collection-maintenance.md)。
+
+- 2026-12-03：[SRV-001 Modern Services](srv001-modern-services.md)，包含前置 Footer 部署查核、來源及實際驗收；遠端 CI 另記同 PR。

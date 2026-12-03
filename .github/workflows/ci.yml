@@ -110,7 +110,7 @@ jobs:
         env:
           XK_PAGES_BASE_PATH: ""
 
-      - name: Verify Home, Portfolio and Solutions desktop, mobile, keyboard and axe
+      - name: Verify Home, Portfolio, Solutions, Services and Footer browser behavior
         if: github.event_name == 'pull_request'
         run: |
           npm install --prefix "$RUNNER_TEMP/ow-browser" --no-package-lock --no-audit --no-fund playwright@1.65.1 axe-core@4.14.1
@@ -124,6 +124,7 @@ jobs:
           done
           OW_BROWSER_TOOLS="$RUNNER_TEMP/ow-browser" OW_BROWSER_EVIDENCE="$RUNNER_TEMP/ow-browser-evidence" node scripts/test-portfolio-browser.mjs
           OW_BROWSER_ORIGIN=http://127.0.0.1:3286 OW_BROWSER_TOOLS="$RUNNER_TEMP/ow-browser" OW_BROWSER_EVIDENCE="$RUNNER_TEMP/ow-browser-evidence" node scripts/test-modern-services-browser.mjs
+          OW_BROWSER_ORIGIN=http://127.0.0.1:3286 OW_BROWSER_TOOLS="$RUNNER_TEMP/ow-browser" OW_BROWSER_EVIDENCE="$RUNNER_TEMP/ow-browser-evidence" node scripts/test-modern-footer-browser.mjs
 
       - name: Retain Home, Portfolio and Solutions browser evidence
         if: always() && github.event_name == 'pull_request'

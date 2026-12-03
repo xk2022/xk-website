@@ -27,7 +27,10 @@ test("DC5-INTEGRATION-ROUTE-01: independent exact 49-path publication with the o
   assert.deepEqual(published.map(({ presentationPath }) => presentationPath).sort(), fixture.publishedPaths.filter(path => path !== fixture.gatewayPath).sort());
   assert.deepEqual(published.filter(({ styleId }) => styleId === "modern").map(({ presentationPath }) => presentationPath), fixture.modernRoutes.map(({ path }) => path));
   assert.ok(published.every(({ styleId, availability }) => ["modern", "heritage", "luxury", null].includes(styleId) && availability === "public"));
-  assert.deepEqual(published.map(({ presentationPath }) => presentationPath).sort(), seoPages.filter(({ availability, path }) => availability === "public" && path !== fixture.gatewayPath).map(({ path }) => path).sort());
+  const modernServicePaths = fixture.modernServiceRoutes.map(({ path }) => path);
+  const publicSeoPaths = seoPages.filter(({ availability }) => availability === "public").map(({ path }) => path);
+  assert.deepEqual(publicSeoPaths.sort(), [...fixture.publishedPaths, ...modernServicePaths].sort());
+  assert.deepEqual(published.map(({ presentationPath }) => presentationPath).sort(), publicSeoPaths.filter((path) => path !== fixture.gatewayPath && !modernServicePaths.includes(path)).sort());
 });
 
 for (const route of fixture.modernRoutes) {

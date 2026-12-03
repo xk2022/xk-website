@@ -1,7 +1,7 @@
 {
   "reviewedAt": "2026-11-26",
   "baseline": "0d41ecf",
-  "scope": "Approved three-series integration plus independent immersive root gateway: 16 pages per style, Gallery and gateway, exactly 50 public routes.",
+  "scope": "Shared three-series collection remains 16 pages per style plus Gallery and gateway (50); SRV-001 adds five Modern-only service pages for exactly 55 public routes.",
   "styleStatus": {"modern": "implemented", "heritage": "implemented", "luxury": "implemented"},
   "styleHomePaths": {"modern": "/modern", "heritage": "/design-collection/heritage", "luxury": "/design-collection/luxury"},
   "gatewayPath": "/",
@@ -27,6 +27,64 @@
       "home": "首頁", "about": "關於 XK", "services": "服務項目", "solutions": "解決方案",
       "portfolio": "精選案例", "contact": "聯絡我們", "quotation": "方案試算"
     }
+  },
+  "modernFooter": {
+    "review": {
+      "task": "SRV-001-FINAL",
+      "date": "2026-12-03",
+      "sourcePR": 65,
+      "sourceHead": "65f8484169778d2f8c54da215fd111c1a5614268"
+    },
+    "marker": "bilingual-three-column",
+    "columns": [
+      {
+        "id": "contact",
+        "label": "聯絡資訊 CONTACT"
+      },
+      {
+        "id": "services",
+        "label": "服務項目 SERVICES",
+        "ariaLabel": "服務分類 Services"
+      },
+      {
+        "id": "solutions",
+        "label": "解決方案 SOLUTIONS",
+        "ariaLabel": "解決方案 Solutions"
+      }
+    ],
+    "internalPaths": [
+      "/modern",
+      "/contact",
+      "/portfolio",
+      "/quotation",
+      "/"
+    ],
+    "links": [
+      {
+        "path": "/modern",
+        "label": "Xplore Kaleidoscope",
+        "ariaLabel": "首頁 Home — Xplore Kaleidoscope"
+      },
+      {
+        "path": "/contact",
+        "label": "聯絡我們 Contact Us"
+      },
+      {
+        "path": "/portfolio",
+        "label": "精選作品 Portfolio"
+      },
+      {
+        "path": "/quotation",
+        "label": "方案試算 Quotation Calculator"
+      },
+      {
+        "path": "/",
+        "label": "返回萬花筒入口 Explore Kaleidoscope"
+      }
+    ],
+    "hubHref": "https://showcase.xplorekaleidoscope.com/",
+    "hubLabel": "展示中心 Showcase",
+    "privacyLabel": "隱私權政策 Privacy Policy"
   },
   "heritageLogos": {
     "header": {"src": "/brand/source/xk-logo-horizontal.svg", "sha256": "08b60bfba88d9598aaaf072bdb7b6e95658784598b8d132a4e3bcb2383446a5b", "viewBox": "0 0 850 204", "width": "850", "height": "204"},
@@ -130,6 +188,55 @@
     {"pageKey": "contact", "path": "/contact"},
     {"pageKey": "quotation", "path": "/quotation"}
   ],
+  "modernServicesReview": {"task": "SRV-001", "reviewedAt": "2026-12-03", "baseline": "bc05cce8d4a5aa35c66cd66ebf1a408002846242"},
+  "modernServiceRoutes": [
+    {
+      "slug": "web-design",
+      "serviceId": "website-development",
+      "path": "/services/web-design",
+      "serviceTitle": "網站設計與開發",
+      "title": "網站設計與開發 | Xplore Kaleidoscope",
+      "description": "從企業形象到網站應用，整合品牌內容、介面與前端技術，讓訪客在不同裝置上都能理解服務、找到所需資訊。",
+      "footerLabel": "網站設計與開發 Website Development"
+    },
+    {
+      "slug": "java-development",
+      "serviceId": "java-enterprise",
+      "path": "/services/java-development",
+      "serviceTitle": "Java 企業系統開發",
+      "title": "Java 企業系統開發 | Xplore Kaleidoscope",
+      "description": "依業務流程與系統需求，規劃 Java 應用、後端邏輯及 API，兼顧既有系統維護與後續功能擴充。",
+      "footerLabel": "Java 企業系統開發 Java Enterprise Development"
+    },
+    {
+      "slug": "system-integration",
+      "serviceId": "system-integration",
+      "path": "/services/system-integration",
+      "serviceTitle": "系統整合與資料管理",
+      "title": "系統整合與資料管理 | Xplore Kaleidoscope",
+      "description": "從資料流向與系統邊界出發，規劃 API 串接、資料交換及資料庫整合，協助既有系統逐步演進。",
+      "footerLabel": "系統整合與資料管理 System Integration & Database"
+    },
+    {
+      "slug": "ai-solutions",
+      "serviceId": "ai-automation",
+      "path": "/services/ai-solutions",
+      "serviceTitle": "AI 應用與流程自動化",
+      "title": "AI 應用與流程自動化 | Xplore Kaleidoscope",
+      "description": "評估 AI 與既有工作流程的結合方式，從資訊處理、LLM 應用到自動化整合，依使用情境規劃合適方案。",
+      "footerLabel": "AI 應用與流程自動化 AI & Automation"
+    },
+    {
+      "slug": "cloud-infrastructure",
+      "serviceId": "cloud-infrastructure",
+      "path": "/services/cloud-infrastructure",
+      "serviceTitle": "雲端與基礎架構",
+      "title": "雲端與基礎架構 | Xplore Kaleidoscope",
+      "description": "依應用需求規劃容器化、部署與交付流程，並確認維護範圍及支援條件，為後續擴充建立基礎。",
+      "footerLabel": "雲端與基礎架構 Cloud & Infrastructure"
+    }
+  ],
+  "modernServiceAnchors": ["service-introduction", "service-content", "service-scenarios", "service-technologies", "services-process", "service-faqs", "service-next-step", "related-services"],
   "collectionRoute": {
     "path": "/design-collection",
     "title": "XK Design Collection | Xplore Kaleidoscope",
