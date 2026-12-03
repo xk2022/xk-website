@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Code2, Layers3, Workflow, Sparkles, MessageCircle, Target, CheckCircle2, Wrench } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
@@ -67,8 +67,70 @@ export function AboutValues() {
             </li>
           ))}
         </ul>
-        <div id="approach" className="mt-10 scroll-mt-24 border-t pt-8">
-          <h3 className="type-h3 text-primary">從理解需求到持續改善</h3>
+      </Container>
+    </Section>
+  );
+}
+
+export function AboutExpertise() {
+  const capabilities = [
+    { name: "Web Development", title: "網站設計與開發", description: "以品牌與使用者需求為基礎，打造清楚、易用的數位入口。", Icon: Code2 },
+    { name: "Enterprise Systems", title: "企業系統開發", description: "將複雜業務流程轉化為可維護的系統與應用。", Icon: Layers3 },
+    { name: "System Integration", title: "系統整合", description: "連結資料與既有服務，減少重複作業與資訊落差。", Icon: Workflow },
+    { name: "AI Solutions", title: "AI 應用", description: "依實際工作情境導入 AI 與自動化，協助改善工作流程。", Icon: Sparkles },
+  ];
+  return (
+    <Section id="capabilities" background="surface" aria-labelledby="expertise-title" className="scroll-mt-24 border-y">
+      <Container>
+        <SectionHeading id="expertise-title" eyebrow="Our Expertise" title="From Ideas to Engineering." titleLang="en" description="將設計理念轉化為實際的數位產品與技術成果。" />
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {capabilities.map(({ name, title, description, Icon }) => (
+            <li key={name} className="rounded-xl border bg-background p-6">
+              <Icon aria-hidden="true" className="mb-5 size-7 text-secondary" />
+              <p lang="en" className="type-caption font-semibold text-secondary">{name}</p>
+              <h3 className="type-h3 mt-2 text-primary">{title}</h3>
+              <p className="type-body-sm mt-3 text-muted-foreground">{description}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button asChild variant="outline"><Link href="/services">了解服務能力 <ArrowUpRight aria-hidden="true" /></Link></Button>
+          <Button asChild variant="outline"><Link href="/portfolio">探索精選案例 <ArrowUpRight aria-hidden="true" /></Link></Button>
+        </div>
+      </Container>
+    </Section>
+  );
+}
+
+export function AboutHowWeWork() {
+  const methods = [
+    { title: "直接溝通", description: "直接釐清需求，減少資訊落差。", Icon: MessageCircle },
+    { title: "適切技術", description: "依據需求選擇合適的技術。", Icon: Target },
+    { title: "品質交付", description: "重視開發品質與實際交付。", Icon: CheckCircle2 },
+    { title: "持續演進", description: "保留後續維護與擴充空間。", Icon: Wrench },
+  ];
+  return (
+    <Section aria-labelledby="work-title">
+      <Container className="grid gap-8 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
+        <SectionHeading id="work-title" eyebrow="How We Work" title="Thoughtful Engineering." titleLang="en" description="精實協作，專注每一次交付。" />
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {methods.map(({ title, description, Icon }) => (
+            <li key={title} className="flex items-start gap-4 rounded-xl border p-5">
+              <Icon aria-hidden="true" className="size-6 shrink-0 text-secondary" />
+              <div><h3 className="type-h3 text-primary">{title}</h3><p className="type-body-sm mt-2 text-muted-foreground">{description}</p></div>
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </Section>
+  );
+}
+
+export function AboutProcess() {
+  return (
+    <Section id="approach" aria-labelledby="process-title" className="scroll-mt-24 border-t">
+      <Container>
+          <SectionHeading id="process-title" eyebrow="Our Process" title="從理解需求到持續改善" titleLang="zh-TW" description="以清楚的合作流程推進每一個階段。" />
           <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {aboutApproach.map(({ title, description }, index) => (
               <li key={title} className="border-l-2 border-secondary/40 pl-4">
@@ -78,8 +140,6 @@ export function AboutValues() {
               </li>
             ))}
           </ol>
-        </div>
-        <p id="capabilities" className="type-body-sm mt-8 scroll-mt-24 text-muted-foreground">深入了解技術能力與服務範圍：<Link href="/services" className="font-semibold text-secondary underline underline-offset-4">查看完整服務</Link></p>
       </Container>
     </Section>
   );
