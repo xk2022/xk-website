@@ -1,3 +1,25 @@
+## 公司最高規範引用（XK SYSTEM Engineering & Brand SSOT）
+
+本專案受探索萬象科技（Xplore Kaleidoscope / XK SYSTEM）中央知識庫規範約束。**執行任何開發、重構、CI 設定、文案修改或部署任務前，必須先讀取並遵守以下規範**：
+
+- **規範庫來源**：本地相對路徑 `../xplore-kaleidoscope/`（或 GitHub 儲存庫 `xk2022/xplore-kaleidoscope`）。
+- **核心必讀入口**：
+  - 總準則與跨庫紅線：`AGENTS.md`（`XK-DOC-0017`）
+  - 工程總路由與選型：`06_engineering/README.md`（`XK-DOC-0008`）、`06_engineering/architecture.md`（`XK-DOC-0045`）
+  - Git 工作流程與 CI 節流：`06_engineering/development-workflow.md`（`XK-DOC-0046` v1.1）
+  - 測試驗收、頁尾與發布：`06_engineering/testing-and-release.md`（`XK-DOC-0047`）
+  - 品牌 Logo V2.0、色票與字體：`05_brand/logo-guidelines.md`（`XK-DOC-0034`）、`05_brand/color-palette.md`（`XK-DOC-0035`）、`05_brand/typography.md`（`XK-DOC-0037`）
+
+### 跨庫執行不可違反之五大紅線
+
+1. **本地全綠才准推送（Local-First Gate）**：必須先在本地完成 `typecheck`、`lint`、單元測試與 `build` 並確認全綠，**才允許執行 `git push`**；嚴禁將 GitHub Actions 當作遠端除錯編譯器反覆試錯。
+2. **CI/CD 額度節流強制規定**：
+   - **嚴禁設定 `on: schedule` 定時排程**（跨庫同步一律改用 `workflow_dispatch` 手動觸發）。
+   - 工作分支（`feat/*`、`fix/*`）一般 `push` 不觸發重型建置；統一於 **PR（非 Draft）** 觸發，並設定 `paths-ignore`（排除 `**.md`、`docs/**`）與 `concurrency`（`cancel-in-progress: true`）。
+3. **授權邊界隔離**：未在任務單獲得明確「合併（Merge）」或「部署（Deploy）」授權前，**嚴禁執行 `git merge`、合併 PR 或觸發任何生產部署**。
+4. **品牌與展示版隔離**：新介面優先採用 `assets/brand/logo/v2/` 與核定 HEX 色票（嚴禁使用 `v1/`）；客戶正式版上線產物必須移除「作品集展示」、「`R01／W01`」與「返回 Showcase」標記，且未經客戶同意回連前「`XK SYSTEM`」署名一律使用純文字。
+5. **資料安全與歷史命名保護**：嚴禁在程式或文件寫入真實客戶資料、API Key 或憑證；既有儲存庫保留原名，不因分類規範觸發改名或 DNS 變更。
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
@@ -15,7 +37,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Before the final required checks, inspect tracked, staged and untracked files, resolve formatting, confirm the dependency/cache environment and prepare the acceptance matrix. Record commands through `scripts/run-with-evidence.py` from the first long-running check; keep receipts and logs outside the repository. A missing exit code or unfinished receipt is never PASS.
 - Run the active task's full required baseline once on the completed implementation, then choose retests from the actual change impact and record why. A fingerprint change alone does not determine retest scope. Documentation-only changes, final remote identifiers and identical screenshot bytes must not trigger unrelated website reruns unless the active task explicitly requires them. Preserve failures and version boundaries.
 - Keep one reviewable implementation/report change set where practical. Use the same PR description for later actual CI, merge and deployment evidence instead of making commits solely to record their own SHA or PR URL. Verify the exact final head, preserve the existing deployment workflow, and follow the user's authorization for the current task without asking for the same approval again; do not extend a task-specific merge permission to unrelated future tasks.
-
 
 ## Current PTF-001 Portfolio / Showcase separation (2026-12-03)
 
@@ -159,7 +180,6 @@ Earlier task sections retain their original scope and acceptance boundaries. The
 - Separate route/metadata descriptions from publication. Descriptors may describe planned destinations; public href and metadata entry points reject planned styles/Gallery. Validate identities, slug combinations and declared anchors; do not reflect personal fields or query state. Modern metadata remains equivalent to the existing helper.
 - Reuse existing Contact/Quotation pure behavior and the original client storage hook; the controller is type-only in server core. Scope/remount keys contain only validated IDs. Portal, print and state-reset descriptors are integration-required contracts, not mounted behavior. Token syntax/aliases do not prove resolved CSS, contrast or brand approval.
 - Use Node.js 24 and the test-only alias registration for native design-core tests. Do not change package type or production imports to silence module warnings. Run the six required quality commands on the completed core, both build modes, all-route HTTP/metadata/anchor checks and focused unchanged-UI regression. Record true exits and failures; justify N/A for new screenshots/axe/PDF when UI and print code are untouched, and compare actual assets before claiming unchanged runtime.
-
 
 ## DC-003 Modern compatibility and Gallery
 
