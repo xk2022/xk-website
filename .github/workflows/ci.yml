@@ -31,11 +31,9 @@ on:
 permissions:
   contents: read
 
-# Required company policy. A new main run also cancels an in-flight main release;
-# do not dispatch verification on main while a production deployment is active.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+# INFRA-001 / XK-DOC-0046 v1.2: CI cancels superseded jobs; CD must finish.
+# No workflow-level cancellation: it would also interrupt an active deploy job.
+# CI and production concurrency are isolated below, including manual verify.
 
 defaults:
   run:
@@ -44,6 +42,9 @@ defaults:
 jobs:
   quality:
     name: Typecheck, lint and production build
+    concurrency:
+      group: ${{ github.workflow }}-quality-${{ github.ref }}
+      cancel-in-progress: true
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -109,12 +110,19 @@ jobs:
             !frontend/.next/cache/
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
 
   pages-build:
     name: Build GitHub Pages artifact
-    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     needs: quality
+    concurrency:
+      group: ${{ github.workflow }}-pages-${{ github.ref }}
+      cancel-in-progress: true
+    outputs:
+      verified_sha: ${{ steps.validate-artifact.outputs.verified_sha }}
+      manifest_sha256: ${{ steps.validate-artifact.outputs.manifest_sha256 }}
+      artifact_id: ${{ steps.upload-pages.outputs.artifact_id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -160,6 +168,7 @@ jobs:
           XK_PAGES_BASE_PATH: ""
 
       - name: Validate artifact and all 55 public routes
+        id: validate-artifact
         run: |
           mkdir -p "$RUNNER_TEMP/website-acceptance"
           cat > "$RUNNER_TEMP/website-acceptance/serve-pages.py" <<'PY'
@@ -189,11 +198,35 @@ jobs:
             sleep 1
           done
           npm run test:smoke -- --base-url http://127.0.0.1:3286/ --output "$RUNNER_TEMP/website-acceptance/http-smoke.json"
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path("out").resolve()
+          sha256 = lambda data: hashlib.sha256(data).hexdigest()
+          smoke = Path(os.environ["RUNNER_TEMP"]) / "website-acceptance/http-smoke.json"
+          result = json.loads(smoke.read_text())
+          assert result["complete"] is True and result["result"] == "PASS" and result["exitCode"] == 0
+          assert result["counts"].get("FAIL", 0) == 0
+          sha = os.environ["GITHUB_SHA"]
+          assert len(sha) == 40 and all(c in "0123456789abcdef" for c in sha)
+          files = []
+          for path in sorted(root.rglob("*")):
+              assert not path.is_symlink(), "Pages artifact may not contain symlinks"
+              if path.is_file():
+                  files.append({"path": path.relative_to(root).as_posix(), "bytes": path.stat().st_size, "sha256": sha256(path.read_bytes())})
+          assert files and (root / "index.html").is_file() and (root / "404.html").is_file()
+          manifest = {"schema": 1, "head_sha": sha, "run_id": os.environ["GITHUB_RUN_ID"], "base_path": "", "origin": "https://www.xplorekaleidoscope.com", "smoke_sha256": sha256(smoke.read_bytes()), "files": files}
+          data = (json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
+          target = smoke.with_name("artifact-manifest.json")
+          target.write_bytes(data)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write("verified_sha=" + sha + "\nmanifest_sha256=" + sha256(data) + "\n")
+          PY
 
-      # L2: explicit final acceptance only. Routine Ready PRs run the L1 quality
-      # job above; changing that tier never removes the existing browser suites.
+      # L3 Ready PRs run quality + Pages/55-route Artifact Gate.
+      # L4 release and explicit final acceptance retain every browser/PDF suite.
       - name: Verify Home, Portfolio, Solutions, Services and Footer browser behavior
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         run: |
           npm install --prefix "$RUNNER_TEMP/ow-browser" --no-package-lock --no-audit --no-fund playwright@1.65.1 axe-core@4.14.1
           "$RUNNER_TEMP/ow-browser/node_modules/.bin/playwright" install --with-deps chromium
@@ -209,7 +242,7 @@ jobs:
           OW_BROWSER_ORIGIN=http://127.0.0.1:3286 OW_BROWSER_TOOLS="$RUNNER_TEMP/ow-browser" OW_BROWSER_EVIDENCE="$RUNNER_TEMP/ow-browser-evidence" node scripts/test-modern-footer-browser.mjs
 
       - name: Install pinned PDF and independent QR verification tools
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         working-directory: frontend
         shell: bash
         env:
@@ -218,7 +251,7 @@ jobs:
         run: |
           python3 ../scripts/run-with-evidence.py --receipt "$OW_BROWSER_EVIDENCE/pdf-tool-install.json" --log "$OW_BROWSER_EVIDENCE/pdf-tool-install.log" --timeout 180 -- python3 -m pip install --disable-pip-version-check --no-input --target "$RUNNER_TEMP/quotation-python" "PyMuPDF==1.26.6" "zxing-cpp==2.3.0" "Pillow==13.0.0"
       - name: Verify actual A4 PDFs and independently decode both printed QR codes
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         working-directory: frontend
         shell: bash
         env:
@@ -373,8 +406,31 @@ jobs:
           python3 ../scripts/run-with-evidence.py --receipt "$OW_BROWSER_EVIDENCE/pdf-capture.json" --log "$OW_BROWSER_EVIDENCE/pdf-capture.log" --timeout 180 -- node "$RUNNER_TEMP/capture-quotation-pdf.mjs"
           python3 ../scripts/run-with-evidence.py --receipt "$OW_BROWSER_EVIDENCE/pdf-verification.json" --log "$OW_BROWSER_EVIDENCE/pdf-verification.log" --timeout 180 -- python3 "$RUNNER_TEMP/verify-quotation-pdf.py" "$OW_BROWSER_EVIDENCE/quotation-pdf"
 
-      - name: Retain acceptance evidence
-        if: always()
+      - name: Retain successful CI report
+        if: success() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: website-ci-report
+          path: |
+            ${{ runner.temp }}/website-acceptance/http-smoke.json
+            ${{ runner.temp }}/website-acceptance/artifact-manifest.json
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Retain CI failure diagnostics
+        if: always() && github.event_name == 'pull_request' && (failure() || cancelled())
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: website-ci-failure
+          path: ${{ runner.temp }}/website-acceptance
+          if-no-files-found: warn
+          retention-days: 3
+
+      # A staging copy for authorized handoff, not a permanent UAT archive.
+      # Never clean original formal evidence before approved isolation, checksum
+      # and readability are verified. No archive destination is provisioned here.
+      - name: Retain final acceptance handoff
+        if: always() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: website-acceptance-evidence
@@ -382,17 +438,26 @@ jobs:
             ${{ runner.temp }}/website-acceptance
             ${{ runner.temp }}/ow-browser-evidence
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 7 # Existing handoff window; not a formal archive
 
       - name: Upload GitHub Pages artifact
+        id: upload-pages
+        if: >-
+          github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' ||
+           (github.event_name == 'workflow_dispatch' && inputs.operation == 'deploy' &&
+            inputs.confirm_deploy == 'DEPLOY www.xplorekaleidoscope.com'))
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: frontend/out
           include-hidden-files: true
-          retention-days: 7
+          retention-days: 1
 
   deploy:
     name: Deploy GitHub Pages
+    concurrency:
+      group: xk-website-production-pages
+      cancel-in-progress: false
     if: >-
       (github.event_name != 'pull_request' || github.event.pull_request.draft == false) &&
       github.ref == 'refs/heads/main' &&
@@ -403,12 +468,36 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Verify artifact identity and current main before publishing
+        working-directory: ${{ runner.temp }}
+        env:
+          VERIFIED_SHA: ${{ needs.pages-build.outputs.verified_sha }}
+          MANIFEST_SHA256: ${{ needs.pages-build.outputs.manifest_sha256 }}
+          PAGES_ARTIFACT_ID: ${{ needs.pages-build.outputs.artifact_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          sha = os.environ["GITHUB_SHA"]
+          assert os.environ["GITHUB_REF"] == "refs/heads/main", "Deployment requires main"
+          assert re.fullmatch(r"[0-9a-f]{40}", sha), "Invalid source SHA"
+          assert os.environ["VERIFIED_SHA"] == sha, "Artifact must match this exact validated head"
+          assert re.fullmatch(r"[0-9a-f]{64}", os.environ["MANIFEST_SHA256"]), "Artifact proof is missing"
+          assert re.fullmatch(r"[1-9][0-9]*", os.environ["PAGES_ARTIFACT_ID"]), "Pages artifact upload is missing"
+          url = os.environ["GITHUB_API_URL"] + "/repos/" + os.environ["GITHUB_REPOSITORY"] + "/git/ref/heads/main"
+          request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "Authorization": "Bearer " + os.environ["GH_TOKEN"], "X-GitHub-Api-Version": "2022-11-28"})
+          with urllib.request.urlopen(request, timeout=20) as response:
+              current = json.load(response)
+          assert current["object"]["sha"] == sha, "Superseded main artifact must not publish"
+          PY
+
       - name: Deploy verified static artifact
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

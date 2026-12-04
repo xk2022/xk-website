@@ -1,19 +1,18 @@
 ## 公司最高規範引用（XK SYSTEM Engineering & Brand SSOT）
 
-本專案受探索萬象科技（Xplore Kaleidoscope / XK SYSTEM）中央規範庫 [xk2022/xplore-kaleidoscope](https://github.com/xk2022/xplore-kaleidoscope) 約束；本地有來源庫時可唯讀查核 `../xplore-kaleidoscope/`，不存在時讀取 GitHub 最新 `main`。執行開發、重構、CI、品牌、文案或部署工作前，先完整閱讀目標庫 `README.md`、本檔與適用中央規範，以最新正式 `confirmed` 規範為準，不能把 `TODO Pending`、示例或歷史紀錄當成核准。
+本專案受探索萬象科技（Xplore Kaleidoscope / XK SYSTEM）中央規範庫 [xk2022/xplore-kaleidoscope](https://github.com/xk2022/xplore-kaleidoscope) 約束。開始工程工作先讀本庫 `README.md`、本檔與適用公司正式 `confirmed` 文件；本地來源只可唯讀，不存在時讀取 GitHub 最新 `main`。本區為現行治理；下方歷史任務保留原始記錄，不能沿用舊任務的授權、版本或測試層級。
 
-### 正式來源與本次核對版本
+### 正式來源與 INFRA-001 版本
 
-- 公司總準則：[AGENTS.md](https://github.com/xk2022/xplore-kaleidoscope/blob/main/AGENTS.md)（`XK-DOC-0017`）。
-- 工程入口：[06_engineering/README.md](https://github.com/xk2022/xplore-kaleidoscope/blob/main/06_engineering/README.md)（`XK-DOC-0008` v1.2）；架構：[architecture.md](https://github.com/xk2022/xplore-kaleidoscope/blob/main/06_engineering/architecture.md)（`XK-DOC-0045` v1.0）。
-- Git、Local-First 與額度治理：[development-workflow.md](https://github.com/xk2022/xplore-kaleidoscope/blob/main/06_engineering/development-workflow.md)（`XK-DOC-0046` v1.1）；測試與發布：[testing-and-release.md](https://github.com/xk2022/xplore-kaleidoscope/blob/main/06_engineering/testing-and-release.md)（`XK-DOC-0047` v1.0）。
-- 品牌入口：[05_brand/README.md](https://github.com/xk2022/xplore-kaleidoscope/blob/main/05_brand/README.md)；識別、Logo、色票與字體：[brand-identity.md](https://github.com/xk2022/xplore-kaleidoscope/blob/main/05_brand/brand-identity.md)、[logo-guidelines.md](https://github.com/xk2022/xplore-kaleidoscope/blob/main/05_brand/logo-guidelines.md)、[color-palette.md](https://github.com/xk2022/xplore-kaleidoscope/blob/main/05_brand/color-palette.md)、[typography.md](https://github.com/xk2022/xplore-kaleidoscope/blob/main/05_brand/typography.md)（`XK-DOC-0034`–`0037` v2.0）。
+- 本次核對公司最新 `main`：[`3bd01dbe6eece83321ac53e6b1187dd9e6b3ad71`](https://github.com/xk2022/xplore-kaleidoscope/tree/3bd01dbe6eece83321ac53e6b1187dd9e6b3ad71)，[PR #36](https://github.com/xk2022/xplore-kaleidoscope/pull/36) 已合併。以該 Tree 的正式內容為準，不把 PR 內歷史 `BLOCKED_CI`、候選跨庫提案或未核准檔案當成現行成果。
+- [公司總準則](https://github.com/xk2022/xplore-kaleidoscope/blob/main/AGENTS.md)（`XK-DOC-0017`）；[工程入口](https://github.com/xk2022/xplore-kaleidoscope/blob/main/06_engineering/README.md)（`XK-DOC-0008` v1.4）；[架構](https://github.com/xk2022/xplore-kaleidoscope/blob/main/06_engineering/architecture.md)（`XK-DOC-0045` v1.0）。
+- **INFRA-001 唯一正式規範**：[development-workflow.md §1](https://github.com/xk2022/xplore-kaleidoscope/blob/3bd01dbe6eece83321ac53e6b1187dd9e6b3ad71/06_engineering/development-workflow.md)（`XK-DOC-0046` confirmed v1.2；Blob `0abeaa5781b0d661d2cabec64578cb0b7102ec96`）。工程入口仍有 v1.1 連結標籤，採正式正文 v1.2；不可照抄範本的 concurrency group 格式錯誤或未 pin Actions。
+- [測試與發布](https://github.com/xk2022/xplore-kaleidoscope/blob/main/06_engineering/testing-and-release.md)（`XK-DOC-0047` v1.0）、[Codex 任務單](https://github.com/xk2022/xplore-kaleidoscope/blob/main/11_templates/codex-task.md)（`XK-DOC-0056` v1.0）、[公司任務索引](https://github.com/xk2022/xplore-kaleidoscope/blob/main/09_knowledge/work-index.md)（`XK-DOC-0060` v1.0）。索引尚未單列 INFRA-001，不自行虛構獨立核准任務檔或修改中央索引。
+- 品牌沿用 [05_brand](https://github.com/xk2022/xplore-kaleidoscope/tree/main/05_brand) 正式識別、Logo、色票與字體 v2.0。這次治理維護不授權遷移網站素材、字體、樣式或公司資訊；後續任務須重新核對最新正式來源。
 
-2026-12-04 唯讀核對的公司 `main` 為 [`d09c3a3ec0fbf1bbec32e24729f8716a8aa0fbdd`](https://github.com/xk2022/xplore-kaleidoscope/tree/d09c3a3ec0fbf1bbec32e24729f8716a8aa0fbdd)；`XK-DOC-0046` 明列 `status: confirmed`、`version: "1.1"`，Blob 為 `ae93b6d36b8ae57e13c61c7faa725da71f36c595`。此為本次來源證據；未來任務仍須重新查核最新正式版本。公司文件末尾的低耗能 Workflow 是參考示例，實作仍須驗證合法 YAML／Actions 語意，保留本庫既有 Action SHA pinning，不照抄示例的版本或格式缺陷。
+### Local-First Gate 與 L0–L4
 
-### Local-First Gate：全部必要本機驗證通過才允許 Push
-
-所有工程修改須在受測工作分支執行本次完整本機驗證；前端命令的工作目錄是 `frontend/`，不得只靠 `npm --prefix ... exec` 推認 Next.js 已切換目錄：
+所有工程修改先完成當次適用本機驗證。前端命令的工作目錄為 `frontend/`：
 
 ```sh
 cd frontend
@@ -26,43 +25,43 @@ npm run build
 npm run build:pages
 ```
 
-- 保留一般 production build 與 GitHub Pages 靜態 build；需要啟站驗收時先完成一般模式並停止 server，再建置 Pages，避免同時覆寫 `.next/`。
-- 另完成當次必要的 Workflow YAML／事件矩陣、55 個公開路由、靜態輸出、資產、Base Path 與保護規則檢查；不得以歷史 CI 成功代替本次必要本機驗收。
-- 所有必要項目都須有對應版本、實際命令／操作、Log、真實 Exit Code 與結果。FAIL 不得改成 PASS；可修正者先修正，再保存原失敗與限定重驗。未執行、未完成或缺真實退出證據不得當作通過。
-- 必要本機驗收失敗，或因環境、權限、工具等外部條件無法完成時，交付狀態維持 `BLOCKED_LOCAL_VALIDATION`，不得 Commit／Push 未通過必要驗收的版本；保留具體原因、影響與原始證據。
-- **禁止使用 GitHub Actions 作為反覆遠端除錯或編譯環境。** Actions 額度不足也不能成為繞過 Local-First Gate、刪測試或虛報雲端成功的理由。
-
-### CI/CD 額度治理與測試分層
-
-- 全部 Workflow **禁止 `on: schedule`**；工作分支（包含 `feat/*`、`feature/*`、`fix/*`、`ci/*`）一般 Push 不觸發重型 CI。PR 只針對 `main`，處理 `opened`、`synchronize`、`reopened`、`ready_for_review`。
-- Draft PR 不執行品質檢查、建置、重型瀏覽器或部署；適用 Job 必須有 Draft 隔離。只有 Ready for Review 的非 Draft PR 才執行正式 PR CI，不能為了測試 CI 擅自解除 Draft。
-- PR 與 `main` Push 都設定 `paths-ignore`：`**.md`、`docs/**`、`.gitignore`，純文件變更不消耗建置額度；Workflow 或程式變更仍須依事件條件驗收。
-- 所有 Workflow 保留 `concurrency.group: ${{ github.workflow }}-${{ github.ref }}` 與 `cancel-in-progress: true`。PR 的 `refs/pull/<id>/merge` 與 `main` 的 `refs/heads/main` 群組隔離；同一群組的新執行取消過期執行。
-- **正式部署取消風險**：新 `main` 執行或同 Workflow／同 ref 的手動任務可能取消進行中的部署監看；取消 Job 不代表遠端 Pages 已回復。須記錄實際風險與建議，不得擅自將公司規定改成 `cancel-in-progress: false`。手動驗收與正式部署的職責／授權必須隔離。
-- 維持 Node.js 24，以既有 `.nvmrc` 為準；保留 Action 的既有版本與 SHA pinning。npm cache 使用 `cache: npm`、`cache-dependency-path: frontend/package-lock.json`，不為節流升降級依賴或改 lockfile。
-- 適用 Job 使用 `timeout-minutes: 10`，先核對歷史實際耗時。必要驗收若無法在限時內完成，記錄阻擋或待核准例外；不得刪除測試、降低斷言或放寬錯誤條件來達標。
-
-| 執行層級 | 必要能力與隔離 |
+| 正式層級 | 本庫執行與證據 |
 | --- | --- |
-| 一般非 Draft PR | Type generation、TypeScript、ESLint、Unit Tests 與必要的一般 production Build；不預設執行重型 Playwright。 |
-| `main` 正式流程 | 保留 Quality Gate → Pages Build → 55 URL／靜態資源與保護規則驗證 → Artifact Validation → GitHub Pages Deploy；PR 不得部署。 |
-| 合併前最終確認／經授權的手動驗收 | 保留完整 Playwright、五種寬度、axe、Services 蜂巢與五子頁、Footer、Portfolio 相容路由、Showcase 跨站，以及適用的 A4 PDF／QR；依明確驗收層級執行並留證，不刪除原腳本或驗收能力。 |
+| L0：每次本機修改 | 語法、Lint、型別與適用的 Markdown／YAML 檢查。 |
+| L1：功能模組修改 | 本機受影響 Unit／契約測試；不把遠端基本 CI 稱為 L1。 |
+| L2：任務完成前 | 完整適用本機測試、一般／Pages Build、整合、55 路由及原始證據。本次另驗事件、負向情境、Artifact Gate、concurrency 與保護檔案。 |
+| L3：正式 PR 驗收 | 非 Draft PR 最新 head 的必要完整遠端 CI；本庫保留 typegen、TypeScript、ESLint、Unit、一般 Build、Pages Build 與 55 URL Artifact Gate。Ready 或內容變更須依契約重新驗收。 |
+| L4：main 整合／發布 | 發布前完整適用 E2E、五寬、axe、Services 蜂巢五子頁、Footer、Portfolio／Showcase、A4／QR 及 Artifact Gate；實際部署後另驗公開 Smoke。 |
 
-`workflow_dispatch` 的手動驗收不包含正式部署授權；預設測試不可意外發布。正式部署仍須明確的目的、當次授權、`main` 限制與既有 Quality／Artifact Gates。保留正式 `https://www.xplorekaleidoscope.com/`、空 Base Path 與 Pages 根路徑，不改 DNS 或正式環境設定。
+- 一般與 Pages 模式共用 `.next/`，必須依序建置並管理 server，不能互相覆寫受測輸出。涉及安全設定、付款、權限、共用模組或資料 Migration，不省略完整適用測試。
+- 必須保留來源版本、命令／操作、預期與實際結果、環境、時間、真實 Exit Code、Checksum、失敗及重測。JSON PASS 或歷史 CI 不能代替程序完成證據；FAIL 不得改成 PASS，不跳過測試或降低斷言。
+- 必要本機檢查未完成或失敗：`BLOCKED_LOCAL_VALIDATION`，先修復再驗，不 Push 未通過版本。禁止用 Actions 反覆遠端除錯；同一錯誤最多三次無效修復，依公司熔斷規則停止並回報。
+- L0–L2 通過不代表 L3／L4 通過。Actions 額度不足或必要遠端 CI 無法完成時記 `BLOCKED_CI`、維持 Draft／待驗收，不繞過 required checks、合併或發布；正式規範未禁止已獲當次授權且通過本機 Gate 的分支 Push。
 
-### 授權、品牌與資料紅線
+### CI/CD 分層、取消與發布保護
 
-- 每次任務先確認授權到本機、Commit／Push、Draft PR、Merge 或 Deploy 的哪一級；**本機全綠或 CI 成功不等於授權升級**。未取得當次明確授權，不得 Merge PR、修改／直接推送 `main`、觸發正式部署、修改正式環境或採購付費資源。
-- 一律以獨立工作分支及 PR 交付。當次任務未授權的解除 Draft、rerun／dispatch、Merge 或 Deploy 都不得執行；早期 Task 的合併／部署許可不得套用至新任務。
-- 品牌新開發依 V2.0 正式資產、核定 HEX、Inter／Noto Sans TC 及原 Logo 長寬比；不自創名稱、標語、色碼或公司事實。既有未遷移部署維護遵守中央規範的明示例外，本次 CI-only 任務不觸發 Logo、色票、字體、Design Collection 或 Footer 遷移。
-- 保留客戶正式版與展示版隔離：正式客戶版不殘留「作品集展示」、`R01／W01` 或「返回 Showcase」；未經客戶同意，製作署名中的 `XK SYSTEM` 維持純文字。此規則不授權修改本庫已核准的 Portfolio／Showcase 跨站契約。
-- 嚴禁提交 API Key、憑證或真實客戶資料；公司中央規範庫維持唯讀。保留既有 Repository 名稱，不因分類規範改名或改 DNS。
+- 禁止 `on: schedule`。工作分支一般 Push 不觸發完整遠端 CI；PR 只針對 `main` 的 `opened`、`synchronize`、`reopened`、`ready_for_review`；Draft 不執行品質、建置、瀏覽器或部署。
+- PR 與 main Push 均以 `paths-ignore` 排除 `**.md`、`docs/**`、`.gitignore`，純文件仍需完成適用文件驗證。若 required workflow 因路徑排除持續 Pending，不偽造成功或擅改保護規則。
+- **CI 與 CD 分開鎖定**：不得設定會取消整個 Run 的全域 `cancel-in-progress: true`。本庫 Quality／Pages Job 各用 workflow＋stage＋ref 群組及 `true`，取消過期 CI；PR／main／不同驗證階段隔離。Deploy 使用固定正式 Pages 群組及 **`cancel-in-progress: false`**，新 Push 或手動 verify 不取消進行中的發布。
+- Deploy 排隊後先驗 exact head、Artifact ID、Manifest SHA-256 與當前 main；過時／缺失／無法讀取的 proof 必須失敗，不發布舊產物。GitHub concurrency 不保證 FIFO，僅保留一個 pending；正在進行的 CD 可完成，待發布版本仍須通過新鮮度檢查。
+- 手動預設 `operation=verify`，只驗收、不上傳發布 Artifact、不進入 CD 群組。正式 `deploy` 另需當次 Owner 授權、main、精確確認字串與全部品質／Artifact Gates；確認字串僅表達意圖，不是 Owner 核准證據。PR 永不部署。
+- `.nvmrc` 維持 Node.js 24；保留既有 Actions 版本／SHA、npm cache 與 `frontend/package-lock.json`，不升降級依賴。所有適用 Job `timeout-minutes: 10`；必要驗收若超時，記阻擋／待核准例外，不刪測試。歷史耗時不保證冷下載或完整 L4 的時限。
+- 保留單一 CI／Pages Workflow、main 的 Quality → Pages／55 URL／Artifact Validation → Deploy、原 Browser／PDF／QR 斷言、正式 www 根網域及空 Base Path；不因節流改功能、SEO、DNS 或正式環境設定。
 
-### 本次 CI 額度優化交付界線（2026-12-04）
+### Artifact、證據與 KPI
 
-工作分支為 `ci/quota-optimization-and-agents`，基準為查核後最新 `main`。只可修改本檔既有 SSOT 區塊及 `.github/workflows/` YAML；本區塊之後的 Next.js Agent Rules、工程規範與歷史任務限制保持原始 bytes。禁止變更 `frontend/`、相依套件、55 URL、Design Collection、Modern Services、雙語 Footer、跨站／SEO 契約及 DC-007／R01 歷史證據。
+- 一般 CI／build 產物預設 **1 天**；PR 排錯報告與必要失敗截圖／trace **3 天**。一般成功 CI 不重複上傳大型截圖或完整包；只保留小型報告／manifest，發布 Artifact 只由真正發布路徑產生。
+- 正式驗收、UAT、交付原始證據依核准的隔離儲存與合約封存，不適用一般 1／3 天清理。保留舊失敗、重測與真實命令，驗證 SHA／可讀性後才可依核准政策清理。本庫沿用完整驗收的既有 7 天**暫存交接**，不是正式 archive；正式封存目的地及保存期尚未核准，不宣稱封存或交付結案，不擅自刪舊證據或採購儲存。
+- INFRA-001 的三項 KPI 是**遠端完整 CI 次數、計費分鐘、儲存 GB-hours 各相對基線降低至少 80%**，不是把三者混成單一比率。正式文件尚未定義本庫基線視窗／數值；本次觀測窗只能標示提案。
+- 分開實測、歷史估計與未知資料：Run metadata 次數不等於完整 CI 次數，Job elapsed 不等於計費分鐘，Artifact bytes 不等於 GB-hours。沒有可比完整基線／post 期或帳務來源時，不宣稱達標；紀錄 `NOT_AVAILABLE`／`BLOCKED_PERMISSION` 與限制。
 
-完成本次完整本機 Gate 與事件／依賴／permissions／concurrency／timeout 驗證後，才可 Commit、Push 並建立指向 `main` 的 **Draft PR**。本次不解除 Draft、不 Merge、不 Deploy、不實際 dispatch；測試結果、失敗紀錄與節流估算保存在 `/tmp` 與最終 PR，不擴大允許檔案範圍。Draft Job 正確略過不代表 CI 已驗收成功，預估節省不等於實際 Actions 帳單或已回收額度。
+### 授權、權限與本次交付界線
+
+- 本次延續 `ci/quota-optimization-and-agents` 與 [Draft PR #68](https://github.com/xk2022/xk-website/pull/68)，不建立重複 PR。獨立工作分支、最小 Diff；只對齊本檔既有 SSOT 與 `.github/workflows/` YAML，其他 tracked 檔案、Next.js Rules 與歷史約束保持原 bytes。
+- 未獲當次明確授權，不得 Merge、推送／修改 main、解除 Draft、觸發正式部署、變更正式環境或採購。早期任務的許可不延續到本次；本機全綠或遠端 CI 成功不提升授權。
+- 必須核對 Branch Protection、Required Checks、Draft、純文件及 main 門檻；API 權限不足記 **`BLOCKED_PERMISSION`**，不可從空 rulesets、protected=false 或 skipped checks 推論所有合併門檻已通過，更不可自行改設定。
+- INFRA-001 對齊本機驗收通過、公司治理允許後，才可 Commit／Push 並更新同一 Draft PR；若 Push 被正式額度政策禁止，僅本機 Commit 與可讀證據 Bundle。這次不實際 dispatch／rerun、Ready、Merge、Deploy 或採購，不以 Draft skipped 宣稱 L3 成功。
+- 不修改 frontend、功能、依賴、55 URL、Design Collection、Services、Footer、Portfolio／Showcase、法律／SEO、DNS、正式網域、歷史驗收證據或其他 Repository；不提交憑證與真實客戶資料，不更名。報告／KPI／回滾 Patch／原始證據放本次隔離 Bundle 與同一 PR，無需另造記錄自身 SHA 的提交。
 
 <!-- BEGIN:nextjs-agent-rules -->
 
