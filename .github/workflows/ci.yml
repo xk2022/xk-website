@@ -2,16 +2,40 @@ name: Website CI and GitHub Pages
 
 on:
   pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.gitignore'
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.gitignore'
   workflow_dispatch:
+    inputs:
+      operation:
+        description: 'verify: full acceptance without publishing; deploy: separately authorized main release'
+        type: choice
+        options: [verify, deploy]
+        default: verify
+        required: true
+      confirm_deploy:
+        description: 'Deploy only: after Owner authorization, type DEPLOY www.xplorekaleidoscope.com'
+        type: string
+        default: ''
+        required: false
 
 permissions:
   contents: read
 
+# Required company policy. A new main run also cancels an in-flight main release;
+# do not dispatch verification on main while a production deployment is active.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 defaults:
   run:
@@ -20,8 +44,9 @@ defaults:
 jobs:
   quality:
     name: Typecheck, lint and production build
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     env:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
@@ -37,11 +62,31 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
+      - name: Validate manual operation and deployment intent
+        id: authorize-dispatch
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          REQUESTED_OPERATION: ${{ inputs.operation }}
+          DEPLOY_CONFIRMATION: ${{ inputs.confirm_deploy }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          const operation = process.env.REQUESTED_OPERATION;
+          assert.ok(["verify", "deploy"].includes(operation), "Unknown manual operation.");
+          if (operation === "deploy") {
+            assert.equal(process.env.GITHUB_REF, "refs/heads/main", "Production deployment requires main.");
+            assert.equal(process.env.DEPLOY_CONFIRMATION, "DEPLOY www.xplorekaleidoscope.com", "Production deployment requires explicit intent and separate Owner authorization.");
+          }
+          NODE
+
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Generate Next.js route types
+        run: npx next typegen
+
       - name: Check TypeScript
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
       - name: Check ESLint
         run: npm run lint
@@ -52,8 +97,10 @@ jobs:
       - name: Build production website
         run: npm run build
 
-      # This is diagnostic build output, not a Vercel --prebuilt deployment.
+      # Diagnostic output is retained for explicit acceptance/release runs only.
+      # This is not a Vercel --prebuilt deployment.
       - name: Upload Next.js build output
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nextjs-build-output
@@ -66,14 +113,16 @@ jobs:
 
   pages-build:
     name: Build GitHub Pages artifact
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && github.event_name != 'pull_request'
     needs: quality
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     permissions:
       contents: read
       pages: read
     env:
       NEXT_TELEMETRY_DISABLED: "1"
+      OW_BROWSER_ORIGIN: http://127.0.0.1:3286
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -110,28 +159,228 @@ jobs:
         env:
           XK_PAGES_BASE_PATH: ""
 
-      - name: Verify Home, Portfolio, Solutions, Services and Footer browser behavior
-        if: github.event_name == 'pull_request'
+      - name: Validate artifact and all 55 public routes
         run: |
-          npm install --prefix "$RUNNER_TEMP/ow-browser" --no-package-lock --no-audit --no-fund playwright@1.65.1 axe-core@4.14.1
-          "$RUNNER_TEMP/ow-browser/node_modules/.bin/playwright" install --with-deps chromium
-          python3 -m http.server 3286 --bind 127.0.0.1 --directory out > "$RUNNER_TEMP/ow-browser-server.log" 2>&1 &
+          mkdir -p "$RUNNER_TEMP/website-acceptance"
+          cat > "$RUNNER_TEMP/website-acceptance/serve-pages.py" <<'PY'
+          import functools
+          import http.server
+          from pathlib import Path
+          root = Path("out").resolve()
+          class Handler(http.server.SimpleHTTPRequestHandler):
+              def send_error(self, code, message=None, explain=None):
+                  if code != 404:
+                      return super().send_error(code, message, explain)
+                  body = (root / "404.html").read_bytes()
+                  self.send_response(404)
+                  self.send_header("Content-Type", "text/html; charset=utf-8")
+                  self.send_header("Content-Length", str(len(body)))
+                  self.end_headers()
+                  if self.command != "HEAD":
+                      self.wfile.write(body)
+          handler = functools.partial(Handler, directory=str(root))
+          http.server.ThreadingHTTPServer(("127.0.0.1", 3286), handler).serve_forever()
+          PY
+          python3 "$RUNNER_TEMP/website-acceptance/serve-pages.py" > "$RUNNER_TEMP/website-acceptance/server.log" 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:3286/portfolio/ >/dev/null; then break; fi
             sleep 1
           done
-          OW_BROWSER_TOOLS="$RUNNER_TEMP/ow-browser" OW_BROWSER_EVIDENCE="$RUNNER_TEMP/ow-browser-evidence" node scripts/test-portfolio-browser.mjs
+          npm run test:smoke -- --base-url http://127.0.0.1:3286/ --output "$RUNNER_TEMP/website-acceptance/http-smoke.json"
+
+      # L2: explicit final acceptance only. Routine Ready PRs run the L1 quality
+      # job above; changing that tier never removes the existing browser suites.
+      - name: Verify Home, Portfolio, Solutions, Services and Footer browser behavior
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ow-browser" --no-package-lock --no-audit --no-fund playwright@1.65.1 axe-core@4.14.1
+          "$RUNNER_TEMP/ow-browser/node_modules/.bin/playwright" install --with-deps chromium
+          python3 "$RUNNER_TEMP/website-acceptance/serve-pages.py" > "$RUNNER_TEMP/website-acceptance/browser-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3286/portfolio/ >/dev/null; then break; fi
+            sleep 1
+          done
+          OW_BROWSER_MODE=pages OW_BROWSER_TOOLS="$RUNNER_TEMP/ow-browser" OW_BROWSER_EVIDENCE="$RUNNER_TEMP/ow-browser-evidence" node scripts/test-portfolio-browser.mjs
           OW_BROWSER_ORIGIN=http://127.0.0.1:3286 OW_BROWSER_TOOLS="$RUNNER_TEMP/ow-browser" OW_BROWSER_EVIDENCE="$RUNNER_TEMP/ow-browser-evidence" node scripts/test-modern-services-browser.mjs
           OW_BROWSER_ORIGIN=http://127.0.0.1:3286 OW_BROWSER_TOOLS="$RUNNER_TEMP/ow-browser" OW_BROWSER_EVIDENCE="$RUNNER_TEMP/ow-browser-evidence" node scripts/test-modern-footer-browser.mjs
 
-      - name: Retain Home, Portfolio and Solutions browser evidence
-        if: always() && github.event_name == 'pull_request'
+      - name: Install pinned PDF and independent QR verification tools
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: frontend
+        shell: bash
+        env:
+          OW_BROWSER_TOOLS: ${{ runner.temp }}/ow-browser
+          OW_BROWSER_EVIDENCE: ${{ runner.temp }}/ow-browser-evidence
+        run: |
+          python3 ../scripts/run-with-evidence.py --receipt "$OW_BROWSER_EVIDENCE/pdf-tool-install.json" --log "$OW_BROWSER_EVIDENCE/pdf-tool-install.log" --timeout 180 -- python3 -m pip install --disable-pip-version-check --no-input --target "$RUNNER_TEMP/quotation-python" "PyMuPDF==1.26.6" "zxing-cpp==2.3.0" "Pillow==13.0.0"
+      - name: Verify actual A4 PDFs and independently decode both printed QR codes
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: frontend
+        shell: bash
+        env:
+          PYTHONPATH: ${{ runner.temp }}/quotation-python
+          OW_BROWSER_TOOLS: ${{ runner.temp }}/ow-browser
+          OW_BROWSER_EVIDENCE: ${{ runner.temp }}/ow-browser-evidence
+        run: |
+          python3 "$RUNNER_TEMP/website-acceptance/serve-pages.py" > "$RUNNER_TEMP/website-acceptance/pdf-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3286/quotation/ >/dev/null; then break; fi
+            sleep 1
+          done
+          cat > "$RUNNER_TEMP/capture-quotation-pdf.mjs" <<'XK_CAPTURE_PDF_NODE'
+          import { createRequire } from 'node:module';
+          import { pathToFileURL } from 'node:url';
+          import { readFile, writeFile, mkdir } from 'node:fs/promises';
+          import { createHash } from 'node:crypto';
+          import assert from 'node:assert/strict';
+          import { resolve } from 'node:path';
+          assert.ok(process.env.OW_BROWSER_TOOLS && process.env.OW_BROWSER_EVIDENCE, 'Browser tools and evidence directories are required');
+          const requireTools=createRequire(resolve(process.env.OW_BROWSER_TOOLS,'package.json'));
+          const { chromium }=requireTools('playwright-core');
+          const playwrightVersion=requireTools('playwright-core/package.json').version;assert.equal(playwrightVersion,'1.65.1');
+          const { quotationCatalog }=await import(pathToFileURL(resolve('src/config/quotation.ts')).href);
+          const fixture=JSON.parse(await readFile(resolve('scripts/fixtures/quotation-contract.json'),'utf8'));
+          const origin=new URL(process.env.OW_BROWSER_ORIGIN ?? 'http://127.0.0.1:3286');
+          assert.ok(['127.0.0.1','localhost'].includes(origin.hostname) && origin.pathname==='/' && !origin.search && !origin.hash, 'PDF acceptance must use the local immutable Pages artifact');
+          const base=origin.origin;const out=resolve(process.env.OW_BROWSER_EVIDENCE,'quotation-pdf');await mkdir(out,{recursive:true});
+          const sha=b=>createHash('sha256').update(b).digest('hex');
+          const executablePath=process.env.XK_CHROMIUM_PATH || undefined;
+          const snapshots=['src/config/quotation.ts','src/components/sections/quotation/quotation-estimator.tsx','src/components/sections/quotation/quotation-summary.tsx','src/components/sections/quotation/quotation.css','public/brand/source/xk-logo-horizontal.svg','public/images/quotation/portfolio-qr.svg','public/images/quotation/website-qr.svg','scripts/fixtures/quotation-contract.json'];
+          const sources=Object.fromEntries(await Promise.all(snapshots.map(async p=>[p,sha(await readFile(resolve(p)))])));
+          await writeFile(resolve(out,'catalog-snapshot.json'),JSON.stringify(quotationCatalog,null,2)+'\n');
+          const customer='測試客戶'.repeat(10),project='測試專案'.repeat(15);
+          const selectedBuild=quotationCatalog.builds.find(b=>b.id==='shop');assert.ok(selectedBuild);
+          const compatible=quotationCatalog.addons.filter(a=>a.applicableBuildIds.includes(selectedBuild.id));
+          const maximum=Math.max(...quotationCatalog.builds.map(b=>quotationCatalog.addons.filter(a=>a.applicableBuildIds.includes(b.id)).length));
+          assert.equal(compatible.length,maximum);assert.equal(maximum,17);
+          assert.deepEqual(compatible.map(a=>a.id),fixture.addonIds,'All 17 independently registered add-ons must be exercised');
+          assert.equal(customer.length,Number(fixture.personalInputs['quotation-customer']));assert.equal(project.length,Number(fixture.personalInputs['quotation-project']));
+          const result={task:'Manual final acceptance: actual quotation A4 PDF capture',startedAt:new Date().toISOString(),base,tool:{playwright:playwrightVersion,executablePath,sourceSha256:sha(await readFile(new URL(import.meta.url)))},sources,expected:{build:'shop',service:'website',addons:compatible.map(a=>({id:a.id,name:a.name})),maximum,customer,project},scope:'Real UI selection and unchanged production print CSS, Playwright page.pdf with preferCSSPageSize. No browser Save as PDF dialog acceptance, no DOM/style injection, no interception.',cases:[],status:'PENDING'};
+          await writeFile(resolve(out,'capture-result.json'),JSON.stringify(result,null,2)+'\n');
+          let browser,currentPage;
+          try{
+           browser=await chromium.launch({executablePath,args:['--no-sandbox','--disable-dev-shm-usage']});result.browser=browser.version();
+           assert.ok(result.browser.startsWith('159.'));
+           for(const row of [{style:'modern',path:'/quotation'},{style:'heritage',path:'/design-collection/heritage/quotation'},{style:'luxury',path:'/design-collection/luxury/quotation'}]){
+            const context=await browser.newContext({viewport:{width:1440,height:1000}});const page=await context.newPage();currentPage=page;page.setDefaultTimeout(10000);page.setDefaultNavigationTimeout(20000);
+            const events={pageErrors:[],consoleErrors:[],httpErrors:[],requestFailures:[]};
+            const currentCase={...row,url:base+row.path,status:'PENDING',events};result.cases.push(currentCase);
+            await writeFile(resolve(out,'capture-result.json'),JSON.stringify(result,null,2)+'\n');
+            page.on('pageerror',e=>events.pageErrors.push(e.message));page.on('console',m=>{if(m.type()==='error')events.consoleErrors.push(m.text());});page.on('response',r=>{if(r.status()>=400)events.httpErrors.push({url:r.url(),status:r.status()});});page.on('requestfailed',r=>events.requestFailures.push({url:r.url(),error:r.failure()?.errorText}));
+            const response=await page.goto(base+row.path,{waitUntil:'load'});assert.equal(response.status(),200);
+            await page.locator('#quotation-service-website:enabled').waitFor();
+            const preflight=await page.locator('input[type="radio"]').evaluateAll(nodes=>nodes.map(n=>({id:n.id,name:n.name,disabled:n.disabled,checked:n.checked})));
+            assert.equal(await page.locator('#quotation-build-shop').count(),1);
+            await page.locator('#quotation-service-website').check();await page.locator('#quotation-build-shop').check();
+            assert.equal(await page.locator('input[name="quotation-addon"]').count(),compatible.length);
+            for(const a of compatible){const control=page.locator('#quotation-addon-'+a.id);assert.equal(await control.count(),1);assert.equal(await control.isEnabled(),true);await control.check();}
+            await page.locator('#quotation-complexity-advanced').check();
+            await page.locator('#quotation-customer').fill(customer);await page.locator('#quotation-project').fill(project);
+            assert.equal(await page.locator('#quotation-customer').inputValue(),customer);assert.equal(await page.locator('#quotation-project').inputValue(),project);
+            assert.equal(await page.locator('[data-summary-addon][data-selected="true"]').count(),17);
+            await page.evaluate(async()=>{await document.fonts.ready;await Promise.all(Array.from(document.querySelectorAll('.quotation-paper img')).map(img=>img.decode()));});
+            const currentState=await page.evaluate(()=>({url:location.href,selection:JSON.parse(localStorage.getItem('xk:quotation:v1')),customer:document.querySelector('#quotation-customer').value,project:document.querySelector('#quotation-project').value,printScope:document.querySelector('[data-quotation-page="true"]')!==null}));
+            assert.ok(currentState.printScope);assert.equal(JSON.stringify(currentState.selection).includes(customer),false);assert.equal(JSON.stringify(currentState.selection).includes(project),false);
+            const images=await page.locator('.quotation-paper img').evaluateAll(nodes=>nodes.map(img=>({id:img.id,src:img.getAttribute('src'),complete:img.complete,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight})));
+            assert.equal(images.length,3);assert.ok(images.every(i=>i.complete&&i.naturalWidth>0));
+            for(const image of images){const res=await context.request.get(base+image.src);assert.equal(res.status(),200);const expected=sources['public'+image.src];assert.ok(expected);assert.equal(sha(await res.body()),expected);}
+            await page.emulateMedia({media:'print'});await page.evaluate(async()=>{await document.fonts.ready;});
+            const geometry=await page.locator('.quotation-paper').evaluate(paper=>{const b=paper.getBoundingClientRect();const rect=r=>({x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom});return{paper:rect(b),clientWidth:paper.clientWidth,scrollWidth:paper.scrollWidth,clientHeight:paper.clientHeight,scrollHeight:paper.scrollHeight,overflow:getComputedStyle(paper).overflow,qr:Array.from(paper.querySelectorAll('.quotation-qr')).map(i=>({id:i.id,...rect(i.getBoundingClientRect())})),logo:rect(paper.querySelector('.quotation-paper-logo').getBoundingClientRect()),selected:paper.querySelectorAll('[data-summary-addon][data-selected="true"]').length,text:paper.innerText};});
+            assert.ok(geometry.scrollWidth<=geometry.clientWidth+1);assert.ok(geometry.scrollHeight<=geometry.clientHeight+1);
+            const pdf=resolve(out,row.style+'-shop-17-long-fields.pdf');await page.pdf({path:pdf,preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false});
+            assert.deepEqual(events,{pageErrors:[],consoleErrors:[],httpErrors:[],requestFailures:[]});
+            Object.assign(currentCase,{url:page.url(),status:'PASS',preflight,currentState,images,printGeometry:geometry,pdf,pdfSha256:sha(await readFile(pdf))});
+            await writeFile(resolve(out,'capture-result.json'),JSON.stringify(result,null,2)+'\n');await context.close();currentPage=null;console.log(JSON.stringify({style:row.style,status:'PASS',pdf,addons:17}));
+           }
+           assert.equal(result.cases.length,3);result.status='PASS';
+          }catch(error){result.status='FAIL';for(const row of result.cases)if(row.status==='PENDING')row.status='FAIL';result.error={message:error.message,stack:error.stack};process.exitCode=1;if(currentPage)await currentPage.screenshot({path:resolve(out,'capture-failure.png'),fullPage:true}).catch(()=>{});console.error(error.stack);}
+          finally{if(browser)await browser.close();result.completedAt=new Date().toISOString();await writeFile(resolve(out,'capture-result.json'),JSON.stringify(result,null,2)+'\n');}
+          XK_CAPTURE_PDF_NODE
+          cat > "$RUNNER_TEMP/verify-quotation-pdf.py" <<'XK_VERIFY_PDF_PY'
+          from pathlib import Path
+          import sys,json,hashlib,re,argparse,traceback
+          from collections import Counter
+          from datetime import datetime,timezone
+          from importlib.metadata import version
+          import fitz,zxingcpp
+          from PIL import Image
+          parser=argparse.ArgumentParser();parser.add_argument('directory');args=parser.parse_args()
+          root=Path(args.directory);capture=json.loads((root/'capture-result.json').read_text());catalog=json.loads((root/'catalog-snapshot.json').read_text())
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest();compact=lambda t:re.sub(r'\s+','',t)
+          expected_urls=['https://www.xplorekaleidoscope.com/','https://showcase.xplorekaleidoscope.com/']
+          expected_addons=[a for a in catalog['addons'] if 'shop' in a['applicableBuildIds']]
+          assert len(expected_addons)==17
+          result={'task':'Manual final acceptance: actual A4 PDF verification','startedAt':datetime.now(timezone.utc).isoformat(),'base':capture['base'],'captureResultSha256':sha(root/'capture-result.json'),'browser':capture.get('browser'),'toolSha256':sha(Path(__file__)),'tools':{'python':sys.version.split()[0],'PyMuPDF':version('PyMuPDF'),'zxing-cpp':version('zxing-cpp'),'Pillow':version('Pillow')},'scope':'Unmodified app-generated PDF physical page count, A4 dimensions, extracted complete text, all text bounds, original full-page raster and independent decoded QR at150/300dpi; no PDF cropping, page deletion, custom CSS, fit scaling or browser Save as PDF dialog claim.','cases':[],'tests':[],'manualVisual':'REQUIRES_REVIEW_OUTSIDE_AUTOMATED_CI','status':'PENDING'}
+          def test(id,ok,**details):result['tests'].append({'id':id,'status':'PASS' if ok else 'FAIL',**details})
+          try:
+           test('CAPTURE-COMPLETE',capture['status']=='PASS' and len(capture['cases'])==3 and [r['style'] for r in capture['cases']]==['modern','heritage','luxury'],actualCaptureStatus=capture['status'],actualStyles=[r['style'] for r in capture['cases']])
+           for name,want in {'PyMuPDF':'1.26.6','zxing-cpp':'2.3.0','Pillow':'13.0.0'}.items():
+            test('PINNED-'+name,version(name)==want,expected=want,actual=version(name))
+           for row in capture['cases']:
+            style=row['style'];source=Path(row['pdf']);doc=fitz.open(source);case={'style':style,'pdf':str(source),'sha256':sha(source),'bytes':source.stat().st_size,'pageCount':len(doc),'pages':[]};alltext='';qr_urls={150:[],300:[]}
+            test(style+'-SINGLE-A4-PAGE',len(doc)==1,expected=1,actual=len(doc))
+            for i,page in enumerate(doc):
+             dims=[page.rect.width,page.rect.height];mm=[v*25.4/72 for v in dims]
+             test(f'{style}-PAGE-{i+1}-A4-PORTRAIT',abs(dims[0]-210/25.4*72)<=1 and abs(dims[1]-297/25.4*72)<=1 and dims[0]<dims[1],actualPt=dims,actualMm=mm,tolerancePt=1)
+             text=page.get_text('text',sort=False);alltext+=text+'\n';textpath=root/f'{style}-page-{i+1}-text.txt';textpath.write_text(text)
+             spans=[]
+             for block in page.get_text('dict')['blocks']:
+              if block['type']!=0:continue
+              for line in block['lines']:
+               for span in line['spans']:spans.append({'text':span['text'],'bbox':list(span['bbox']),'font':span['font'],'sizePt':span['size']})
+             outside=[s for s in spans if s['bbox'][0]<-0.1 or s['bbox'][1]<-0.1 or s['bbox'][2]>dims[0]+0.1 or s['bbox'][3]>dims[1]+0.1]
+             spanpath=root/f'{style}-page-{i+1}-spans.json';spanpath.write_text(json.dumps(spans,ensure_ascii=False,indent=2)+'\n')
+             test(f'{style}-PAGE-{i+1}-TEXT-BOUNDS',not outside,total=len(spans),outside=outside,tolerancePt=0.1)
+             pageinfo={'number':i+1,'sizePt':dims,'sizeMm':mm,'text':str(textpath),'textSha256':sha(textpath),'spans':str(spanpath),'spansSha256':sha(spanpath),'renders':[]}
+             for dpi in [150,300]:
+              pix=page.get_pixmap(dpi=dpi,alpha=False);image=Image.frombytes('RGB',[pix.width,pix.height],pix.samples);png=root/f'{style}-page-{i+1}-{dpi}dpi.png';image.save(png)
+              decoded=zxingcpp.read_barcodes(image,formats=zxingcpp.BarcodeFormat.QRCode);urls=[r.text for r in decoded];qr_urls[dpi]+=urls
+              if i==0:
+               paper=row['printGeometry']['paper'];logo=row['printGeometry']['logo'];scale=dims[0]/paper['width']*dpi/72
+               box=[max(0,int((logo['x']-paper['x'])*scale)),max(0,int((logo['y']-paper['y'])*scale)),min(pix.width,int((logo['right']-paper['x'])*scale+1)),min(pix.height,int((logo['bottom']-paper['y'])*scale+1))]
+               crop=image.crop(tuple(box));ink=sum(1 for rgb in crop.getdata() if min(rgb)<200);area=crop.width*crop.height
+               crop_path=root/f'{style}-printed-logo-{dpi}dpi.png';crop.save(crop_path)
+               test(f'{style}-ACTUAL-PRINTED-LOGO-{dpi}DPI',area>0 and ink>100 and ink/area>0.005,regionPx=box,nonWhitePixels=ink,areaPixels=area,render=str(crop_path),renderSha256=sha(crop_path))
+              positions=[{'text':r.text,'cornersPx':[[getattr(r.position,k).x,getattr(r.position,k).y] for k in ['top_left','top_right','bottom_right','bottom_left']]} for r in decoded]
+              pageinfo['renders'].append({'dpi':dpi,'path':str(png),'sha256':sha(png),'sizePx':[pix.width,pix.height],'actualDecodedUrls':urls,'positions':positions})
+             case['pages'].append(pageinfo)
+            for dpi,urls in qr_urls.items():
+             test(f'{style}-DECODE-BOTH-QR-{dpi}DPI',Counter(urls)==Counter(expected_urls),expected=expected_urls,actual=urls)
+             first=case['pages'][0]['renders'][[150,300].index(dpi)]['actualDecodedUrls']
+             test(f'{style}-QR-ON-SOLE-FIRST-PAGE-{dpi}DPI',len(doc)==1 and Counter(first)==Counter(expected_urls),pageCount=len(doc),firstPageDecoded=first)
+            normal=compact(alltext)
+            test(style+'-FULL-CUSTOMER-40-CJK',compact(capture['expected']['customer']) in normal,expectedLength=40)
+            test(style+'-FULL-PROJECT-60-CJK',compact(capture['expected']['project']) in normal,expectedLength=60)
+            test(style+'-ALL-17-ADDON-NAMES',all(compact(a['name']) in normal for a in expected_addons),matched=[{'id':a['id'],'found':compact(a['name']) in normal} for a in expected_addons])
+            test(style+'-ALL-17-SELECTED',normal.count('已選·')==17,actual=normal.count('已選·'),expected=17)
+            test(style+'-18-TOTAL-SELECTED',compact('18 項') in normal)
+            required=['數位服務方案摘要','非正式報價單','電商網站','本次預估費用','年度維護／服務費','第三方服務費','待評估／面議','已知一次性項目至少NT$101,500','本摘要不是正式報價、訂單或合約','Explore Possibilities. Create Digital Value.','www.xplorekaleidoscope.com','官網','作品展示中心']
+            test(style+'-FULL-REQUIRED-TEXT',all(compact(t) in normal for t in required),items=[{'text':t,'found':compact(t) in normal} for t in required])
+            test(style+'-NO-MISSING-GLYPH',len(normal)>1000 and '\ufffd' not in alltext and '\x00' not in alltext,characters=len(normal),replacementCount=alltext.count('\ufffd'))
+            result['cases'].append(case);doc.close()
+          except Exception as error:
+           test('VERIFIER-EXECUTION',False,error=str(error),traceback=traceback.format_exc())
+          result['completedAt']=datetime.now(timezone.utc).isoformat();failed=[t for t in result['tests'] if t['status']=='FAIL'];result['status']='FAIL' if failed else 'AUTOMATED_PASS';result['totals']={'tests':len(result['tests']),'pass':len(result['tests'])-len(failed),'fail':len(failed)}
+          (root/'verification-result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+          print(json.dumps({'status':result['status'],'totals':result['totals'],'failed':[t['id'] for t in failed]}));sys.exit(1 if failed else 0)
+          XK_VERIFY_PDF_PY
+          python3 ../scripts/run-with-evidence.py --receipt "$OW_BROWSER_EVIDENCE/pdf-capture.json" --log "$OW_BROWSER_EVIDENCE/pdf-capture.log" --timeout 180 -- node "$RUNNER_TEMP/capture-quotation-pdf.mjs"
+          python3 ../scripts/run-with-evidence.py --receipt "$OW_BROWSER_EVIDENCE/pdf-verification.json" --log "$OW_BROWSER_EVIDENCE/pdf-verification.log" --timeout 180 -- python3 "$RUNNER_TEMP/verify-quotation-pdf.py" "$OW_BROWSER_EVIDENCE/quotation-pdf"
+
+      - name: Retain acceptance evidence
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: portfolio-browser-evidence
-          path: ${{ runner.temp }}/ow-browser-evidence
+          name: website-acceptance-evidence
+          path: |
+            ${{ runner.temp }}/website-acceptance
+            ${{ runner.temp }}/ow-browser-evidence
           if-no-files-found: warn
           retention-days: 7
 
@@ -144,10 +393,15 @@ jobs:
 
   deploy:
     name: Deploy GitHub Pages
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name != 'pull_request' || github.event.pull_request.draft == false) &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' ||
+       (github.event_name == 'workflow_dispatch' && inputs.operation == 'deploy' &&
+        inputs.confirm_deploy == 'DEPLOY www.xplorekaleidoscope.com'))
     needs: pages-build
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
