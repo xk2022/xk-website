@@ -4,6 +4,10 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import "./immersive-gateway.css";
 
+const gatewayArtSrcSet = "/design-collection/kaleidoscope-gateway-512.webp 512w, /design-collection/kaleidoscope-gateway-768.webp 768w, /design-collection/kaleidoscope-gateway.webp 1024w";
+// Matches .xkg2-wheel widths: min(94vw, 64svh) at <=600px, min(66svh, 70vw) in short landscape, otherwise min(74svh, 84vw, 740px).
+const gatewayArtSizes = "(max-width: 600px) min(94vw, 64svh), (max-height: 550px) and (min-width: 601px) min(66svh, 70vw), min(74svh, 84vw, 740px)";
+
 const sectors = [
   { id: "modern", en: "Modern", zh: "現代專業", clip: "m", color: "#3157d5", path: "M 83 259 A 482 482 0 0 1 917 259 L 673 400 A 200 200 0 0 0 327 400 Z" },
   { id: "heritage", en: "Heritage", zh: "經典復古", clip: "h", color: "#8a3b2e", path: "M 500 982 A 482 482 0 0 1 83 259 L 327 400 A 200 200 0 0 0 500 700 Z" },
@@ -30,10 +34,15 @@ export function ImmersiveGateway({ destinations, legacyAnchors }: Readonly<{ des
     timer.current = setTimeout(() => window.location.assign(destinations[id]), 360);
   }
 
-  return <main id="main-content" className="xkg2-screen" data-gateway-location="home" data-paused={paused} data-leaving={transition !== null} style={transition ?? undefined}>
+  return <>
+  <a className="xkg2-skip" href="#gateway-choices">跳至風格選單</a>
+  <main id="main-content" className="xkg2-screen" data-gateway-location="home" data-paused={paused} data-leaving={transition !== null} style={transition ?? undefined}>
     <h1 className="xkg2-eyebrow" lang="en">Xplore Kaleidoscope</h1>
     <div className="xkg2-wheel">
-      <Image className="xkg2-art" src="/design-collection/kaleidoscope-gateway.webp" width={1024} height={1024} alt="" unoptimized loading="eager" fetchPriority="high" />
+      {/* Responsive LCP art: same approved artwork, smaller renditions for small viewports. */}
+      <link rel="preload" as="image" href="/design-collection/kaleidoscope-gateway.webp" imageSrcSet={gatewayArtSrcSet} imageSizes={gatewayArtSizes} fetchPriority="high" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- next/image drops srcSet when unoptimized; responsive art needs it. */}
+      <img className="xkg2-art" src="/design-collection/kaleidoscope-gateway.webp" srcSet={gatewayArtSrcSet} sizes={gatewayArtSizes} width={1024} height={1024} alt="" loading="eager" fetchPriority="high" decoding="async" />
       <div className="xkg2-center"><Image src="/brand/source/xk-logo-white.svg" alt="XK SYSTEM" width={620} height={410} unoptimized /><p lang="en">ONE BRAND.<br />INFINITE PERSPECTIVES.</p></div>
       <svg className="xkg2-links" viewBox="0 0 1000 1000" role="group" aria-label="萬花筒三種網站風格">
         <defs>{sectors.map(s => <path key={s.id} id={`gateway-${s.clip}`} d={s.path} />)}{sectors.map(s => <clipPath id={`gateway-c${s.clip}`} key={s.id}><use href={`#gateway-${s.clip}`} /></clipPath>)}<linearGradient id="gateway-gold" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#fff4cc" stopOpacity="0"/><stop offset=".5" stopColor="#fff4cc" stopOpacity=".9"/><stop offset="1" stopColor="#fff4cc" stopOpacity="0"/></linearGradient></defs>
@@ -44,8 +53,9 @@ export function ImmersiveGateway({ destinations, legacyAnchors }: Readonly<{ des
       </svg>
     </div>
     <p className="xkg2-prompt">選擇你的視角 · 探索不同的可能</p>
-    <nav className="xkg2-choices" aria-label="三種設計入口">{sectors.map(s => <a key={s.id} href={destinations[s.id]} className={`xkg2-choice ${"xkg2-" + s.id}`} onClick={e=>select(e,s.id,s.color)}><strong lang="en">{s.en}</strong><span>{s.zh} ↗</span></a>)}</nav>
+    <nav id="gateway-choices" tabIndex={-1} className="xkg2-choices" aria-label="三種設計入口">{sectors.map(s => <a key={s.id} href={destinations[s.id]} className={`xkg2-choice ${"xkg2-" + s.id}`} onClick={e=>select(e,s.id,s.color)}><strong lang="en">{s.en}</strong><span>{s.zh} ↗</span></a>)}</nav>
     <button type="button" className="xkg2-motion" aria-label={paused ? "播放動畫" : "暫停動畫"} aria-pressed={paused} onClick={()=>setPaused(v=>!v)}>{paused ? "▶" : "Ⅱ"}</button>
     <div className="xkg2-veil" aria-hidden="true" />
-  </main>;
+  </main>
+  </>;
 }
