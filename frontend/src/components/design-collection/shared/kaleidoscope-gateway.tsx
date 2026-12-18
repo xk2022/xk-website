@@ -6,6 +6,10 @@ import type { DesignStyleId } from "@/lib/design-collection/types";
 
 import "./kaleidoscope-gateway.css";
 
+const gatewayArtSrcSet = "/design-collection/kaleidoscope-gateway-512.webp 512w, /design-collection/kaleidoscope-gateway-768.webp 768w, /design-collection/kaleidoscope-gateway.webp 1024w";
+// Matches .xkg1-wheel: min(100%, 56svh) at <=640px inside the padded gallery section, otherwise min(100%, 62svh, 38rem).
+const gatewayArtSizes = "(max-width: 640px) min(92vw, 56svh), min(90vw, 62svh, 38rem)";
+
 const sectors = [
   { id: "modern", name: "Modern 現代專業", path: "M 83 259 A 482 482 0 0 1 917 259 L 673 400 A 200 200 0 0 0 327 400 Z", color: "#81e6ff" },
   { id: "heritage", name: "Heritage 懷舊復古", path: "M 500 982 A 482 482 0 0 1 83 259 L 327 400 A 200 200 0 0 0 500 700 Z", color: "#f4e9d8" },
@@ -24,7 +28,9 @@ export function KaleidoscopeGateway({ isHome = false }: Readonly<{ isHome?: bool
       <h1 id="design-collection-title" className="xkg1-title" lang="en">{isHome ? "XK SYSTEM — One Brand. Infinite Perspectives." : "One Brand. Infinite Perspectives."}</h1>
       <p className="xkg1-subtitle">一個品牌，無限視角。選擇你的設計風格。</p>
       <div className="xkg1-wheel">
-        <Image src="/design-collection/kaleidoscope-gateway.webp" alt="" width={1024} height={1024} unoptimized loading="eager" fetchPriority="high" className="xkg1-art" />
+        <link rel="preload" as="image" href="/design-collection/kaleidoscope-gateway.webp" imageSrcSet={gatewayArtSrcSet} imageSizes={gatewayArtSizes} fetchPriority="high" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- next/image drops srcSet when unoptimized; responsive art needs it. */}
+        <img src="/design-collection/kaleidoscope-gateway.webp" srcSet={gatewayArtSrcSet} sizes={gatewayArtSizes} alt="" width={1024} height={1024} loading="eager" fetchPriority="high" decoding="async" className="xkg1-art" />
         <div className="xkg1-center">
           <Image src="/brand/source/xk-logo-white.svg" alt="XK SYSTEM" width={620} height={410} unoptimized className="xkg1-logo" />
         </div>
