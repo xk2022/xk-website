@@ -78,7 +78,7 @@ export function HomeServices() {
             <CardTitle id="one-page-website-referral-title">從一頁式網站探索數位可能</CardTitle>
             <p className="type-body-sm text-muted-foreground">了解一頁式網站的適用情境與合作流程，整理品牌、服務或活動推廣的需求。</p>
           </CardHeader>
-          <div className="flex shrink-0 flex-col items-start">
+          <div className="flex shrink-0 flex-col items-start gap-2">
             <a
               {...crossSiteLinkProps("https://web.xplorekaleidoscope.com/")}
               aria-label="探索一頁式網站：了解一頁式網站建置的適用情境與合作流程（在新分頁開啟）"
