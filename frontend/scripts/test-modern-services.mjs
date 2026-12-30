@@ -13,6 +13,19 @@ import { createPageMetadata } from "../src/lib/seo.ts";
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/design-collection-contract.json", import.meta.url), "utf8"));
 const identity = ({ slug, serviceId, path }) => ({ slug, serviceId, path });
 
+test("/modern renders the approved English slogan immediately after the HomeHero title", () => {
+  const page = readFileSync(new URL("../src/app/(modern)/modern/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /^import \{\s*HomeHero\s*\} from "@\/components\/sections\/home-hero";/m);
+  assert.match(page, /export default function HomePage\(\)\s*\{\s*return\s*\(\s*<>\s*<HomeHero\s*\/>/);
+
+  const hero = readFileSync(new URL("../src/components/sections/home-hero.tsx", import.meta.url), "utf8");
+  const section = hero.match(/<Section aria-labelledby="home-title"[^>]*>([\s\S]*?)<\/Section>/);
+  assert.ok(section, "HomeHero must have a section labelled by home-title");
+  const slogans = [...section[1].matchAll(/<h1 id="home-title"[^>]*>[\s\S]*?<\/h1>\s*<p lang="en"[^>]*>([^<]*)<\/p>/g)];
+  assert.deepEqual(slogans.map(match => match[1].trim()), ["Explore Possibilities. Create Digital Value."]);
+  assert.doesNotMatch(section[1], /Digital Solutions\. Beyond Possibilities\./);
+});
+
 test("Modern homepage explains the contact page destination", () => {
   const hero = readFileSync(new URL("../src/components/sections/home-hero.tsx", import.meta.url), "utf8");
   assert.ok(hero.includes("前往聯絡頁，整理您的專案需求。"));

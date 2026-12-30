@@ -39,7 +39,7 @@ export function HomeHero() {
               <span className="block">創造無限價值。</span>
             </h1>
             <p lang="en" className="type-body-lg mt-4 max-w-xl font-medium text-[#285F94]">
-              Digital Solutions. Beyond Possibilities.
+              Explore Possibilities. Create Digital Value.
             </p>
             <p className="type-body-lg mt-5 max-w-xl font-medium text-primary">整合網站、企業系統與 AI 技術，打造更具價值的數位解決方案。</p>
             <p className="type-body mt-3 max-w-xl text-foreground">從品牌網站、客製化系統到 AI 智能應用，我們結合創意思維與技術實力，協助企業實現想法、優化流程，開創更多可能。</p>

@@ -1143,6 +1143,28 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
             self.check(f"{path} public route HTML response", True, "text/html" in content_type)
             if response["status"] == 200 and "text/html" in content_type:
                 self.documents[path] = Document(response["body"].decode("utf-8")).root
+
+        modern = [doc for path, doc in self.documents.items() if path in {"/modern", "/modern/"}]
+        self.check("Exactly one Modern homepage", 1, len(modern))
+        heroes = [section for doc in modern for section in doc.all("section")
+                  if section.attrs.get("aria-labelledby") == "home-title"]
+        self.check("Modern homepage has one hero", 1, len(heroes))
+        slogans = []
+        for hero in heroes:
+            for container in hero.all("div"):
+                children = [child for child in container.children if isinstance(child, Element)]
+                for heading, sibling in zip(children, children[1:]):
+                    if heading.tag == "h1" and heading.attrs.get("id") == "home-title" and sibling.tag == "p" and sibling.attrs.get("lang") == "en":
+                        slogans.append(sibling.text().strip())
+        self.check("Modern hero paragraph immediately after home-title",
+                   ["Explore Possibilities. Create Digital Value."], slogans)
+        old_slogan = "Digital Solutions. Beyond Possibilities."
+        self.check("Modern hero omits the old slogan", False, any(old_slogan in hero.text() for hero in heroes))
+        self.check("Gateway title", ["Xplore Kaleidoscope | Choose Your Perspective"],
+                   [title.text().strip() for path, doc in self.documents.items() if path == "/" for title in doc.all("title")])
+        self.check("No page displays the old slogan", [],
+                   [path for path, doc in self.documents.items() if old_slogan in doc.text()])
+
         for path, doc in self.documents.items():
             content_path = self.content_path(path)
             self.metadata(path, doc)
