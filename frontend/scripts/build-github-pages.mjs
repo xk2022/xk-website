@@ -797,7 +797,7 @@ for (const [relativePath, pagePath, label] of exportedPages) {
 
   if (pagePath === "/privacy") {
     const title = "隱私權政策 | Xplore Kaleidoscope";
-    const description = "了解 Xplore Kaleidoscope 網站的個人資料處理、第三方服務與隱私權相關資訊。";
+    const description = "本政策說明 Xplore Kaleidoscope 網站如何處理與您有關的資料。";
     assert.equal(privacyPageMetadata.title, title, "Privacy metadata config title is incorrect.");
     assert.equal(privacyPageMetadata.description, description, "Privacy metadata config description is incorrect.");
     const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/)?.[1] ?? "";
