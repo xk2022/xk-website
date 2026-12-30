@@ -13,6 +13,12 @@ import { createPageMetadata } from "../src/lib/seo.ts";
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/design-collection-contract.json", import.meta.url), "utf8"));
 const identity = ({ slug, serviceId, path }) => ({ slug, serviceId, path });
 
+test("Modern homepage explains the contact page destination", () => {
+  const hero = readFileSync(new URL("../src/components/sections/home-hero.tsx", import.meta.url), "utf8");
+  assert.ok(hero.includes("前往聯絡頁，整理您的專案需求。"));
+  assert.ok(!hero.includes("inquiryAction.description"));
+});
+
 test("SRV-001-REGISTRY: exactly five approved Modern service paths retain their original ServiceIds", () => {
   assert.equal(fixture.modernServiceRoutes.length, 5);
   assert.deepEqual(ServiceRegistry.map(identity), fixture.modernServiceRoutes.map(identity));

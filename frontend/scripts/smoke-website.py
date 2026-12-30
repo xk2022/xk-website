@@ -986,6 +986,26 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         controls = [element.tag for element in doc.all() if element not in draft_elements and (element.tag in {"form", "input", "textarea", "select"} or element.attrs.get("type") == "submit" or "formaction" in element.attrs or "onsubmit" in element.attrs)]
         self.check(f"{path} has no form or outbound submit outside the approved Contact draft", [], controls)
         anchors = doc.all("a")
+        modern_home = path in {"/modern", "/modern/"}
+        collection_home = path in {
+            "/design-collection/heritage", "/design-collection/heritage/",
+            "/design-collection/luxury", "/design-collection/luxury/",
+        }
+        if modern_home or collection_home:
+            modern_note = "前往聯絡頁，整理您的專案需求。"
+            notes = [element.text() for element in doc.all() if element.attrs.get("id") == "home-inquiry-note"]
+            links = [anchor for anchor in anchors if "home-inquiry-note" in anchor.attrs.get("aria-describedby", "").split()]
+            if modern_home:
+                self.check("Modern homepage has one exact enquiry note", [modern_note], notes)
+                self.check("Modern homepage note describes one contact link", ["/contact/"], [link.attrs.get("href") for link in links])
+                self.check("Modern homepage contact link has no enquiry state", [False], ["data-inquiry-state" in link.attrs for link in links])
+            else:
+                action = self.data["inquiry"]["inquiryAction"]
+                self.check(f"{path} excludes the Modern contact note", False, modern_note in doc.text())
+                self.check(f"{path} retains the shared enquiry note", [action["description"]], notes)
+                self.check(f"{path} retains one original homepage enquiry CTA",
+                           [(approved["inquiryLabel"], action["href"], approved["inquiryState"])],
+                           [(link.text().strip(), link.attrs.get("href"), link.attrs.get("data-inquiry-state")) for link in links])
         self.check(f"{path} has no unapproved phone channel", [], [anchor.attrs.get("href") for anchor in anchors if anchor.attrs.get("href", "").lower().startswith("tel:")])
         mailtos = [anchor for anchor in anchors if anchor.attrs.get("href", "").lower().startswith("mailto:")]
         footer_contacts = [anchor for footer in doc.all("footer") if footer.attrs.get("data-modern-footer") == self.design_contract["modernFooter"]["marker"] for anchor in footer.all("a") if anchor.attrs.get("data-footer-contact-email") == "true"]
