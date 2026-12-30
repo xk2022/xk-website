@@ -36,7 +36,7 @@ export function HeritageFrame({ children, pageKey }: Readonly<{ children: ReactN
       <main id="main-content" tabIndex={-1} className="htg-main">{children}</main>
       <footer className="htg-footer">
         <div className="htg-container">
-          <div className="htg-footer-introduction"><Link href={homeHref} className="htg-footer-brand" aria-label={`${site.name} Heritage 首頁`}><Image src="/brand/v2/xk-logo-white.svg" width={2198} height={480} alt={site.name} unoptimized loading="lazy" className="htg-footer-logo" /></Link><div><p lang="en" className="htg-footer-slogan">{site.slogan}</p><p>同一份 XK 品牌、服務與作品資料，以 Heritage 編輯式版面呈現。</p></div></div>
+          <div className="htg-footer-introduction"><Link href={homeHref} className="htg-footer-brand" aria-label={`${site.name} Heritage 首頁`}><Image src="/brand/v2/xk-logo-white.svg" width={2198} height={480} alt={site.name} unoptimized loading="lazy" className="htg-footer-logo" style={{ alignSelf: "center", height: "auto" }} /></Link><div><p lang="en" className="htg-footer-slogan">{site.slogan}</p><p>同一份 XK 品牌、服務與作品資料，以 Heritage 編輯式版面呈現。</p></div></div>
           <div className="htg-footer-directories">{directories.map(({ id, title, entries }) => <nav key={id} aria-labelledby={`heritage-directory-${id}`}><h2 id={`heritage-directory-${id}`}>{title}</h2><ul>{entries.map(({ href, label, linkProps }) => <li key={href}><Link {...linkProps} href={href}>{label}</Link></li>)}</ul></nav>)}</div>
           <p>{showcaseExternalNote}</p><div className="htg-footer-end"><p lang="en">© {new Date().getFullYear()} {site.name}. All rights reserved.</p><Link href="/" className="htg-footer-gateway">{navigationCopy.gateway}</Link><p>{navigationCopy.privacyPending}</p></div>
         </div>
