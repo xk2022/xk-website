@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { designCollectionRegistry } from "../../config/design-collection.ts";
 import { getSeoPage, type SeoPage } from "../../config/seo.ts";
 import { siteConfig } from "../../config/site.ts";
-import { createPageMetadata, getBrandUrl } from "../seo.ts";
+import { createPageMetadata } from "../seo.ts";
 import { describeDesignRoute } from "./routes.ts";
 import type { DesignAvailability, DesignPath, DesignRouteRequest } from "./types.ts";
 
@@ -37,9 +37,6 @@ export function describeDesignMetadata(request: DesignRouteRequest): DesignMetad
 
   // The existing helper keeps protected robots, truthful OG fields and text-only Twitter.
   const metadata = createPageMetadata(page, siteConfig);
-  if (route.canonicalPath !== route.presentationPath) {
-    metadata.alternates = { canonical: getBrandUrl(route.canonicalPath, siteConfig.url) };
-  }
   return Object.freeze({
     availability: route.availability,
     canonicalPath: route.canonicalPath,

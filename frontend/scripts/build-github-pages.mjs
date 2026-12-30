@@ -34,6 +34,7 @@ const presentationRoutes = [
   ...designContract.heritageRoutes.map((route) => ({ ...route, styleId: "heritage" })),
   ...designContract.luxuryRoutes.map((route) => ({ ...route, styleId: "luxury" })),
 ];
+const selfCanonicalPaths = new Set(presentationRoutes.map(({ path }) => path));
 function contentPathFor(path) {
   return presentationRoutes.find((route) => route.path === path)?.canonicalPath ?? (path || "/");
 }
@@ -663,7 +664,8 @@ const exportedPages = [
 for (const [relativePath, pagePath, label] of exportedPages) {
   const contentPath = contentPathFor(pagePath);
   const html = verifyExportedPage(relativePath, `${label} page`);
-  verifyBrandUrl(metadataAttribute(html, "rel", "canonical", "href"), contentPath === "/" ? "" : contentPath, `${label} canonical URL`);
+  const canonicalPath = selfCanonicalPaths.has(pagePath) ? pagePath : contentPath;
+  verifyBrandUrl(metadataAttribute(html, "rel", "canonical", "href"), canonicalPath === "/" ? "" : canonicalPath, `${label} canonical URL`);
   verifyBrandUrl(metadataAttribute(html, "property", "og:url", "content"), pagePath, `${label} Open Graph URL`);
   const robots = metadataAttribute(html, "name", "robots", "content") ?? "";
   assert.match(robots, /noindex/, `${label} must retain noindex metadata.`);
@@ -833,7 +835,12 @@ function verifySeoMetadata(html, page, label) {
   assert.equal(oneValue("name", "description"), page.description, `${label} exact SEO description is incorrect.`);
   const canonical = oneValue("rel", "canonical", "href");
   const openGraphUrl = oneValue("property", "og:url");
-  for (const [url, path] of [[canonical, contentPathFor(page.path)], [openGraphUrl, page.path]]) {
+  const canonicalPath = selfCanonicalPaths.has(page.path) ? page.path : contentPathFor(page.path);
+  if (selfCanonicalPaths.has(page.path)) {
+    assert.equal(canonical, `${pagesDeployment.origin}${page.path}/`, `${label} exact Pages canonical`);
+    assert.equal(canonical, openGraphUrl, `${label} canonical must match og:url`);
+  }
+  for (const [url, path] of [[canonical, canonicalPath], [openGraphUrl, page.path]]) {
     const expectedUrl = seo.getBrandUrl(path, siteConfig.url);
     verifyBrandUrl(url, path === "/" ? "" : path, `${label} SEO URL`);
     assert.equal(url.replace(/\/$/, ""), expectedUrl.replace(/\/$/, ""), `${label} SEO URL differs from the registry.`);
