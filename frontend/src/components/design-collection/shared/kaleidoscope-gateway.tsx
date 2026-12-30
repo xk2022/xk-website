@@ -32,7 +32,7 @@ export function KaleidoscopeGateway({ isHome = false }: Readonly<{ isHome?: bool
         {/* eslint-disable-next-line @next/next/no-img-element -- next/image drops srcSet when unoptimized; responsive art needs it. */}
         <img src="/design-collection/kaleidoscope-gateway.webp" srcSet={gatewayArtSrcSet} sizes={gatewayArtSizes} alt="" width={1024} height={1024} loading="eager" fetchPriority="high" decoding="async" className="xkg1-art" />
         <div className="xkg1-center">
-          <Image src="/brand/source/xk-logo-white.svg" alt="XK SYSTEM" width={620} height={410} unoptimized className="xkg1-logo" />
+          <Image src="/brand/v2/xk-logo-horizontal.svg" alt="XK SYSTEM" width={2198} height={480} unoptimized className="xkg1-logo" />
         </div>
         <svg viewBox="0 0 1000 1000" className="xkg1-overlay" aria-label="萬花筒三種網站風格" role="group">
           {entries.map(({ id, name, href, path, color }) => (
