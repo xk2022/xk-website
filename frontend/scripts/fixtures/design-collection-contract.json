@@ -19,7 +19,7 @@
     "gatewayLabel": "返回萬花筒共同入口",
     "galleryChromeStyle": "modern",
     "headerPageKeys": {
-      "modern": ["home", "about", "services", "solutions", "portfolio"],
+      "modern": ["home", "about", "services", "solutions", "portfolio", "contact"],
       "heritage": ["home", "about", "services", "solutions", "portfolio", "contact", "quotation"],
       "luxury": ["home", "about", "services", "solutions", "portfolio", "contact", "quotation"]
     },

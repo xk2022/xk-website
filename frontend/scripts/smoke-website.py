@@ -986,6 +986,12 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         controls = [element.tag for element in doc.all() if element not in draft_elements and (element.tag in {"form", "input", "textarea", "select"} or element.attrs.get("type") == "submit" or "formaction" in element.attrs or "onsubmit" in element.attrs)]
         self.check(f"{path} has no form or outbound submit outside the approved Contact draft", [], controls)
         anchors = doc.all("a")
+        if content_path == "/modern":
+            notes = [element.text() for element in doc.all() if element.attrs.get("id") == "home-inquiry-note"]
+            self.check("Modern homepage has one exact enquiry note", ["前往聯絡頁，整理您的專案需求。"], notes)
+            links = [anchor for anchor in anchors if "home-inquiry-note" in anchor.attrs.get("aria-describedby", "").split()]
+            self.check("Modern homepage note describes one contact link", ["/contact/"], [link.attrs.get("href") for link in links])
+            self.check("Modern homepage contact link has no enquiry state", [False], ["data-inquiry-state" in link.attrs for link in links])
         self.check(f"{path} has no unapproved phone channel", [], [anchor.attrs.get("href") for anchor in anchors if anchor.attrs.get("href", "").lower().startswith("tel:")])
         mailtos = [anchor for anchor in anchors if anchor.attrs.get("href", "").lower().startswith("mailto:")]
         footer_contacts = [anchor for footer in doc.all("footer") if footer.attrs.get("data-modern-footer") == self.design_contract["modernFooter"]["marker"] for anchor in footer.all("a") if anchor.attrs.get("data-footer-contact-email") == "true"]

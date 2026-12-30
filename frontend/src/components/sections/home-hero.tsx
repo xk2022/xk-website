@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
-import { InquiryButton } from "@/components/layout/inquiry-button";
 import { Section } from "@/components/layout/section";
 import { Button } from "@/components/ui/button";
-import { inquiryAction } from "@/config/inquiry";
 
 function DigitalNetwork() {
   return (
@@ -49,9 +47,11 @@ export function HomeHero() {
               <Button asChild size="lg" className="w-full sm:w-auto">
                 <Link href="/modern#services">探索核心服務 <ArrowRight aria-hidden="true" /></Link>
               </Button>
-              <InquiryButton label="洽詢專案" variant="outline" descriptionId="home-inquiry-note" className="w-full sm:w-auto" />
+              <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
+                <Link href="/contact/" aria-describedby="home-inquiry-note">洽詢專案<ArrowUpRight aria-hidden="true" /></Link>
+              </Button>
             </div>
-            <p id="home-inquiry-note" className="type-caption mt-3 max-w-xl text-foreground">{inquiryAction.description}</p>
+            <p id="home-inquiry-note" className="type-caption mt-3 max-w-xl text-foreground">前往聯絡頁，整理您的專案需求。</p>
           </div>
           <div className="mx-auto w-full max-w-xl"><DigitalNetwork /></div>
         </div>

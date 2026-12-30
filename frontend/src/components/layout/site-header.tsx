@@ -5,10 +5,14 @@ import { Container } from "@/components/layout/container";
 import { InquiryButton } from "@/components/layout/inquiry-button";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
 import { siteConfig } from "@/config/site";
+import type { DesignHeaderItem } from "@/lib/design-collection/navigation";
 import { getDesignHeaderItems, getDesignNavigationModel } from "@/lib/design-collection/navigation-model";
 
 export function SiteHeader() {
-  const items = getDesignHeaderItems("modern", undefined, ["home", "about", "services", "solutions", "portfolio"], false);
+  const items: DesignHeaderItem[] = [
+    ...getDesignHeaderItems("modern", undefined, ["home", "about", "services", "solutions", "portfolio"], false),
+    { href: "/contact/", label: "聯絡我們", current: false, pageKey: "contact" },
+  ];
   const homeHref = getDesignNavigationModel().styles.find(({ id }) => id === "modern")?.homeHref;
   if (!homeHref) throw new Error("Modern navigation requires its published homepage");
   return (
