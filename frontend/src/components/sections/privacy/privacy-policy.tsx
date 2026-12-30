@@ -24,7 +24,7 @@ export function PrivacyPolicy({ policy = privacyPolicy }: PrivacyPolicyProps = {
             <p lang="en" className="type-caption mb-4 font-semibold text-secondary">PRIVACY POLICY</p>
             <h1 id="privacy-page-title" className="type-h1 text-primary">隱私權政策</h1>
             <p className="type-body-lg mt-6 text-muted-foreground">
-              {isDraft ? "本頁供政策內容與資料行為核對使用，尚未成為生效政策。" : privacyPageMetadata.description}
+              {privacyPageMetadata.description}
             </p>
 
             {isDraft && (
@@ -32,20 +32,20 @@ export function PrivacyPolicy({ policy = privacyPolicy }: PrivacyPolicyProps = {
                 <FileText aria-hidden="true" className="mt-1 size-5 shrink-0 text-secondary" />
                 <div className="min-w-0 space-y-2">
                   <p id="privacy-draft-title" className="type-body font-semibold text-primary">{privacyDraftMarker}</p>
-                  <p className="type-body-sm text-muted-foreground">正式正文、資料處理主體、生效資訊與權利聯絡方式，仍待品牌負責人及法律審閱者確認。</p>
+                  <p className="type-body-sm text-muted-foreground">本政策尚未發布，須待創辦人核准後才會生效。</p>
                 </div>
               </aside>
             )}
 
             <dl className="type-body-sm mt-8 grid min-w-0 gap-5 border-t pt-6 sm:grid-cols-3">
               <div className="min-w-0 space-y-1">
-                <dt className="font-medium text-primary">{isDraft ? "草案版本" : "政策版本"}</dt>
+                <dt className="font-medium text-primary">政策版本</dt>
                 <dd className="text-muted-foreground">{policy.version ?? "待確認"}</dd>
               </div>
               <div className="min-w-0 space-y-1">
                 <dt className="font-medium text-primary">生效日期</dt>
                 <dd className="text-muted-foreground">
-                  {policy.effectiveDate ? <time dateTime={policy.effectiveDate}>{policy.effectiveDate}</time> : "待核准確認"}
+                  {policy.effectiveDate ? <time dateTime={policy.effectiveDate}>{policy.effectiveDate}</time> : null}
                 </dd>
               </div>
               <div className="min-w-0 space-y-1">
@@ -78,7 +78,7 @@ export function PrivacyPolicy({ policy = privacyPolicy }: PrivacyPolicyProps = {
               <SectionHeading id={`${section.id}-title`} titleLang="zh-TW" title={section.title} description={section.paragraphs[0] ?? ""} className="mb-6 sm:mb-6" />
               <div className="type-body space-y-5 text-muted-foreground">
                 {section.paragraphs.slice(1).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-                {section.id === "privacy-contact" && policy.rightsContact && (
+                {section.id === "your-rights" && policy.rightsContact && (
                   <p>
                     <Link href={policy.rightsContact.href} className="inline-flex min-h-11 max-w-full items-center rounded-sm py-2 text-secondary underline underline-offset-4 [overflow-wrap:anywhere]">
                       {policy.rightsContact.label}

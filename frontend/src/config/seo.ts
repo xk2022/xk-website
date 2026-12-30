@@ -96,7 +96,7 @@ const modernSeoPages = [
     path: "/privacy",
     title: "隱私權政策 | Xplore Kaleidoscope",
     description:
-      "了解 Xplore Kaleidoscope 網站的個人資料處理、第三方服務與隱私權相關資訊。",
+      "本政策說明 Xplore Kaleidoscope 網站如何處理與您有關的資料。",
     availability: "draft",
   },
   {
