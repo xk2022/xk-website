@@ -448,6 +448,8 @@ class Smoke:
         self.portfolio_contract = json.loads((ROOT / "scripts/fixtures/portfolio-showcase-contract.json").read_text())
         self.presentation_routes = [{**route, "styleId": style_id} for style_id in ("heritage", "luxury")
                                     for route in self.design_contract[style_id + "Routes"]]
+        self.self_canonical_paths = {route["path"] for route in self.presentation_routes}
+        self.checked_canonicals = {}
         self.data = None
         self.external_destinations, self.unavailable_source_destinations = set(), set()
         self.gated_404_observations = []
@@ -812,6 +814,14 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         self.check("SEO route paths are unique", len(self.data["seoPages"]), len({page["path"] for page in self.data["seoPages"]}))
         return True
 
+    def canonical_coverage(self):
+        modern_paths = {route["path"] for route in self.design_contract["modernRoutes"]}
+        checked = self.self_canonical_paths.intersection(self.checked_canonicals)
+        self.check("All 32 presentation canonicals checked", 32, len(checked))
+        self.check("Exact presentation canonical coverage", sorted(self.self_canonical_paths), sorted(checked))
+        urls = {self.checked_canonicals[path] for path in checked | modern_paths if path in self.checked_canonicals}
+        self.check("32 presentation and 16 Modern canonicals are all distinct", 48, len(urls))
+
     def metadata(self, path, doc):
         page = next(page for page in self.public_pages if page["path"] == path)
         heads = doc.all("head")
@@ -822,8 +832,8 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         self.check(f"{path} exact decoded head title", [page["title"]], [element.text() for element in head.all("title")])
         def metadata(key, value, target="content"):
             return [element.attrs.get(target) for element in head.all() if element.tag in {"meta", "link"} and element.attrs.get(key) == value]
-        content_path = self.content_path(path)
-        canonical = self.data["siteConfig"]["url"].rstrip("/") + ("/" if content_path == "/" else content_path)
+        canonical_path = path if path in self.self_canonical_paths else self.content_path(path)
+        canonical = self.data["siteConfig"]["url"].rstrip("/") + canonical_path
         presentation_url = self.data["siteConfig"]["url"].rstrip("/") + ("/" if path == "/" else path)
         expected = [("name", "description", page["description"]), ("property", "og:title", page["title"]),
                     ("property", "og:description", page["description"]), ("property", "og:url", presentation_url),
@@ -839,6 +849,11 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
             self.check(f"{path} exact {name}", [value], actual,
                        notes=f"Next.js root/trailingSlash URL serialization; raw values: {raw_actual!r}" if actual != raw_actual else "")
         actual_canonical = metadata("rel", "canonical", "href")
+        if path in self.self_canonical_paths:
+            links = [link.attrs.get("href") for link in head.all("link") if link.attrs.get("rel") == "canonical"]
+            self.check(f"{path} one self canonical link matching og:url", metadata("property", "og:url"), links)
+        if len(actual_canonical) == 1 and actual_canonical[0]:
+            self.checked_canonicals[path] = actual_canonical[0]
         raw_canonical = actual_canonical
         equivalent = {canonical, canonical[:-1] if canonical.endswith("/") else canonical + "/"}
         actual_canonical = [canonical if item in equivalent else item for item in actual_canonical]
@@ -1186,6 +1201,7 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
                 self.contact_page(doc)
             draft_markers = [self.data["privacyDraftMarker"]] + [text for section in self.data["privacyPolicy"]["sections"] for text in section["paragraphs"]]
             self.check(f"{path} contains no unpublished Privacy draft text", [], [marker for marker in draft_markers if marker and marker in doc.text()])
+        self.canonical_coverage()
         # Candidate omissions are retained for semantic review: editorial labels
         # may change, while missing business facts still require correction.
         for route in self.presentation_routes:
