@@ -17,7 +17,7 @@ Xplore Kaleidoscope 的自有企業形象官網，介紹網站建置、Java 企�
 | 核心用途 | 公司與服務資訊、合作流程、展示瀏覽、需求整理與參考試算 |
 | 正式網址／部署 | `https://www.xplorekaleidoscope.com/`；自有 GitHub Actions → GitHub Pages，網域根路徑 |
 | 維護狀態 | 持續維護；驗收缺口見下方報告 |
-| 最後更新 | 2026-12-03 |
+| 最後更新 | 2026-12-30 |
 
 分類及資訊結構依公司 [README 範本](https://github.com/xk2022/xplore-kaleidoscope/blob/76252e621ecb5c508494b49d4cd1eabd340b7e81/06_engineering/website-project-readme-template.md)與[網站分類規範](https://github.com/xk2022/xplore-kaleidoscope/blob/76252e621ecb5c508494b49d4cd1eabd340b7e81/06_engineering/website-repository-naming.md)。保留既有 repo 名稱；網站分類不觸發改名或 DNS 變更。
 
@@ -54,9 +54,11 @@ Xplore Kaleidoscope 的自有企業形象官網，介紹網站建置、Java 企�
 
 正式官網持續運作，與新一輪 release acceptance 分別追蹤。使用者已授權 [PR #45](https://github.com/xk2022/xk-website/pull/45) 合併及部署；實際 merge、main CI、發布版本與公開驗證以 PR／部署紀錄為準。本次資料夾整理也須核對其實際發布版本，不能由授權或本機建置推認已部署。
 
-DC-007／R01 驗收仍 **FAIL／BLOCKED**：三系列 Quotation 的正式 TBT 中位數仍超過 200ms；Pages 有原始 required-image abort／完成狀態未知；Required 真人讀屏紀錄仍缺。改善、限定人工補證、CI 或部署成功都不會自動關閉這些缺口。原 FAIL、incomplete 與重驗界線保留於 [DC-007 報告](docs/reports/dc007-implementation.md)及 [R01 效能與回歸報告](docs/reports/dc007-r01-performance.md)。
+DC-007／R01 驗收狀態：W-C 綁定 SHA `8d1501362365cb36b49655a661757e92fae28d41` 之獨立重測，量測範圍通過。Pages 三系列中位數為 Modern LCP 1535.132ms、TBT 155.237ms、CLS 0；Heritage LCP 1523.085ms、TBT 113.212ms、CLS 0；Luxury LCP 1512.507ms、TBT 187.588ms、CLS 0。production 三系列中位數為 Modern LCP 1684.937ms、TBT 146.158ms、CLS 0；Heritage LCP 1708.938ms、TBT 159.784ms、CLS 0；Luxury LCP 1711.671ms、TBT 172.813ms、CLS 0。六組中位數皆符合 LCP ≤ 2500ms、TBT ≤ 200ms、CLS ≤ 0.1。AC-WC-1、AC-WC-2、AC-WC-4、AC-WC-5 通過。AC-WC-3 真人讀屏檢查待 2027-01-01 之後由真人完成，尚未結案，DC-007 保持未結案。先前紀錄為 **FAIL／BLOCKED**：三系列 Quotation 的正式 TBT 中位數仍超過 200ms；Pages 有原始 required-image abort／完成狀態未知；Required 真人讀屏紀錄仍缺。改善、限定人工補證、CI 或部署成功都不會自動關閉這些缺口。原 FAIL、incomplete 與重驗界線保留於 [DC-007 報告](docs/reports/dc007-implementation.md)及 [R01 效能與回歸報告](docs/reports/dc007-r01-performance.md)。
 
 SEO 維持 noindex／nofollow、Sitemap 未發布；Privacy 為受控草案。索引、法律、聯絡收件服務及品牌素材遷移各有自己的核准門檻。
+
+XKSYSTEM-WEBSITE 優化（dev 已併入 W-A 與 W-B，尚未上線）：品牌識別依 XK V2 權威資產更新（切片 W-A）；Modern 服務區塊補上活動頁導流入口（切片 W-B）；分支流程依核定模型自 dev 起依序晉升，合併一律標準 --merge 並須創辦人留痕核准。
 
 ## 技術與目錄
 
