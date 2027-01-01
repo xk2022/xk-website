@@ -4,6 +4,7 @@ import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { mergeDesignSystemRobots } from "./merge-design-system-robots.mjs";
 import { expectedModernFooterPaths, footerText, modernFooterMarkup, verifyModernFooterMarkup } from "./modern-footer-contract.mjs";
 import { portfolioCompatibilityIdentity, verifyPortfolioCompatibilityMarkup, verifyNoPortfolioPromotionMarkup, verifyShowcaseAnchor } from "./portfolio-showcase-contract.mjs";
 
@@ -145,6 +146,17 @@ if (!privacyApproved) {
   rmSync(join(output, "privacy.txt"), { force: true });
   assert.ok(!readdirSync(output).some((name) => name === "privacy" || name.startsWith("privacy.")), "Draft Privacy route or payload remains in the public export.");
 }
+function mergeGeneratedRobots(path) {
+  const markup = readFileSync(path, "utf8");
+  const merged = mergeDesignSystemRobots(markup);
+  if (merged !== markup) writeFileSync(path, merged);
+}
+
+const appOutput = join(root, ".next/server/app");
+mergeGeneratedRobots(join(appOutput, "dev/design-system.html"));
+const privacyHtml = join(appOutput, "privacy.html");
+if (!privacyApproved && existsSync(privacyHtml)) mergeGeneratedRobots(privacyHtml);
+
 writeFileSync(join(output, ".nojekyll"), "");
 
 assert.ok(existsSync(join(output, "404.html")), "Missing GitHub Pages 404 document.");

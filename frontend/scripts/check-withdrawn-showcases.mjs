@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { unescape as decodePercent } from "node:querystring";
 import { parseArgs } from "node:util";
 import html from "next/dist/compiled/node-html-parser/index.js";
@@ -72,6 +74,32 @@ export function inspectFile(path, bytes) {
     }
   }
   return urls;
+}
+
+const frontend = fileURLToPath(new URL("../", import.meta.url));
+
+function* sourceFiles(path, expectDirectory) {
+  const absolute = join(frontend, path);
+  const stat = lstatSync(absolute);
+  if (expectDirectory) {
+    assert.ok(stat.isDirectory(), path + ": expected source directory");
+    for (const entry of readdirSync(absolute, { withFileTypes: true })) {
+      yield* sourceFiles(path + "/" + entry.name, entry.isDirectory());
+    }
+  } else {
+    assert.ok(stat.isFile(), path + ": expected regular source file");
+    yield [path, readFileSync(absolute)];
+  }
+}
+
+function* sourceEntries() {
+  yield* sourceFiles("src", true);
+  yield* sourceFiles("public", true);
+  yield* sourceFiles("next.config.ts", false);
+}
+
+export function checkSource(entries = sourceEntries()) {
+  for (const [path, bytes] of entries) inspectFile(path, bytes);
 }
 
 export function checkRobots(path, text) {
