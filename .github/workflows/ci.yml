@@ -110,6 +110,9 @@ jobs:
         env:
           XK_PAGES_BASE_PATH: ""
 
+      - name: Check published output for withdrawn showcases
+        run: node scripts/check-withdrawn-showcases.mjs --mode pages
+
       - name: Verify Home, Portfolio, Solutions, Services and Footer browser behavior
         if: github.event_name == 'pull_request'
         run: |

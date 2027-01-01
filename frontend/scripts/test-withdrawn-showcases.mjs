@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { mergeDesignSystemRobots } from "./merge-design-system-robots.mjs";
 import test from "node:test";
 import {
-  allowedUrls, checkInjections, checkNetwork, checkRobots, inspectFile, withdrawnSlugs,
+  allowedUrls, checkInjections, checkNetwork, checkRobots, checkSource, inspectFile, withdrawnSlugs,
 } from "./check-withdrawn-showcases.mjs";
 
 const hub = "https://showcase.xplorekaleidoscope.com/";
@@ -61,4 +63,44 @@ test("offline GET doubles prove deduplication and fail closed on HTTP, redirects
   }
   await assert.rejects(checkNetwork([hub], async () => ({ url: hub + "other/", status: 200 })), /redirect/);
   await assert.rejects(checkNetwork([hub], async () => { throw new Error("timeout"); }), /timeout/);
+});
+
+test("all website sources pass the withdrawal checks", () => {
+  checkSource();
+});
+
+test("withdrawn names and paths fail source inspection", () => {
+  for (const value of ["三月手工湯包", "宏能興業", "宏家燕窩", "march-tangbao"]) {
+    const sample = Buffer.from('export const example = "' + value + '";');
+    assert.throws(() => checkSource([["src/example.ts", sample]]), /withdrawn/, value);
+  }
+  assert.throws(() => checkSource([["public/march-tangbao.svg", Buffer.from("<svg/>")]]), /withdrawn/);
+});
+
+test("Pages output is checked unconditionally before browser tests and artifact upload", () => {
+  const workflow = readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8");
+  const job = workflow.match(/^  pages-build:\n([\s\S]*?)(?=^  \S)/m);
+  assert.ok(job, "missing pages-build job");
+  const steps = job[1].split(/^      - name: /m);
+  const build = steps.findIndex(step => /^        run: npm run build:pages$/m.test(step));
+  const upload = steps.findIndex(step => step.includes("uses: actions/upload-pages-artifact@"));
+  assert.ok(build > 0 && upload > build + 1);
+  assert.equal(steps[build + 1].trim(), [
+    "Check published output for withdrawn showcases",
+    "        run: node scripts/check-withdrawn-showcases.mjs --mode pages",
+  ].join("\n"));
+});
+
+test("merge only the expected extra Next.js 404 robots tag", () => {
+  const extra = '<meta name="robots" content="noindex"/>';
+  const required = '<meta name="robots" content="noindex, nofollow"/>';
+  const clean = "<head><title>404</title>" + required + "</head>";
+  assert.equal(mergeDesignSystemRobots(clean), clean);
+  for (const pair of [extra + required, required + extra]) {
+    assert.equal(mergeDesignSystemRobots(clean.replace(required, pair)), clean);
+  }
+  for (const invalid of ["", extra, required + required, extra + extra + required,
+    required + "<meta content='index' name='robots'>"]) {
+    assert.throws(() => mergeDesignSystemRobots(clean.replace(required, invalid)), /robots/);
+  }
 });
