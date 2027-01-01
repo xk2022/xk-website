@@ -1,7 +1,7 @@
 {
   "reviewedAt": "2026-11-26",
   "baseline": "0d41ecf",
-  "scope": "Shared three-series collection remains 16 pages per style plus Gallery and gateway (50); SRV-001 adds five Modern-only service pages for exactly 55 public routes.",
+  "scope": "Shared three-series collection remains 12 pages per style plus Gallery and gateway (38); SRV-001 adds five Modern-only service pages for exactly 43 public routes.",
   "styleStatus": {"modern": "implemented", "heritage": "implemented", "luxury": "implemented"},
   "styleHomePaths": {"modern": "/modern", "heritage": "/design-collection/heritage", "luxury": "/design-collection/luxury"},
   "gatewayPath": "/",
@@ -88,7 +88,7 @@
   "collectionStatus": "implemented",
   "namespace": "/design-collection",
   "technicalProjectSlugs": ["corporate-website", "enterprise-management", "integration-hub"],
-  "brandShowcaseSlugs": ["march-tangbao", "hongjia-birdnest", "yupinyuan-bento", "campaign-website-design", "honest-diecut", "qiangang-windows"],
+  "brandShowcaseSlugs": ["campaign-website-design", "qiangang-windows"],
   "portfolioSummary": {
     "problemLabel": "商業需求",
     "valueLabel": "展示價值",
@@ -99,16 +99,12 @@
     "hubLabel": "探索完整 Showcase",
     "approvedFeaturedIds": [],
     "approvedHubUrls": [
-      "https://showcase.xplorekaleidoscope.com/march-tangbao/",
-      "https://showcase.xplorekaleidoscope.com/hongjia-birdnest/",
-      "https://showcase.xplorekaleidoscope.com/yupinyuan-bento/",
-      "https://showcase.xplorekaleidoscope.com/honest/",
       "https://showcase.xplorekaleidoscope.com/templates/qiangang-windows/"
     ]
   },
   "homeFeatured": {
     "sectionId": "featured-websites",
-    "legacyFeaturedIds": ["march-tangbao", "hongjia-birdnest", "honest-diecut"],
+    "legacyFeaturedIds": ["qiangang-windows"],
     "approvedFeaturedIds": [],
     "maximumCases": 6,
     "portfolioHash": "#website-cases",
@@ -124,13 +120,11 @@
     "hubLabel": "查看 Showcase",
     "groups": {
       "digital-presence": [
-        {"id": "march-tangbao", "kind": "legacy", "hubHref": "https://showcase.xplorekaleidoscope.com/march-tangbao/"},
-        {"id": "hongjia-birdnest", "kind": "legacy", "hubHref": "https://showcase.xplorekaleidoscope.com/hongjia-birdnest/"},
-        {"id": "honest-diecut", "kind": "legacy", "hubHref": "https://showcase.xplorekaleidoscope.com/honest/"}
+        {"id": "qiangang-windows", "kind": "legacy", "hubHref": "https://showcase.xplorekaleidoscope.com/templates/qiangang-windows/"}
       ],
       "enterprise-management": [
         {"id": "xk-shop", "kind": "candidate"},
-        {"id": "little-me-shop", "kind": "candidate"},
+        {"id": "apparel-store", "kind": "candidate"},
         {"id": "logistics", "kind": "candidate"},
         {"id": "rotaract", "kind": "candidate"}
       ],
@@ -174,11 +168,7 @@
     {"pageKey": "technical-project", "slug": "corporate-website", "path": "/portfolio/corporate-website"},
     {"pageKey": "technical-project", "slug": "enterprise-management", "path": "/portfolio/enterprise-management"},
     {"pageKey": "technical-project", "slug": "integration-hub", "path": "/portfolio/integration-hub"},
-    {"pageKey": "brand-showcase", "slug": "march-tangbao", "path": "/portfolio/showcases/march-tangbao"},
-    {"pageKey": "brand-showcase", "slug": "hongjia-birdnest", "path": "/portfolio/showcases/hongjia-birdnest"},
-    {"pageKey": "brand-showcase", "slug": "yupinyuan-bento", "path": "/portfolio/showcases/yupinyuan-bento"},
     {"pageKey": "brand-showcase", "slug": "campaign-website-design", "path": "/portfolio/showcases/campaign-website-design"},
-    {"pageKey": "brand-showcase", "slug": "honest-diecut", "path": "/portfolio/showcases/honest-diecut"},
     {"pageKey": "brand-showcase", "slug": "qiangang-windows", "path": "/portfolio/showcases/qiangang-windows"},
     {"pageKey": "contact", "path": "/contact"},
     {"pageKey": "quotation", "path": "/quotation"}
@@ -247,11 +237,7 @@
     {"pageKey": "technical-project", "slug": "corporate-website", "path": "/design-collection/heritage/portfolio/corporate-website", "canonicalPath": "/portfolio/corporate-website"},
     {"pageKey": "technical-project", "slug": "enterprise-management", "path": "/design-collection/heritage/portfolio/enterprise-management", "canonicalPath": "/portfolio/enterprise-management"},
     {"pageKey": "technical-project", "slug": "integration-hub", "path": "/design-collection/heritage/portfolio/integration-hub", "canonicalPath": "/portfolio/integration-hub"},
-    {"pageKey": "brand-showcase", "slug": "march-tangbao", "path": "/design-collection/heritage/portfolio/showcases/march-tangbao", "canonicalPath": "/portfolio/showcases/march-tangbao"},
-    {"pageKey": "brand-showcase", "slug": "hongjia-birdnest", "path": "/design-collection/heritage/portfolio/showcases/hongjia-birdnest", "canonicalPath": "/portfolio/showcases/hongjia-birdnest"},
-    {"pageKey": "brand-showcase", "slug": "yupinyuan-bento", "path": "/design-collection/heritage/portfolio/showcases/yupinyuan-bento", "canonicalPath": "/portfolio/showcases/yupinyuan-bento"},
     {"pageKey": "brand-showcase", "slug": "campaign-website-design", "path": "/design-collection/heritage/portfolio/showcases/campaign-website-design", "canonicalPath": "/portfolio/showcases/campaign-website-design"},
-    {"pageKey": "brand-showcase", "slug": "honest-diecut", "path": "/design-collection/heritage/portfolio/showcases/honest-diecut", "canonicalPath": "/portfolio/showcases/honest-diecut"},
     {"pageKey": "brand-showcase", "slug": "qiangang-windows", "path": "/design-collection/heritage/portfolio/showcases/qiangang-windows", "canonicalPath": "/portfolio/showcases/qiangang-windows"},
     {"pageKey": "contact", "path": "/design-collection/heritage/contact", "canonicalPath": "/contact"},
     {"pageKey": "quotation", "path": "/design-collection/heritage/quotation", "canonicalPath": "/quotation"}
@@ -265,11 +251,7 @@
     {"pageKey": "technical-project", "slug": "corporate-website", "path": "/design-collection/luxury/portfolio/corporate-website", "canonicalPath": "/portfolio/corporate-website"},
     {"pageKey": "technical-project", "slug": "enterprise-management", "path": "/design-collection/luxury/portfolio/enterprise-management", "canonicalPath": "/portfolio/enterprise-management"},
     {"pageKey": "technical-project", "slug": "integration-hub", "path": "/design-collection/luxury/portfolio/integration-hub", "canonicalPath": "/portfolio/integration-hub"},
-    {"pageKey": "brand-showcase", "slug": "march-tangbao", "path": "/design-collection/luxury/portfolio/showcases/march-tangbao", "canonicalPath": "/portfolio/showcases/march-tangbao"},
-    {"pageKey": "brand-showcase", "slug": "hongjia-birdnest", "path": "/design-collection/luxury/portfolio/showcases/hongjia-birdnest", "canonicalPath": "/portfolio/showcases/hongjia-birdnest"},
-    {"pageKey": "brand-showcase", "slug": "yupinyuan-bento", "path": "/design-collection/luxury/portfolio/showcases/yupinyuan-bento", "canonicalPath": "/portfolio/showcases/yupinyuan-bento"},
     {"pageKey": "brand-showcase", "slug": "campaign-website-design", "path": "/design-collection/luxury/portfolio/showcases/campaign-website-design", "canonicalPath": "/portfolio/showcases/campaign-website-design"},
-    {"pageKey": "brand-showcase", "slug": "honest-diecut", "path": "/design-collection/luxury/portfolio/showcases/honest-diecut", "canonicalPath": "/portfolio/showcases/honest-diecut"},
     {"pageKey": "brand-showcase", "slug": "qiangang-windows", "path": "/design-collection/luxury/portfolio/showcases/qiangang-windows", "canonicalPath": "/portfolio/showcases/qiangang-windows"},
     {"pageKey": "contact", "path": "/design-collection/luxury/contact", "canonicalPath": "/contact"},
     {"pageKey": "quotation", "path": "/design-collection/luxury/quotation", "canonicalPath": "/quotation"}
@@ -284,11 +266,7 @@
     "/portfolio/corporate-website",
     "/portfolio/enterprise-management",
     "/portfolio/integration-hub",
-    "/portfolio/showcases/march-tangbao",
-    "/portfolio/showcases/hongjia-birdnest",
-    "/portfolio/showcases/yupinyuan-bento",
     "/portfolio/showcases/campaign-website-design",
-    "/portfolio/showcases/honest-diecut",
     "/portfolio/showcases/qiangang-windows",
     "/contact",
     "/quotation",
@@ -301,11 +279,7 @@
     "/design-collection/heritage/portfolio/corporate-website",
     "/design-collection/heritage/portfolio/enterprise-management",
     "/design-collection/heritage/portfolio/integration-hub",
-    "/design-collection/heritage/portfolio/showcases/march-tangbao",
-    "/design-collection/heritage/portfolio/showcases/hongjia-birdnest",
-    "/design-collection/heritage/portfolio/showcases/yupinyuan-bento",
     "/design-collection/heritage/portfolio/showcases/campaign-website-design",
-    "/design-collection/heritage/portfolio/showcases/honest-diecut",
     "/design-collection/heritage/portfolio/showcases/qiangang-windows",
     "/design-collection/heritage/contact",
     "/design-collection/heritage/quotation",
@@ -317,20 +291,16 @@
     "/design-collection/luxury/portfolio/corporate-website",
     "/design-collection/luxury/portfolio/enterprise-management",
     "/design-collection/luxury/portfolio/integration-hub",
-    "/design-collection/luxury/portfolio/showcases/march-tangbao",
-    "/design-collection/luxury/portfolio/showcases/hongjia-birdnest",
-    "/design-collection/luxury/portfolio/showcases/yupinyuan-bento",
     "/design-collection/luxury/portfolio/showcases/campaign-website-design",
-    "/design-collection/luxury/portfolio/showcases/honest-diecut",
     "/design-collection/luxury/portfolio/showcases/qiangang-windows",
     "/design-collection/luxury/contact",
     "/design-collection/luxury/quotation"
   ],
   "stages": [
-    {"modern": 16, "collection": 0, "heritage": 0, "luxury": 0, "total": 16},
-    {"modern": 16, "collection": 1, "heritage": 0, "luxury": 0, "total": 17},
-    {"modern": 16, "collection": 1, "heritage": 16, "luxury": 0, "total": 33},
-    {"modern": 16, "collection": 1, "heritage": 16, "luxury": 16, "total": 49}
+    {"modern": 12, "collection": 0, "heritage": 0, "luxury": 0, "total": 12},
+    {"modern": 12, "collection": 1, "heritage": 0, "luxury": 0, "total": 13},
+    {"modern": 12, "collection": 1, "heritage": 12, "luxury": 0, "total": 25},
+    {"modern": 12, "collection": 1, "heritage": 12, "luxury": 12, "total": 37}
   ],
   "anchorExamples": [
     {"pageKey": "home", "hash": "contact", "href": "/modern#contact"},

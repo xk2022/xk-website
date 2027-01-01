@@ -2,15 +2,11 @@
   "reviewedAt": "2026-11-22",
   "scope": "BF-011 through BF-016 approved website inventory; changes require a reviewed content/route decision.",
   "brandOrder": [
-    "march-tangbao",
-    "hongjia-birdnest",
-    "yupinyuan-bento",
     "campaign-website-design",
-    "honest-diecut",
     "qiangang-windows"
   ],
   "templateIds": ["demo-001", "demo-002", "demo-003", "demo-004"],
-  "featuredIds": ["march-tangbao", "hongjia-birdnest", "honest-diecut"],
+  "featuredIds": ["qiangang-windows"],
   "technicalPlanSlugs": ["corporate-website", "enterprise-management", "integration-hub"],
   "existingPublicPaths": [
     "/", "/modern", "/about", "/services", "/solutions", "/portfolio", "/contact",
@@ -19,11 +15,7 @@
   "portfolioAnchors": ["website-cases", "website-samples", "portfolio-projects"],
   "referenceOnlyIds": ["demo-002", "demo-003"],
   "presentationById": {
-    "march-tangbao": "brand-demo",
-    "hongjia-birdnest": "brand-demo",
-    "yupinyuan-bento": "brand-demo",
     "campaign-website-design": "service-preview",
-    "honest-diecut": "brand-demo",
     "qiangang-windows": "brand-proposal",
     "demo-001": "template",
     "demo-002": "template",

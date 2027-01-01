@@ -18,15 +18,15 @@ test("PTF001 reviewed Hub and service-preview destinations keep exact URL and pr
 test("OW006 rejects arbitrary, unapproved or context-bearing URLs without normalization", () => {
   for (const href of [
     "https://showcase.xplorekaleidoscope.com/products/xk-shop/m1/",
-    "https://showcase.xplorekaleidoscope.com/march-tangbao/?customer=synthetic",
-    "https://showcase.xplorekaleidoscope.com/march-tangbao/#context",
-    "https://showcase.xplorekaleidoscope.com//march-tangbao/",
-    "https://showcase.xplorekaleidoscope.com/%6darch-tangbao/",
-    "https://showcase.xplorekaleidoscope.com/other/../march-tangbao/",
-    "https://showcase.xplorekaleidoscope.com:443/march-tangbao/",
-    "http://showcase.xplorekaleidoscope.com/march-tangbao/",
+    "https://showcase.xplorekaleidoscope.com/templates/qiangang-windows/?customer=synthetic",
+    "https://showcase.xplorekaleidoscope.com/templates/qiangang-windows/#context",
+    "https://showcase.xplorekaleidoscope.com//templates/qiangang-windows/",
+    "https://showcase.xplorekaleidoscope.com/templates/%71iangang-windows/",
+    "https://showcase.xplorekaleidoscope.com/other/../templates/qiangang-windows/",
+    "https://showcase.xplorekaleidoscope.com:443/templates/qiangang-windows/",
+    "http://showcase.xplorekaleidoscope.com/templates/qiangang-windows/",
     "https://showcase.xplorekaleidoscope.com.evil.example/",
-    "https://user@showcase.xplorekaleidoscope.com/march-tangbao/",
+    "https://user@showcase.xplorekaleidoscope.com/templates/qiangang-windows/",
     "https://web.xplorekaleidoscope.com/?redirect=synthetic",
   ]) assert.throws(() => crossSiteLinkProps(href));
 });
@@ -45,8 +45,8 @@ test("OW006 return destinations are fixed, absolute and have no query or redirec
 
 test("PTF001 compatibility inventory exactly matches the independently verified published routes", () => {
   assert.deepEqual(portfolioCompatibilityEntries, fixture.entries);
-  assert.equal(new Set(portfolioCompatibilityEntries.map(entry => entry.hash)).size, 9);
-  assert.equal(portfolioCompatibilityEntries.length, 9);
+  assert.equal(new Set(portfolioCompatibilityEntries.map(entry => entry.hash)).size, 5);
+  assert.equal(portfolioCompatibilityEntries.length, 5);
 });
 for (const [style, prefix] of Object.entries(fixture.stylePrefixes)) {
   for (const entry of fixture.entries) {
@@ -59,15 +59,15 @@ for (const [style, prefix] of Object.entries(fixture.stylePrefixes)) {
   }
 }
 test("PTF001 raw hash allowlist never forwards arbitrary URLs, encoded paths or contextual fields", () => {
-  for (const value of ["", "legacy-showcase-march-tangbao", "#legacy-showcase-unknown", "#legacy-showcase-march-tangbao?customer=synthetic", "#%6cegacy-showcase-march-tangbao", "#legacy-showcase-march-tangbao/", "##legacy-showcase-march-tangbao", "#https://evil.invalid/", "#legacy-project-corporate-website\n", null, undefined, { hash: "#legacy-showcase-march-tangbao" }]) assert.equal(portfolioEntryFromHash(value), null);
+  for (const value of ["", "legacy-showcase-qiangang-windows", "#legacy-showcase-unknown", "#legacy-showcase-qiangang-windows?customer=synthetic", "#%6cegacy-showcase-qiangang-windows", "#legacy-showcase-qiangang-windows/", "##legacy-showcase-qiangang-windows", "#https://evil.invalid/", "#legacy-project-corporate-website\n", null, undefined, { hash: "#legacy-showcase-qiangang-windows" }]) assert.equal(portfolioEntryFromHash(value), null);
 });
 test("PTF001 invalid styles/slugs/kinds cannot generate invented compatibility paths", () => {
   for (const style of ["modern/../other", "planned", "MODERN", "__proto__", null]) assert.throws(() => portfolioGatewayPath(style));
-  for (const [kind, slug] of [["technical-project", "not-real"], ["brand-showcase", "unknown"], ["technical-project", "march-tangbao"], ["brand-showcase", "corporate-website"], ["__proto__", "corporate-website"], ["technical-project", "corporate-website?private=synthetic"]]) assert.throws(() => portfolioRedirectHref("modern", kind, slug));
+  for (const [kind, slug] of [["technical-project", "not-real"], ["brand-showcase", "unknown"], ["technical-project", "qiangang-windows"], ["brand-showcase", "corporate-website"], ["__proto__", "corporate-website"], ["technical-project", "corporate-website?private=synthetic"]]) assert.throws(() => portfolioRedirectHref("modern", kind, slug));
 });
 test("PTF001 client-safe Showcase helper admits only exact verified destinations", () => {
   assert.deepEqual(showcaseLinkProps(), { href: fixture.hubHref, target: "_blank", rel: "noopener noreferrer", "data-cross-site-cta": "showcase" });
-  for (const href of [fixture.servicePreviewHref, "https://showcase.xplorekaleidoscope.com/clients/march-tangbao/", "https://showcase.xplorekaleidoscope.com/corporate-website/", "https://showcase.xplorekaleidoscope.com/campaign-website-design/", "https://showcase.xplorekaleidoscope.com/qiangang-windows/", fixture.hubHref + "?customer=synthetic", fixture.hubHref + "#context", "//showcase.xplorekaleidoscope.com/", "http://showcase.xplorekaleidoscope.com/", "https://showcase.xplorekaleidoscope.com:443/", "https://showcase.xplorekaleidoscope.com.evil.invalid/", null]) assert.throws(() => showcaseLinkProps(href));
+  for (const href of [fixture.servicePreviewHref, "https://showcase.xplorekaleidoscope.com/clients/qiangang-windows/", "https://showcase.xplorekaleidoscope.com/corporate-website/", "https://showcase.xplorekaleidoscope.com/campaign-website-design/", "https://showcase.xplorekaleidoscope.com/qiangang-windows/", fixture.hubHref + "?customer=synthetic", fixture.hubHref + "#context", "//showcase.xplorekaleidoscope.com/", "http://showcase.xplorekaleidoscope.com/", "https://showcase.xplorekaleidoscope.com:443/", "https://showcase.xplorekaleidoscope.com.evil.invalid/", null]) assert.throws(() => showcaseLinkProps(href));
 });
 
 // Static output guards are also exercised with adversarial markup, independently
@@ -98,7 +98,7 @@ test("PTF-GUARD all30 approved compatibility outputs retain their exact role and
   }
 });
 for (const [label, attributes] of [
-  ["unpublished path", { href: fixture.hubHref + "clients/march-tangbao/" }],
+  ["unpublished path", { href: fixture.hubHref + "clients/qiangang-windows/" }],
   ["cross-domain lookalike", { href: "https://showcase.xplorekaleidoscope.com.evil.invalid/" }],
   ["query context", { href: fixture.hubHref + "?customer=synthetic" }],
   ["same-tab", { target: "_self" }],
@@ -114,14 +114,14 @@ for (const [label, attributes] of [
 }
 test("PTF-GUARD rejects duplicated galleries, missing old anchors, automatic remote navigation and retired promotion", () => {
   const html = staticGateway();
-  for (const markup of [html.replace("</section>", '<article data-showcase-id="march-tangbao">duplicate</article></section>'), html.replace('<span id="website-cases"></span>', ""), '<meta http-equiv="refresh" content="0;url=https://showcase.xplorekaleidoscope.com/">' + html, html.replace('data-portfolio-gateway="true"', '')]) assert.throws(() => verifyPortfolioCompatibilityMarkup(markup, "/portfolio", fixture));
-  assert.throws(() => verifyNoPortfolioPromotionMarkup('<main><a href="/portfolio/showcases/march-tangbao">Retired</a></main>', "/solutions", fixture));
+  for (const markup of [html.replace("</section>", '<article data-showcase-id="qiangang-windows">duplicate</article></section>'), html.replace('<span id="website-cases"></span>', ""), '<meta http-equiv="refresh" content="0;url=https://showcase.xplorekaleidoscope.com/">' + html, html.replace('data-portfolio-gateway="true"', '')]) assert.throws(() => verifyPortfolioCompatibilityMarkup(markup, "/portfolio", fixture));
+  assert.throws(() => verifyNoPortfolioPromotionMarkup('<main><a href="/portfolio/showcases/qiangang-windows">Retired</a></main>', "/solutions", fixture));
 });
 test("PTF-GUARD deep-route redirects reject remote, delayed, mismatched and missing native fallbacks", () => {
-  const entry = fixture.entries[3];
-  const path = "/portfolio/showcases/march-tangbao";
+  const entry = fixture.entries.find(({ slug }) => slug === "qiangang-windows");
+  const path = "/portfolio/showcases/qiangang-windows";
   const html = staticDeep("", entry);
-  for (const markup of [html.replaceAll(`/portfolio/#${entry.hash}`, fixture.hubHref), html.replace("0;url=", "5;url="), html.replace(`href="/portfolio/#${entry.hash}"`, 'href="/portfolio/#legacy-showcase-honest-diecut"'), html.replace('data-portfolio-fallback="true"', ''), html.replace('data-portfolio-fallback="true"', 'data-portfolio-fallback="true" target="_blank"')]) assert.throws(() => verifyPortfolioCompatibilityMarkup(markup, path, fixture));
+  for (const markup of [html.replaceAll(`/portfolio/#${entry.hash}`, fixture.hubHref), html.replace("0;url=", "5;url="), html.replace(`href="/portfolio/#${entry.hash}"`, 'href="/portfolio/#legacy-showcase-campaign-website-design"'), html.replace('data-portfolio-fallback="true"', ''), html.replace('data-portfolio-fallback="true"', 'data-portfolio-fallback="true" target="_blank"')]) assert.throws(() => verifyPortfolioCompatibilityMarkup(markup, path, fixture));
 });
 
 

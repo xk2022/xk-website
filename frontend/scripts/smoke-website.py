@@ -798,10 +798,10 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         shared_paths = self.contract["existingPublicPaths"] + ["/portfolio/showcases/" + item for item in self.contract["brandOrder"]] + [self.quotation_contract["path"], self.design_contract["collectionRoute"]["path"]] + [route["path"] for route in self.presentation_routes]
         services = self.design_contract["modernServiceRoutes"]
         expected_paths = shared_paths + [service["path"] for service in services]
-        self.check("Independent approved three-series and gateway route count", 50, len(self.design_contract["publishedPaths"]))
+        self.check("Independent approved three-series and gateway route count", 38, len(self.design_contract["publishedPaths"]))
         self.check("Independent shared publication and content inventories agree", sorted(self.design_contract["publishedPaths"]), sorted(shared_paths))
         self.check("Independent Modern-only service count", 5, len(services))
-        self.check("Shared pages and Modern-only services have exactly 55 distinct paths", 55, len(set(expected_paths)))
+        self.check("Shared pages and Modern-only services have exactly 43 distinct paths", 43, len(set(expected_paths)))
         self.check("Independent public route inventory", sorted(expected_paths), sorted(page["path"] for page in self.public_pages))
         self.check("Service slug, legacy ID and path mapping", [{key: service[key] for key in ("slug", "serviceId", "path")} for service in services],
                    [{key: service[key] for key in ("slug", "serviceId", "path")} for service in self.data["ServiceRegistry"]])
@@ -817,10 +817,10 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
     def canonical_coverage(self):
         modern_paths = {route["path"] for route in self.design_contract["modernRoutes"]}
         checked = self.self_canonical_paths.intersection(self.checked_canonicals)
-        self.check("All 32 presentation canonicals checked", 32, len(checked))
+        self.check("All 24 presentation canonicals checked", 24, len(checked))
         self.check("Exact presentation canonical coverage", sorted(self.self_canonical_paths), sorted(checked))
         urls = {self.checked_canonicals[path] for path in checked | modern_paths if path in self.checked_canonicals}
-        self.check("32 presentation and 16 Modern canonicals are all distinct", 48, len(urls))
+        self.check("24 presentation and 12 Modern canonicals are all distinct", 36, len(urls))
 
     def metadata(self, path, doc):
         page = next(page for page in self.public_pages if page["path"] == path)

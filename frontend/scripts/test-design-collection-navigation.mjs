@@ -86,7 +86,7 @@ test("DC6-NAV a missing counterpart is distinguished from an unknown source", ()
   assert.equal(resolveStyleSwitch(model, "/", "", "unpublished"), null);
 });
 test("DC6-NAV preserve external/source/mailto/unknown references without inventing prefixes", () => {
-  for (const href of ["mailto:system.xk2022@gmail.com?subject=test", "https://showcase.xplorekaleidoscope.com/march-tangbao/", "https://web.xplorekaleidoscope.com/", "/not-published", "#website-cases"]) {
+  for (const href of ["mailto:system.xk2022@gmail.com?subject=test", "https://showcase.xplorekaleidoscope.com/templates/qiangang-windows/", "https://web.xplorekaleidoscope.com/", "/not-published", "#website-cases"]) {
     for (const style of styles) assert.equal(resolveDesignContentHref(href, style), href);
   }
   for (const style of styles) assert.equal(resolveDesignContentHref("/design-collection#compare-pages", style), "/design-collection#compare-pages");
