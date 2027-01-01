@@ -339,6 +339,7 @@ export function HeritageSolutions() {
     </HeritageSection>
     <HeritageSection id="solution-details" title={page.details.title} description={page.details.description} eyebrow="FROM CONTEXT TO IMPLEMENTATION">
       <div className="htg-stack">{definitions.map((solution, index) => {
+        const hubLabel = solution.id === "digital-presence" ? "探索網站展示作品" : "作品展示中心｜Showcase";
         const caseRelations = getSolutionCaseRelations(solution.id)
           .filter((entry) => entry.kind !== "candidate" && entry.showcaseUrl)
           .filter((entry, index, entries) => entries.findIndex((item) => item.showcaseUrl === entry.showcaseUrl) === index);
@@ -379,10 +380,13 @@ export function HeritageSolutions() {
           <section className="htg-stack htg-rule" data-solution-case-group={solution.id} data-solution-showcase-links={solution.id} aria-labelledby={`${solution.anchor}-cases-title`}>
             <h4 id={`${solution.anchor}-cases-title`}>相關作品｜Related Showcase</h4>
             <p className="htg-note">完整作品介紹與互動展示統一於作品展示中心維護。</p>
-            {caseRelations.length > 0 ? <ul className="htg-stack">{caseRelations.map((entry) => <li key={entry.caseId}>
+            {caseRelations.length > 0 && <ul className="htg-stack">{caseRelations.map((entry) => <li key={entry.caseId}>
               {entry.showcaseUrl && <HeritageLink {...crossSiteLinkProps(entry.showcaseUrl)} aria-label={`查看作品：${entry.title}（外站，新分頁）`}>{entry.title}</HeritageLink>}
               <p className="htg-note">{entry.statusLabel}</p>
-            </li>)}</ul> : <HeritageLink {...crossSiteLinkProps(showcaseRootHref)} aria-label="作品展示中心｜Showcase（外站，新分頁）">作品展示中心｜Showcase</HeritageLink>}
+            </li>)}</ul>}
+            {(solution.id === "digital-presence" || caseRelations.length === 0) && (
+              <HeritageLink {...crossSiteLinkProps(showcaseRootHref)} aria-label={`${hubLabel}（外站，新分頁）`}>{hubLabel}</HeritageLink>
+            )}
             <p className="htg-note">{websiteCopy.portfolio.crossSite.externalNote}</p>
           </section>
           <div className="htg-actions">

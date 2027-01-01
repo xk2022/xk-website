@@ -80,10 +80,10 @@ test("SRV-001-CONTENT: details retain sourced capabilities and do not invent app
   }
 });
 
-test("SRV-001-SEO: only the approved five Modern pages extend the existing 50 public URLs", () => {
-  assert.equal(fixture.publishedPaths.length, 50);
+test("SRV-001-SEO: only the approved five Modern pages extend the existing 38 public URLs", () => {
+  assert.equal(fixture.publishedPaths.length, 38);
   const expectedPaths = [...fixture.publishedPaths, ...fixture.modernServiceRoutes.map(({ path }) => path)].sort();
-  assert.equal(new Set(expectedPaths).size, 55);
+  assert.equal(new Set(expectedPaths).size, 43);
   const publicPaths = seoPages.filter(({ availability }) => availability === "public").map(({ path }) => path).sort();
   assert.deepEqual(publicPaths, expectedPaths);
   assert.equal(new Set(seoPages.map(({ path }) => path)).size, seoPages.length);
@@ -109,12 +109,12 @@ test("SRV-001-METADATA: all five service details remain self-canonical and prote
   }
 });
 
-test("SRV-001-COMPATIBILITY: the common 49-route collection keeps its existing service anchors", () => {
+test("SRV-001-COMPATIBILITY: the common 37-route collection keeps its existing service anchors", () => {
   const published = getPublishedDesignRoutes();
-  assert.equal(published.length, 49);
+  assert.equal(published.length, 37);
   assert.deepEqual(published.map(({ presentationPath }) => presentationPath).sort(), fixture.publishedPaths.filter(path => path !== fixture.gatewayPath).sort());
   for (const styleId of ["modern", "heritage", "luxury"]) {
-    assert.equal(published.filter(route => route.styleId === styleId).length, 16);
+    assert.equal(published.filter(route => route.styleId === styleId).length, 12);
     const servicePath = fixture[`${styleId}Routes`].find(({ pageKey }) => pageKey === "services").path;
     for (const { id } of serviceCategories) {
       assert.ok(fixture.semanticAnchors.services.includes(id));

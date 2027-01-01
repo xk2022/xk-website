@@ -7,6 +7,7 @@ import { crossSiteLinkProps, showcaseRootHref } from "@/lib/design-collection/cr
 
 /** Solutions owns the service context; the Showcase Hub owns full work presentations. */
 export function SolutionShowcase({ solutionId }: { solutionId: SolutionId }) {
+  const hubLabel = solutionId === "digital-presence" ? "探索網站展示作品" : "作品展示中心｜Showcase";
   const cases = getSolutionCaseRelations(solutionId)
     .filter((entry) => entry.kind !== "candidate" && entry.showcaseUrl)
     .filter((entry, index, entries) => entries.findIndex((item) => item.showcaseUrl === entry.showcaseUrl) === index);
@@ -20,7 +21,7 @@ export function SolutionShowcase({ solutionId }: { solutionId: SolutionId }) {
     >
       <h4 id={`solution-${solutionId}-cases-title`} className="type-body font-semibold text-primary">相關作品｜Related Showcase</h4>
       <p className="type-body-sm mt-3 text-muted-foreground">完整作品介紹與互動展示統一於作品展示中心維護。</p>
-      {cases.length > 0 ? (
+      {cases.length > 0 && (
         <ul className="mt-3 space-y-2">
           {cases.map((entry) => (
             <li key={entry.caseId} className="min-w-0">
@@ -38,13 +39,14 @@ export function SolutionShowcase({ solutionId }: { solutionId: SolutionId }) {
             </li>
           ))}
         </ul>
-      ) : (
+      )}
+      {(solutionId === "digital-presence" || cases.length === 0) && (
         <a
           {...crossSiteLinkProps(showcaseRootHref)}
-          aria-label="作品展示中心｜Showcase（外站，新分頁）"
+          aria-label={`${hubLabel}（外站，新分頁）`}
           className="type-body-sm mt-3 inline-flex min-h-11 items-center gap-2 rounded-sm text-secondary underline underline-offset-4"
         >
-          作品展示中心｜Showcase <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
+          {hubLabel} <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
         </a>
       )}
       <p className="type-caption mt-2 text-muted-foreground">{websiteCopy.portfolio.crossSite.externalNote}</p>

@@ -624,7 +624,7 @@ const expectedShowcasePaths = showcaseContract.brandOrder.map((id) => `/portfoli
 assert.deepEqual(websiteShowcases.map(({ id }) => id), [...showcaseContract.brandOrder, ...showcaseContract.templateIds], "Showcase inventory must match the independently reviewed contract.");
 assert.equal(new Set(websiteShowcases.map(({ id }) => id)).size, websiteShowcases.length, "Website showcase IDs must be unique.");
 assert.deepEqual(websiteShowcases.filter(({ kind }) => kind === "brand-demo").map(({ id }) => id), showcaseContract.brandOrder, "Keep the owner-approved brand order.");
-assert.ok(websiteShowcases.filter(({ kind }) => kind === "brand-demo").every(({ availability }) => (availability ?? "available") === "available"), "All six reviewed brand showcases must remain available.");
+assert.ok(websiteShowcases.filter(({ kind }) => kind === "brand-demo").every(({ availability }) => (availability ?? "available") === "available"), "Both reviewed brand showcases must remain available.");
 assert.deepEqual(Object.fromEntries(websiteShowcases.map(({ id, presentation }) => [id, presentation])), showcaseContract.presentationById, "Showcase presentation classifications must match the reviewed fixture.");
 assert.deepEqual(showcaseSettings.brandOrder, showcaseContract.brandOrder, "The configured brand order must match the reviewed fixture.");
 assert.deepEqual(showcaseSettings.featuredIds, showcaseContract.featuredIds, "Featured showcases must match the independently reviewed selection.");
@@ -637,9 +637,9 @@ assert.deepEqual(portfolioPages.slice(1).filter(({ pagePath }) => !pagePath.incl
 const sharedPublicPaths = [...showcaseContract.existingPublicPaths, ...expectedShowcasePaths, quotationContract.path, designContract.collectionRoute.path, ...presentationRoutes.map(({ path }) => path)];
 const expectedPublicPaths = [...sharedPublicPaths, ...modernServicePaths, ...(privacyApproved ? ["/privacy"] : [])];
 const publicSeoPages = seoPages.filter(({ availability }) => availability === "public");
-assert.equal(designContract.publishedPaths.length, 50, "Approved three-series and independent root gateway require exactly 50 routes.");
-assert.deepEqual([...sharedPublicPaths].sort(), [...designContract.publishedPaths].sort(), "The shared Design Collection publication must keep its original 50 paths.");
-assert.equal(new Set([...designContract.publishedPaths, ...modernServicePaths]).size, 55, "Shared pages and Modern-only services must publish exactly 55 distinct paths.");
+assert.equal(designContract.publishedPaths.length, 38, "Approved three-series and independent root gateway require exactly 38 routes.");
+assert.deepEqual([...sharedPublicPaths].sort(), [...designContract.publishedPaths].sort(), "The shared Design Collection publication must keep its approved 38 paths.");
+assert.equal(new Set([...designContract.publishedPaths, ...modernServicePaths]).size, 43, "Shared pages and Modern-only services must publish exactly 43 distinct paths.");
 assert.deepEqual([...expectedPublicPaths].sort(), [...designContract.publishedPaths, ...modernServicePaths, ...(privacyApproved ? ["/privacy"] : [])].sort(), "Design publication must match the independent route and content contracts.");
 assert.deepEqual(publicSeoPages.map(({ path }) => path).sort(), expectedPublicPaths.sort(), "Public SEO routes must match the independently reviewed route contract.");
 for (const { path, title, description } of designContract.modernServiceRoutes) assert.deepEqual(getSeoPage(path), { path, title, description, availability: "public" }, `${path} must retain its independently approved SEO copy.`);

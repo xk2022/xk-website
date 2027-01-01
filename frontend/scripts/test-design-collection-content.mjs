@@ -1,3 +1,4 @@
+import { withdrawnBrandIds } from "./check-withdrawn-showcases.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -68,7 +69,7 @@ test("OW006: cross-site links admit exact approved routes only and no contextual
 const serviceIds = ["website-development", "java-enterprise", "system-integration", "ai-automation", "cloud-infrastructure"];
 const solutionIds = ["digital-presence", "enterprise-management", "system-integration", "ai-workflow"];
 const projectIds = ["corporate-website", "enterprise-management", "integration-hub"];
-const brandIds = ["march-tangbao", "hongjia-birdnest", "yupinyuan-bento", "campaign-website-design", "honest-diecut", "qiangang-windows"];
+const brandIds = ["campaign-website-design", "qiangang-windows"];
 const buildIds = ["lp", "brand", "corp", "shop", "app", "app-optimization", "ai-chatbot", "ai-rag", "ai-custom"];
 const addonIds = ["ai-images", "logo", "brand-visual", "copywriting", "product-content", "multilingual", "line-integration", "advanced-seo", "analytics", "inquiry-form", "booking", "payment", "membership", "content-cms", "domain", "hosting", "annual-maintenance"];
 
@@ -88,7 +89,7 @@ test("DC-CONTENT-01: one style-neutral snapshot has the eight content domains", 
 test("OW005-10: all styles share the readonly, initially empty approved featured catalog", () => {
   assert.deepEqual(getDesignContent().portfolio.featuredCases, []);
   assert.ok(Object.isFrozen(getDesignContent().portfolio.featuredCases));
-  assert.deepEqual(content.portfolio.settings.featuredIds, ["march-tangbao", "hongjia-birdnest", "honest-diecut"]);
+  assert.deepEqual(content.portfolio.settings.featuredIds, ["qiangang-windows"]);
 });
 
 test("OW002-01: all three portfolios use the reviewed case summary labels and current empty catalogue", () => {
@@ -268,7 +269,7 @@ test("DC-CONTENT-11: portfolio business and planned/future text is preserved ver
 test("DC-CONTENT-12: approved showcase ordering, original featured IDs and labels survive", () => {
   assert.deepEqual(content.portfolio.websiteShowcases.map(({ id }) => id), [...brandIds, "demo-001", "demo-002", "demo-003", "demo-004"]);
   assert.deepEqual(content.portfolio.settings.brandOrder, brandIds);
-  assert.deepEqual(content.portfolio.settings.featuredIds, ["march-tangbao", "hongjia-birdnest", "honest-diecut"]);
+  assert.deepEqual(content.portfolio.settings.featuredIds, ["qiangang-windows"]);
   assert.equal(content.portfolio.settings.groups.brand.id, "website-cases");
   assert.equal(content.portfolio.settings.groups.templates.id, "website-samples");
   assert.equal(content.portfolio.stateLabels["reference-only"], "素材待整理，暫停外連");
@@ -278,7 +279,7 @@ test("DC-CONTENT-13: the windows proposal is available without becoming client d
   const proposal = getDesignWebsiteShowcase("qiangang-windows");
   assert.equal(proposal.presentation, "brand-proposal");
   assert.equal(proposal.availability, "available");
-  assert.equal(proposal.href, "https://showcase.xplorekaleidoscope.com/qiangang-windows/");
+  assert.equal(proposal.href, "https://showcase.xplorekaleidoscope.com/templates/qiangang-windows/");
   assert.equal(proposal.title, "萬花筒塑鋼門窗");
   assert.equal(proposal.image.src, "/images/showcases/kaleidoscope-windows.webp");
   assert.match(proposal.image.alt, /萬花筒塑鋼門窗.*虛構品牌/);
@@ -309,14 +310,11 @@ test("DC-CONTENT-15: public showcase fields, optional absence and external hrefs
     const showcase = getDesignWebsiteShowcase(original.id);
     assert.deepEqual(showcase, original);
   }
-  assert.equal(Object.hasOwn(getDesignWebsiteShowcase("march-tangbao"), "availability"), false);
+  for (const id of withdrawnBrandIds) assert.equal(getDesignWebsiteShowcase(id), undefined);
+  assert.equal(Object.hasOwn(getDesignWebsiteShowcase("campaign-website-design"), "availability"), false);
   const expectedHrefs = {
-    "march-tangbao": "https://showcase.xplorekaleidoscope.com/march-tangbao/",
-    "hongjia-birdnest": "https://showcase.xplorekaleidoscope.com/hongjia-birdnest/",
-    "yupinyuan-bento": "https://showcase.xplorekaleidoscope.com/yupinyuan-bento/",
     "campaign-website-design": "https://web.xplorekaleidoscope.com/",
-    "honest-diecut": "https://showcase.xplorekaleidoscope.com/honest/",
-    "qiangang-windows": "https://showcase.xplorekaleidoscope.com/qiangang-windows/",
+    "qiangang-windows": "https://showcase.xplorekaleidoscope.com/templates/qiangang-windows/",
   };
   for (const [id, href] of Object.entries(expectedHrefs)) {
     assert.equal(getDesignWebsiteShowcase(id).href, href);
@@ -377,7 +375,7 @@ test("DC-CONTENT-20: all by-ID helpers return the same frozen DTO records", () =
 });
 
 test("DC-CONTENT-21: invalid, encoded and prototype-like IDs are rejected without coercion", () => {
-  const invalid = ["", "unknown", " website-development ", "corporate-website/", "demo-002?preview=1", "%6darch-tangbao", "__proto__", "constructor", null, undefined, 42, Symbol("id"), {}];
+  const invalid = ["", "unknown", " website-development ", "corporate-website/", "demo-002?preview=1", "%71iangang-windows", "__proto__", "constructor", null, undefined, 42, Symbol("id"), {}];
   for (const lookup of [getDesignService, getDesignSolution, getDesignProject, getDesignWebsiteShowcase]) {
     for (const id of invalid) assert.equal(lookup(id), undefined);
   }

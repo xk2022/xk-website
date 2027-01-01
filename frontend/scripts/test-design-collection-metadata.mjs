@@ -18,10 +18,10 @@ function requestFor(route, styleId = route.styleId) {
 const published = seoPages.filter(({ availability }) => availability === "public");
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/design-collection-contract.json", import.meta.url), "utf8"));
 const modern = fixture.modernRoutes.map(({ path }) => published.find((page) => page.path === path));
-test("Modern 16, Gallery, Heritage 16 and Luxury 16 plus gateway are the shared50 plus Modern Services5 public inventory", () => {
-  assert.equal(published.length, 55);
-  assert.equal(getPublishedDesignRoutes().length, 49);
-  assert.equal(modern.length, 16);
+test("Modern 12, Gallery, Heritage 12 and Luxury 12 plus gateway are the shared38 plus Modern Services5 public inventory", () => {
+  assert.equal(published.length, 43);
+  assert.equal(getPublishedDesignRoutes().length, 37);
+  assert.equal(modern.length, 12);
   assert.ok(modern.every(Boolean));
   assert.deepEqual(published.map(({ path }) => path).sort(), [...fixture.publishedPaths, ...fixture.modernServiceRoutes.map(({ path }) => path)].sort());
 });
@@ -63,16 +63,16 @@ for (const styleId of ["heritage", "luxury"]) {
   }
 }
 
-test("All 32 presentation canonicals are distinct from each other and all Modern canonicals", () => {
+test("All 24 presentation canonicals are distinct from each other and all Modern canonicals", () => {
   const targets = [...fixture.heritageRoutes, ...fixture.luxuryRoutes];
-  assert.equal(fixture.heritageRoutes.length, 16);
-  assert.equal(fixture.luxuryRoutes.length, 16);
-  assert.equal(new Set(targets.map(({ path }) => path)).size, 32);
+  assert.equal(fixture.heritageRoutes.length, 12);
+  assert.equal(fixture.luxuryRoutes.length, 12);
+  assert.equal(new Set(targets.map(({ path }) => path)).size, 24);
   const routes = [...targets, ...fixture.modernRoutes];
   const canonicals = routes.map(({ path }) =>
     createDesignPageMetadata(requestFor(identifyDesignRoute(path))).alternates.canonical);
   assert.deepEqual(canonicals, routes.map(({ path }) => new URL(path, siteConfig.url).href));
-  assert.equal(new Set(canonicals).size, 48);
+  assert.equal(new Set(canonicals).size, 36);
 });
 
 test("Gallery publishes its independently approved copy and self canonical/OG through the shared SEO helper", () => {

@@ -32,7 +32,7 @@ Xplore Kaleidoscope 的自有企業形象官網，介紹網站建置、Java 企�
 | 方案參考試算 | `/quotation/`：選項與費用狀態、標準 A4 摘要、固定 QR 及 Email 詢價草稿 |
 | Design Collection | `/design-collection/`：Modern、Heritage、Luxury 三種呈現，共用內容與互動核心 |
 
-本版保留 55 個公開 URL：25 個官網內容／入口頁與 30 個三風格 Portfolio 相容路由（3 個精簡導流入口、27 個同站靜態轉址子頁）；實際公開版本以 PR 合併及部署紀錄為準。Design Collection 是官網內的呈現系列，並非不同服務等級或另一個公司。本站的正式 www／Pages 部署與作品集的 XK Showcase Hub 分開管理；不把此 repo 改成中央展示平台，也不填入未確認的展示 slug 或網域。
+本版保留 43 個公開 URL：25 個官網內容／入口頁與 18 個三風格 Portfolio 相容路由（3 個精簡導流入口、15 個同站靜態轉址子頁）；實際公開版本以 PR 合併及部署紀錄為準。Design Collection 是官網內的呈現系列，並非不同服務等級或另一個公司。本站的正式 www／Pages 部署與作品集的 XK Showcase Hub 分開管理；不把此 repo 改成中央展示平台，也不填入未確認的展示 slug 或網域。
 
 展示、提案與規劃不等於客戶交付。試算保留參考／待審價格、面議及一次／年度費用差異，不是正式報價、訂單或付款承諾。Contact／Quotation 沒有站內直接收件端點；個人欄位只留目前頁面記憶體，試算 LocalStorage 僅保存選項 ID。詳見[聯絡流程](docs/reports/contact-inquiry-form.md)與[試算規格](docs/task/quotation-estimator-v1.md)。
 
