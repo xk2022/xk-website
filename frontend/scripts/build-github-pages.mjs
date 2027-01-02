@@ -4,6 +4,7 @@ import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { mergeDesignSystemRobots } from "./merge-design-system-robots.mjs";
 import { expectedModernFooterPaths, footerText, modernFooterMarkup, verifyModernFooterMarkup } from "./modern-footer-contract.mjs";
 import { portfolioCompatibilityIdentity, verifyPortfolioCompatibilityMarkup, verifyNoPortfolioPromotionMarkup, verifyShowcaseAnchor } from "./portfolio-showcase-contract.mjs";
 
@@ -34,6 +35,7 @@ const presentationRoutes = [
   ...designContract.heritageRoutes.map((route) => ({ ...route, styleId: "heritage" })),
   ...designContract.luxuryRoutes.map((route) => ({ ...route, styleId: "luxury" })),
 ];
+const selfCanonicalPaths = new Set(presentationRoutes.map(({ path }) => path));
 function contentPathFor(path) {
   return presentationRoutes.find((route) => route.path === path)?.canonicalPath ?? (path || "/");
 }
@@ -103,8 +105,8 @@ for (const path of quotationContract.sourceRoots.flatMap((path) => quotationSour
     assert.doesNotMatch(source, /\b(?:customerName|projectName)\b|\.clear\s*\(/, "Estimator storage must not contain personal fields or clear unrelated data.");
   }
 }
-assert.ok(["draft", "approved"].includes(privacyPolicy.status), "Unknown Privacy policy status.");
-const privacyApproved = privacyPolicy.status === "approved";
+assert.ok(["draft", "approved", "published"].includes(privacyPolicy.status), "Unknown Privacy policy status.");
+const privacyApproved = privacyPolicy.status === "published" || privacyPolicy.status === "approved";
 const privacySectionIds = ["policy-scope", "data-collection", "data-use", "retention", "third-parties", "cookies-tracking", "your-rights", "privacy-contact", "policy-updates"];
 assert.deepEqual(privacyPolicy.sections.map(({ id }) => id), privacySectionIds, "Privacy must retain its nine required sections.");
 
@@ -144,6 +146,17 @@ if (!privacyApproved) {
   rmSync(join(output, "privacy.txt"), { force: true });
   assert.ok(!readdirSync(output).some((name) => name === "privacy" || name.startsWith("privacy.")), "Draft Privacy route or payload remains in the public export.");
 }
+function mergeGeneratedRobots(path) {
+  const markup = readFileSync(path, "utf8");
+  const merged = mergeDesignSystemRobots(markup);
+  if (merged !== markup) writeFileSync(path, merged);
+}
+
+const appOutput = join(root, ".next/server/app");
+mergeGeneratedRobots(join(appOutput, "dev/design-system.html"));
+const privacyHtml = join(appOutput, "privacy.html");
+if (!privacyApproved && existsSync(privacyHtml)) mergeGeneratedRobots(privacyHtml);
+
 writeFileSync(join(output, ".nojekyll"), "");
 
 assert.ok(existsSync(join(output, "404.html")), "Missing GitHub Pages 404 document.");
@@ -209,7 +222,7 @@ function verifyScopedNavigation(html, path, label) {
     ?? (path === designContract.collectionRoute.path ? designContract.navigationScope.galleryChromeStyle : "modern");
   const styleRoutes = designContract[`${style}Routes`];
   const expectedHeader = styleRoutes.filter(({ pageKey }) => pageKey !== "portfolio" && designContract.navigationScope.headerPageKeys[style].includes(pageKey)).map(({ path }) => path);
-  const expectedFooter = style === "modern" ? expectedModernFooterPaths(designContract, privacyApproved) : [...styleRoutes.filter(({ pageKey }) => !["portfolio", "technical-project", "brand-showcase"].includes(pageKey)).map(({ path }) => path), designContract.gatewayPath];
+  const expectedFooter = style === "modern" ? expectedModernFooterPaths(designContract, privacyApproved) : [...styleRoutes.filter(({ pageKey }) => !["portfolio", "technical-project", "brand-showcase"].includes(pageKey)).map(({ path }) => path), designContract.gatewayPath, ...(privacyApproved ? ["/privacy"] : [])];
   if (style === "modern") verifyModernFooterMarkup(markup, designContract, { ownerEmail: contactContract.ownerEmail, privacyPublished: privacyApproved, origin: siteConfig.url, label });
   else assert.equal(modernFooterMarkup(markup), "", `${label} must preserve its original Footer, without Modern-only integration.`);
   const elements = [...markup.matchAll(/<[a-z][\w-]*\b[^>]*>/gi)].map(([tag]) => tag);
@@ -479,10 +492,23 @@ function verifyEnquiryMarkup(html, label, pagePath = "") {
   assert.doesNotMatch(visible, /\bhref="tel:/i, `${label} must not publish an unconfirmed phone channel.`);
   const anchors = [...visible.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
   const footer = modernFooterMarkup(visible) ? verifyModernFooterMarkup(visible, designContract, { ownerEmail: contactContract.ownerEmail, privacyPublished: privacyApproved, origin: siteConfig.url, label }) : null;
-  for (const [raw, attributes] of anchors) {
+  // The published policy has one rights contact, separate from enquiry drafts.
+  let rightsContact;
+  if (pagePath === "/privacy" && privacyApproved) {
+    const rights = visible.match(/<section\b[^>]*\bid="your-rights"[^>]*>[\s\S]*?<\/section>/);
+    assert.ok(rights, "Privacy rights section is required.");
+    const contacts = anchors.filter(({ index }) => index >= rights.index && index < rights.index + rights[0].length)
+      .filter(([, attrs]) => tagAttribute(attrs, "href") === privacyPolicy.rightsContact.href);
+    assert.equal(contacts.length, 1, "Privacy must have one exact rights contact.");
+    [rightsContact] = contacts;
+    assert.equal(tagAttribute(rightsContact[1], "href"), "mailto:" + contactContract.ownerEmail);
+    assert.equal(rightsContact[2].trim(), contactContract.ownerEmail);
+  }
+  for (const anchor of anchors) {
+    const [raw, attributes] = anchor;
     const href = decodePublicText(tagAttribute(attributes, "href") ?? "");
     if (tagAttribute(attributes, "data-footer-contact-email") !== undefined) assert.equal(raw, footer?.rawContactAnchor, `${label} approved raw Email exception is restricted to one exact Footer anchor.`);
-    if (/^mailto:/i.test(href) && raw !== footer?.rawContactAnchor) verifyMailtoHref(href, label);
+    if (/^mailto:/i.test(href) && raw !== footer?.rawContactAnchor && anchor !== rightsContact) verifyMailtoHref(href, label);
   }
   const actions = anchors.filter(([, attributes]) => tagAttribute(attributes, "data-inquiry-state") !== undefined);
   assert.ok(actions.length > 0, `${label} must retain a direct enquiry action.`);
@@ -623,7 +649,7 @@ const expectedShowcasePaths = showcaseContract.brandOrder.map((id) => `/portfoli
 assert.deepEqual(websiteShowcases.map(({ id }) => id), [...showcaseContract.brandOrder, ...showcaseContract.templateIds], "Showcase inventory must match the independently reviewed contract.");
 assert.equal(new Set(websiteShowcases.map(({ id }) => id)).size, websiteShowcases.length, "Website showcase IDs must be unique.");
 assert.deepEqual(websiteShowcases.filter(({ kind }) => kind === "brand-demo").map(({ id }) => id), showcaseContract.brandOrder, "Keep the owner-approved brand order.");
-assert.ok(websiteShowcases.filter(({ kind }) => kind === "brand-demo").every(({ availability }) => (availability ?? "available") === "available"), "All six reviewed brand showcases must remain available.");
+assert.ok(websiteShowcases.filter(({ kind }) => kind === "brand-demo").every(({ availability }) => (availability ?? "available") === "available"), "Both reviewed brand showcases must remain available.");
 assert.deepEqual(Object.fromEntries(websiteShowcases.map(({ id, presentation }) => [id, presentation])), showcaseContract.presentationById, "Showcase presentation classifications must match the reviewed fixture.");
 assert.deepEqual(showcaseSettings.brandOrder, showcaseContract.brandOrder, "The configured brand order must match the reviewed fixture.");
 assert.deepEqual(showcaseSettings.featuredIds, showcaseContract.featuredIds, "Featured showcases must match the independently reviewed selection.");
@@ -636,9 +662,9 @@ assert.deepEqual(portfolioPages.slice(1).filter(({ pagePath }) => !pagePath.incl
 const sharedPublicPaths = [...showcaseContract.existingPublicPaths, ...expectedShowcasePaths, quotationContract.path, designContract.collectionRoute.path, ...presentationRoutes.map(({ path }) => path)];
 const expectedPublicPaths = [...sharedPublicPaths, ...modernServicePaths, ...(privacyApproved ? ["/privacy"] : [])];
 const publicSeoPages = seoPages.filter(({ availability }) => availability === "public");
-assert.equal(designContract.publishedPaths.length, 50, "Approved three-series and independent root gateway require exactly 50 routes.");
-assert.deepEqual([...sharedPublicPaths].sort(), [...designContract.publishedPaths].sort(), "The shared Design Collection publication must keep its original 50 paths.");
-assert.equal(new Set([...designContract.publishedPaths, ...modernServicePaths]).size, 55, "Shared pages and Modern-only services must publish exactly 55 distinct paths.");
+assert.equal(designContract.publishedPaths.length, 38, "Approved three-series and independent root gateway require exactly 38 routes.");
+assert.deepEqual([...sharedPublicPaths].sort(), [...designContract.publishedPaths].sort(), "The shared Design Collection publication must keep its approved 38 paths.");
+assert.equal(new Set([...designContract.publishedPaths, ...modernServicePaths]).size, 43, "Shared pages and Modern-only services must publish exactly 43 distinct paths.");
 assert.deepEqual([...expectedPublicPaths].sort(), [...designContract.publishedPaths, ...modernServicePaths, ...(privacyApproved ? ["/privacy"] : [])].sort(), "Design publication must match the independent route and content contracts.");
 assert.deepEqual(publicSeoPages.map(({ path }) => path).sort(), expectedPublicPaths.sort(), "Public SEO routes must match the independently reviewed route contract.");
 for (const { path, title, description } of designContract.modernServiceRoutes) assert.deepEqual(getSeoPage(path), { path, title, description, availability: "public" }, `${path} must retain its independently approved SEO copy.`);
@@ -663,7 +689,8 @@ const exportedPages = [
 for (const [relativePath, pagePath, label] of exportedPages) {
   const contentPath = contentPathFor(pagePath);
   const html = verifyExportedPage(relativePath, `${label} page`);
-  verifyBrandUrl(metadataAttribute(html, "rel", "canonical", "href"), contentPath === "/" ? "" : contentPath, `${label} canonical URL`);
+  const canonicalPath = selfCanonicalPaths.has(pagePath) ? pagePath : contentPath;
+  verifyBrandUrl(metadataAttribute(html, "rel", "canonical", "href"), canonicalPath === "/" ? "" : canonicalPath, `${label} canonical URL`);
   verifyBrandUrl(metadataAttribute(html, "property", "og:url", "content"), pagePath, `${label} Open Graph URL`);
   const robots = metadataAttribute(html, "name", "robots", "content") ?? "";
   assert.match(robots, /noindex/, `${label} must retain noindex metadata.`);
@@ -797,7 +824,7 @@ for (const [relativePath, pagePath, label] of exportedPages) {
 
   if (pagePath === "/privacy") {
     const title = "隱私權政策 | Xplore Kaleidoscope";
-    const description = "了解 Xplore Kaleidoscope 網站的個人資料處理、第三方服務與隱私權相關資訊。";
+    const description = "本政策說明 Xplore Kaleidoscope 網站如何處理與您有關的資料。";
     assert.equal(privacyPageMetadata.title, title, "Privacy metadata config title is incorrect.");
     assert.equal(privacyPageMetadata.description, description, "Privacy metadata config description is incorrect.");
     const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/)?.[1] ?? "";
@@ -833,7 +860,12 @@ function verifySeoMetadata(html, page, label) {
   assert.equal(oneValue("name", "description"), page.description, `${label} exact SEO description is incorrect.`);
   const canonical = oneValue("rel", "canonical", "href");
   const openGraphUrl = oneValue("property", "og:url");
-  for (const [url, path] of [[canonical, contentPathFor(page.path)], [openGraphUrl, page.path]]) {
+  const canonicalPath = selfCanonicalPaths.has(page.path) ? page.path : contentPathFor(page.path);
+  if (selfCanonicalPaths.has(page.path)) {
+    assert.equal(canonical, `${pagesDeployment.origin}${page.path}/`, `${label} exact Pages canonical`);
+    assert.equal(canonical, openGraphUrl, `${label} canonical must match og:url`);
+  }
+  for (const [url, path] of [[canonical, canonicalPath], [openGraphUrl, page.path]]) {
     const expectedUrl = seo.getBrandUrl(path, siteConfig.url);
     verifyBrandUrl(url, path === "/" ? "" : path, `${label} SEO URL`);
     assert.equal(url.replace(/\/$/, ""), expectedUrl.replace(/\/$/, ""), `${label} SEO URL differs from the registry.`);

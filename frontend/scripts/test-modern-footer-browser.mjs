@@ -28,7 +28,11 @@ try {
     assert.deepEqual(await footer.locator("h2").allTextContents().then(items => items.map(text => text.replace(/\s+/g, " ").trim())), ["聯絡資訊 CONTACT", "服務項目 SERVICES", "解決方案 SOLUTIONS"]);
     for (const label of ["探索可能性，創造數位價值。", "Explore Possibilities. Create Digital Value.", "數位品牌與企業營運解決方案", "Digital Branding & Enterprise Solutions", "版權所有，保留一切權利。", "All Rights Reserved."]) assert.equal(await footer.getByText(label, { exact: true }).count(), 1);
     assert.doesNotMatch(await footer.textContent(), /網站導覽|暫定|待確認/);
-    assert.equal(await footer.locator("details, a[href^='tel:'], a[href='/privacy'], nav[aria-label='頁尾導覽']").count(), 0);
+    assert.equal(await footer.locator("details, a[href^='tel:'], nav[aria-label='頁尾導覽']").count(), 0);
+    const privacy = footer.getByRole("link", { name: fixture.modernFooter.privacyLabel, exact: true });
+    assert.equal(await privacy.count(), 1);
+    assert.ok(await privacy.isVisible());
+    assert.equal(normalize(await privacy.getAttribute("href")), "/privacy");
     const email = footer.locator("a[data-footer-contact-email='true']");
     assert.equal(await email.count(), 1);
     assert.equal(await email.getAttribute("href"), "mailto:system.xk2022@gmail.com");
@@ -44,7 +48,7 @@ try {
     for (const attr of ["ping", "download", "onclick"]) assert.equal(await hub.getAttribute(attr), null);
     assert.equal(await solutions.getByText("外部作品展示中心，另開新分頁；原官網頁面與操作狀態會保留。", { exact: true }).count(), 1);
     assert.equal(await solutions.getByText("External showcase, opens in a new tab; your website session stays here.", { exact: true }).count(), 1);
-    assert.deepEqual(await footer.locator("a[href^='/']").evaluateAll(nodes => [...new Set(nodes.map(node => node.getAttribute("href").replace(/\/$/, "") || "/"))].sort()), ["/", "/modern", "/contact", "/quotation", ...fixture.modernServiceRoutes.map(({ path }) => path)].sort());
+    assert.deepEqual(await footer.locator("a[href^='/']").evaluateAll(nodes => [...new Set(nodes.map(node => node.getAttribute("href").replace(/\/$/, "") || "/"))].sort()), ["/", "/modern", "/contact", "/quotation", "/privacy", ...fixture.modernServiceRoutes.map(({ path }) => path)].sort());
     const untranslated = await footer.locator("h2, a, [aria-label]").evaluateAll(nodes => nodes.map(node => node.getAttribute("aria-label") || node.textContent).filter(text => /[\u3400-\u9fff]/u.test(text) && !/[A-Za-z]/.test(text)));
     assert.deepEqual(untranslated, [], "Every Chinese Footer heading, link and accessible name has an English pairing");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);

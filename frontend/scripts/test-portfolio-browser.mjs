@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { mkdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { withdrawnBrandIds } from "./check-withdrawn-showcases.mjs";
 import designContract from "./fixtures/design-collection-contract.json" with { type: "json" };
 import ptfContract from "./fixtures/portfolio-showcase-contract.json" with { type: "json" };
 
@@ -15,9 +17,10 @@ assert.ok(["127.0.0.1", "localhost"].includes(origin.hostname) && origin.pathnam
 const buildMode = process.env.OW_BROWSER_MODE ?? (origin.port === "3290" ? "normal" : "pages");
 assert.ok(["normal", "pages"].includes(buildMode), "OW_BROWSER_MODE must identify the actual build mode");
 const gatewayPath = style => `${style.prefix}/portfolio${buildMode === "pages" ? "/" : ""}`;
-const evidence = resolve(process.env.OW_BROWSER_EVIDENCE ?? "../.portfolio-browser-evidence");
+const evidence = process.env.OW_BROWSER_EVIDENCE ? resolve(process.env.OW_BROWSER_EVIDENCE) : await mkdtemp(resolve(tmpdir(), "portfolio-browser-"));
 await mkdir(evidence, { recursive: true });
 const hubHref = "https://showcase.xplorekaleidoscope.com/";
+const windowsHref = `${hubHref}templates/qiangang-windows/`;
 const hubLabel = "作品展示中心｜Showcase";
 const externalNote = "外部作品展示中心，另開新分頁；原官網頁面與操作狀態會保留。";
 const styles = [
@@ -29,19 +32,16 @@ const widths = [320, 375, 768, 1440, 1920];
 const pageKinds = ["portfolio", "home", "solutions"];
 const legacySlugs = [
   ...["corporate-website", "enterprise-management", "integration-hub"].map(slug => ({ kind: "project", slug, path: `/portfolio/${slug}` })),
-  ...["march-tangbao", "hongjia-birdnest", "yupinyuan-bento", "campaign-website-design", "honest-diecut", "qiangang-windows"].map(slug => ({ kind: "showcase", slug, path: `/portfolio/showcases/${slug}` })),
+  ...["campaign-website-design", "qiangang-windows"].map(slug => ({ kind: "showcase", slug, path: `/portfolio/showcases/${slug}` })),
 ];
 const legacyPublicDestinations = new Set([
   hubHref,
-  "https://showcase.xplorekaleidoscope.com/march-tangbao/",
-  "https://showcase.xplorekaleidoscope.com/hongjia-birdnest/",
-  "https://showcase.xplorekaleidoscope.com/yupinyuan-bento/",
-  "https://showcase.xplorekaleidoscope.com/honest/",
-  "https://showcase.xplorekaleidoscope.com/qiangang-windows/",
-  "https://showcase.xplorekaleidoscope.com/templates/qiangang-windows/",
+  windowsHref,
   "https://web.xplorekaleidoscope.com/",
 ]);
 const browser = await chromium.launch({ headless: true, executablePath: process.env.OW_BROWSER_EXECUTABLE || process.env.XK_CHROMIUM_PATH || undefined });
+// 45 layouts + 15 compatibility routes + 12 state + 1 motion + 6 no-JS/hash cases.
+const expectedCases = 79;
 const results = [];
 const popups = [];
 const pendingManualReviews = [];
@@ -196,7 +196,7 @@ try {
           await page.waitForFunction(() => Math.abs(document.querySelector("header").getBoundingClientRect().top) <= 1);
         }
       } else if (pageKind === "home") {
-        assert.deepEqual(await main.locator('[data-home-case-summary="true"]').evaluateAll(nodes => nodes.map(node => node.dataset.showcaseId)), ["march-tangbao", "hongjia-birdnest", "honest-diecut"]);
+        assert.deepEqual(await main.locator('[data-home-case-summary="true"]').evaluateAll(nodes => nodes.map(node => node.dataset.showcaseId)), ["qiangang-windows"]);
         assert.equal(await main.locator("[data-case-summary], [data-featured-case-id]").count(), 0);
         const section = main.locator("#featured-websites");
         assert.equal(await section.locator(`a[href="${hubHref}"]`).count(), 1);
@@ -212,7 +212,8 @@ try {
         assert.deepEqual(await main.locator("[data-solution-case-group]").evaluateAll(nodes => nodes.map(node => node.dataset.solutionCaseGroup)), ["digital-presence", "enterprise-management", "system-integration", "ai-workflow"]);
         for (const anchor of designContract.semanticAnchors.solutions) assert.equal(await page.locator(`[id="${anchor}"]`).count(), 1);
         const digital = main.locator('[data-solution-showcase-links="digital-presence"]');
-        assert.deepEqual(await digital.locator('a[data-cross-site-cta="showcase"]').evaluateAll(nodes => nodes.map(node => node.getAttribute("href"))), ["https://showcase.xplorekaleidoscope.com/march-tangbao/", "https://showcase.xplorekaleidoscope.com/hongjia-birdnest/", "https://showcase.xplorekaleidoscope.com/honest/"]);
+        assert.deepEqual(await digital.locator('a[data-cross-site-cta="showcase"]').evaluateAll(nodes => nodes.map(node => node.getAttribute("href"))), [windowsHref, hubHref]);
+        assert.equal((await digital.locator(`a[href="${hubHref}"]`).textContent()).trim(), "探索網站展示作品");
         for (const solution of ["enterprise-management", "system-integration", "ai-workflow"]) assert.deepEqual(await main.locator(`[data-solution-showcase-links="${solution}"] a[data-cross-site-cta="showcase"]`).evaluateAll(nodes => nodes.map(node => node.getAttribute("href"))), [hubHref]);
         for (const article of await main.locator("article[id^='solution-']").all()) {
           const inquiry = article.locator('a[href]').filter({ hasText: /討論.*需求/ });
@@ -242,7 +243,7 @@ try {
         await newTab(page, page.locator(`header a[href="${hubHref}"]`).first(), { keyboard: true });
       }
       await newTab(page, page.locator(`footer a[href="${hubHref}"]`), { unavailable: width === 375 });
-      if ([375, 1440].includes(width)) {
+      if ([375, 768, 1440].includes(width)) {
         await page.evaluate(() => scrollTo(0, 0));
         await page.screenshot({ path: resolve(evidence, `${id}.png`), fullPage: true });
       }
@@ -327,9 +328,9 @@ try {
       await goto(page, `${style.prefix}/portfolio`);
       assert.equal(await page.locator('[data-portfolio-showcase="true"]').getAttribute("href"), hubHref);
       assert.equal(await page.locator('[data-portfolio-showcase="true"]').getAttribute("target"), "_blank");
-      await page.goto(new URL(`${style.prefix}/portfolio/showcases/march-tangbao/`, origin).href, { waitUntil: "networkidle" });
+      await page.goto(new URL(`${style.prefix}/portfolio/showcases/qiangang-windows/`, origin).href, { waitUntil: "networkidle" });
       assert.equal(new URL(page.url()).pathname, gatewayPath(style));
-      assert.equal(new URL(page.url()).hash, "#legacy-showcase-march-tangbao");
+      assert.equal(new URL(page.url()).hash, "#legacy-showcase-qiangang-windows");
       assert.equal(await page.locator('[data-portfolio-showcase="true"]').getAttribute("href"), hubHref, "No-JS fallback is the genuine public Hub, never a guessed detail");
       row.noJavaScriptMetaRedirectAndFallback = true;
     });
@@ -337,17 +338,22 @@ try {
       await goto(page, `${style.prefix}/portfolio/#https://evil.example/?customer=synthetic`);
       const cta = page.locator('[data-portfolio-showcase="true"]');
       assert.equal(await cta.getAttribute("href"), hubHref);
-      await page.evaluate(() => { location.hash = "legacy-showcase-march-tangbao"; });
-      await page.waitForFunction(() => document.querySelector('[data-portfolio-showcase="true"]')?.getAttribute("href") === "https://showcase.xplorekaleidoscope.com/march-tangbao/");
+      await page.evaluate(() => { location.hash = "legacy-showcase-qiangang-windows"; });
+      await page.waitForFunction(href => document.querySelector('[data-portfolio-showcase="true"]')?.getAttribute("href") === href, windowsHref);
       await page.evaluate(() => { location.hash = "legacy-project-enterprise-management"; });
       await page.waitForFunction(() => document.querySelector('[data-portfolio-showcase="true"]')?.getAttribute("href") === "https://showcase.xplorekaleidoscope.com/");
+      for (const slug of withdrawnBrandIds) {
+        const path = `${style.prefix}/portfolio/showcases/${slug}/`;
+        const response = await page.request.get(new URL(path, origin).href);
+        assert.equal(response.status(), 404, path);
+      }
       row.unknownHashRejectedAndKnownHashChangesResolved = true;
     });
   }
 } finally {
-  const output = { task: "PTF-001", mode: buildMode, origin: origin.href, browser: browser.version(), independentFixture: ptfContract, expected: 91, results, nativeNewTabActions: popups, manualReview: { status: pendingManualReviews.length ? "PENDING" : "NOT_REQUIRED", scans: pendingManualReviews }, caveats: ["Synthetic popup destination responses prove native browser behavior; live external availability is verified separately.", "Axe incomplete targets require recorded manual review; automated no-violation output is not full WCAG certification.", "requestFailures retain raw browser diagnostics; no transport event is silently changed into a successful resource response."] };
+  const output = { task: "PTF-001", mode: buildMode, origin: origin.href, browser: browser.version(), independentFixture: ptfContract, expected: expectedCases, results, nativeNewTabActions: popups, manualReview: { status: pendingManualReviews.length ? "PENDING" : "NOT_REQUIRED", scans: pendingManualReviews }, caveats: ["Synthetic popup destination responses prove native browser behavior; live external availability is verified separately.", "Axe incomplete targets require recorded manual review; automated no-violation output is not full WCAG certification.", "requestFailures retain raw browser diagnostics; no transport event is silently changed into a successful resource response."] };
   await writeFile(resolve(evidence, "results.json"), JSON.stringify(output, null, 2) + "\n");
   await browser.close();
 }
-assert.equal(results.length, 91);
-assert.equal(results.filter(row => row.status === "PASS").length, 91);
+assert.equal(results.length, expectedCases);
+assert.equal(results.filter(row => row.status === "PASS").length, expectedCases);

@@ -21,16 +21,16 @@ test("DC2-ROUTE-01: independent style, nine content keys and collection publicat
   assert.deepEqual(designCollectionRegistry.anchors.luxury, fixture.semanticAnchors);
 });
 
-test("DC5-INTEGRATION-ROUTE-01: independent exact 49-path publication with the original Modern 16", () => {
+test("DC5-INTEGRATION-ROUTE-01: independent exact 37-path publication with the retained Modern 12", () => {
   const published = getPublishedDesignRoutes();
-  assert.equal(published.length, 49);
+  assert.equal(published.length, 37);
   assert.deepEqual(published.map(({ presentationPath }) => presentationPath).sort(), fixture.publishedPaths.filter(path => path !== fixture.gatewayPath).sort());
   assert.deepEqual(published.filter(({ styleId }) => styleId === "modern").map(({ presentationPath }) => presentationPath), fixture.modernRoutes.map(({ path }) => path));
   assert.ok(published.every(({ styleId, availability }) => ["modern", "heritage", "luxury", null].includes(styleId) && availability === "public"));
   const modernServicePaths = fixture.modernServiceRoutes.map(({ path }) => path);
   const publicSeoPaths = seoPages.filter(({ availability }) => availability === "public").map(({ path }) => path);
-  assert.deepEqual(publicSeoPaths.sort(), [...fixture.publishedPaths, ...modernServicePaths].sort());
-  assert.deepEqual(published.map(({ presentationPath }) => presentationPath).sort(), publicSeoPaths.filter((path) => path !== fixture.gatewayPath && !modernServicePaths.includes(path)).sort());
+  assert.deepEqual(publicSeoPaths.sort(), ["/privacy", ...fixture.publishedPaths, ...modernServicePaths].sort());
+  assert.deepEqual(published.map(({ presentationPath }) => presentationPath).sort(), publicSeoPaths.filter((path) => path !== "/privacy" && path !== fixture.gatewayPath && !modernServicePaths.includes(path)).sort());
 });
 
 for (const route of fixture.modernRoutes) {
@@ -58,9 +58,9 @@ for (const [styleId, approvedRoutes] of [["heritage", fixture.heritageRoutes], [
   }
 }
 
-test("DC5-INTEGRATION-ROUTE-02: each implemented style publishes exactly its independently approved 16 identities", () => {
+test("DC5-INTEGRATION-ROUTE-02: each implemented style publishes exactly its independently approved 12 identities", () => {
   for (const [styleId, routes] of [["modern", fixture.modernRoutes], ["heritage", fixture.heritageRoutes], ["luxury", fixture.luxuryRoutes]]) {
-    assert.equal(routes.length, 16);
+    assert.equal(routes.length, 12);
     assert.deepEqual(getPublishedDesignRoutes().filter((route) => route.styleId === styleId).map(({ presentationPath }) => presentationPath), routes.map(({ path }) => path));
   }
 });
@@ -85,11 +85,11 @@ test("DC3-ROUTE-02: Gallery is public without a style and only preserves its two
   }
 });
 
-test("DC5-INTEGRATION-ROUTE-03: implemented 49-route formula remains collision-free through all approved stages", () => {
+test("DC5-INTEGRATION-ROUTE-03: implemented 37-route formula remains collision-free through all approved stages", () => {
   const paths = new Set([describeDesignRoute({ pageKey: "collection" }).presentationPath]);
   for (const styleId of Object.keys(fixture.styleStatus)) for (const route of fixture.modernRoutes) paths.add(describeDesignRoute(requestFor(route, styleId)).presentationPath);
-  assert.equal(paths.size, 49);
-  assert.deepEqual(fixture.stages.map(({ total }) => total), [16, 17, 33, 49]);
+  assert.equal(paths.size, 37);
+  assert.deepEqual(fixture.stages.map(({ total }) => total), [12, 13, 25, 37]);
   for (const stage of fixture.stages) assert.equal(stage.modern + stage.collection + stage.heritage + stage.luxury, stage.total);
   assert.equal(getPublishedDesignRoutes().length, fixture.stages[3].total);
 });
@@ -148,7 +148,7 @@ const invalidRequests = [
   { styleId: "modern", pageKey: "about", slug: undefined },
   { styleId: "modern", pageKey: "technical-project" },
   { styleId: "modern", pageKey: "technical-project", slug: "unknown" },
-  { styleId: "modern", pageKey: "technical-project", slug: "march-tangbao" },
+  { styleId: "modern", pageKey: "technical-project", slug: "qiangang-windows" },
   { styleId: "modern", pageKey: "brand-showcase", slug: "corporate-website" },
   { styleId: "modern", pageKey: "brand-showcase", slug: "demo-001" },
   { styleId: "modern", pageKey: "brand-showcase", slug: "../qiangang-windows" },

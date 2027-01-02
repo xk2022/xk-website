@@ -105,10 +105,6 @@
   --ring: var(--secondary);
   --destructive: #b42318;
 
-  /* Supplied artwork colors are preserved independently of UI brand tokens. */
-  --logo-primary: #101828;
-  --logo-secondary: #2563eb;
-
   /* Responsive type roles; unitless line heights support mixed CJK/Latin text. */
   --type-display-size: clamp(2.5rem, 1.65rem + 3.6vw, 4rem);
   --type-h1-size: clamp(2.25rem, 1.55rem + 3vw, 3.5rem);

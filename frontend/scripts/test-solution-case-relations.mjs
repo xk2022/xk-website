@@ -8,12 +8,12 @@ import { buildSolutionCaseRelations } from "../src/lib/design-collection/solutio
 
 const labels = { candidate: copy.solutions.caseRelations.candidate, presentation: presentationLabels, approvedStatus: copy.portfolio.caseSummary.approvedStatus };
 const build = (data = input, approved = []) => buildSolutionCaseRelations(data, solutionDefinitions, websiteShowcases, approved, labels);
-const row = { solutionId: "digital-presence", caseId: "march-tangbao", serviceIds: ["website-development"] };
+const row = { solutionId: "digital-presence", caseId: "qiangang-windows", serviceIds: ["website-development"] };
 
 test("OW004 approved legacy, candidate and empty groups preserve distinct states", () => {
   const result = build();
-  assert.deepEqual(result["digital-presence"].map(x => x.caseId), ["march-tangbao", "hongjia-birdnest", "honest-diecut"]);
-  assert.deepEqual(result["enterprise-management"].map(x => x.caseId), ["xk-shop", "little-me-shop", "logistics", "rotaract"]);
+  assert.deepEqual(result["digital-presence"].map(x => x.caseId), ["qiangang-windows"]);
+  assert.deepEqual(result["enterprise-management"].map(x => x.caseId), ["xk-shop", "apparel-store", "logistics", "rotaract"]);
   assert.deepEqual(result["system-integration"].map(x => x.caseId), ["xk-shop", "logistics"]);
   assert.deepEqual(result["ai-workflow"], []);
   assert.ok(result["digital-presence"].every(x => x.kind === "legacy" && x.detailSlug && x.showcaseUrl));
@@ -35,7 +35,7 @@ test("OW004 rejects duplicate legacy and candidate relations", () => {
   assert.throws(() => build({ legacy: [], candidates: [input.candidates[0], input.candidates[0]] }));
   const candidate = input.candidates[0];
   assert.throws(() => build({ legacy: [], candidates: [{ ...candidate, relations: [candidate.relations[0], candidate.relations[0]] }] }));
-  assert.throws(() => build({ legacy: [], candidates: [{ ...candidate, caseId: "march-tangbao" }] }));
+  assert.throws(() => build({ legacy: [], candidates: [{ ...candidate, caseId: "qiangang-windows" }] }));
 });
 test("OW004 only an OW-005 approved record with matching relation can replace a candidate", () => {
   const approved = { caseId: "xk-shop", title: "Synthetic approved", valueSummary: "Synthetic demo", status: "approved-demo",

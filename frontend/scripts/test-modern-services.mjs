@@ -13,6 +13,25 @@ import { createPageMetadata } from "../src/lib/seo.ts";
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/design-collection-contract.json", import.meta.url), "utf8"));
 const identity = ({ slug, serviceId, path }) => ({ slug, serviceId, path });
 
+test("/modern renders the approved English slogan immediately after the HomeHero title", () => {
+  const page = readFileSync(new URL("../src/app/(modern)/modern/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /^import \{\s*HomeHero\s*\} from "@\/components\/sections\/home-hero";/m);
+  assert.match(page, /export default function HomePage\(\)\s*\{\s*return\s*\(\s*<>\s*<HomeHero\s*\/>/);
+
+  const hero = readFileSync(new URL("../src/components/sections/home-hero.tsx", import.meta.url), "utf8");
+  const section = hero.match(/<Section aria-labelledby="home-title"[^>]*>([\s\S]*?)<\/Section>/);
+  assert.ok(section, "HomeHero must have a section labelled by home-title");
+  const slogans = [...section[1].matchAll(/<h1 id="home-title"[^>]*>[\s\S]*?<\/h1>\s*<p lang="en"[^>]*>([^<]*)<\/p>/g)];
+  assert.deepEqual(slogans.map(match => match[1].trim()), ["Explore Possibilities. Create Digital Value."]);
+  assert.doesNotMatch(section[1], /Digital Solutions\. Beyond Possibilities\./);
+});
+
+test("Modern homepage explains the contact page destination", () => {
+  const hero = readFileSync(new URL("../src/components/sections/home-hero.tsx", import.meta.url), "utf8");
+  assert.ok(hero.includes("前往聯絡頁，整理您的專案需求。"));
+  assert.ok(!hero.includes("inquiryAction.description"));
+});
+
 test("SRV-001-REGISTRY: exactly five approved Modern service paths retain their original ServiceIds", () => {
   assert.equal(fixture.modernServiceRoutes.length, 5);
   assert.deepEqual(ServiceRegistry.map(identity), fixture.modernServiceRoutes.map(identity));
@@ -61,10 +80,10 @@ test("SRV-001-CONTENT: details retain sourced capabilities and do not invent app
   }
 });
 
-test("SRV-001-SEO: only the approved five Modern pages extend the existing 50 public URLs", () => {
-  assert.equal(fixture.publishedPaths.length, 50);
-  const expectedPaths = [...fixture.publishedPaths, ...fixture.modernServiceRoutes.map(({ path }) => path)].sort();
-  assert.equal(new Set(expectedPaths).size, 55);
+test("SRV-001-SEO: Privacy and the approved five Modern pages extend the existing 38 public URLs", () => {
+  assert.equal(fixture.publishedPaths.length, 38);
+  const expectedPaths = ["/privacy", ...fixture.publishedPaths, ...fixture.modernServiceRoutes.map(({ path }) => path)].sort();
+  assert.equal(new Set(expectedPaths).size, 44);
   const publicPaths = seoPages.filter(({ availability }) => availability === "public").map(({ path }) => path).sort();
   assert.deepEqual(publicPaths, expectedPaths);
   assert.equal(new Set(seoPages.map(({ path }) => path)).size, seoPages.length);
@@ -90,12 +109,12 @@ test("SRV-001-METADATA: all five service details remain self-canonical and prote
   }
 });
 
-test("SRV-001-COMPATIBILITY: the common 49-route collection keeps its existing service anchors", () => {
+test("SRV-001-COMPATIBILITY: the common 37-route collection keeps its existing service anchors", () => {
   const published = getPublishedDesignRoutes();
-  assert.equal(published.length, 49);
+  assert.equal(published.length, 37);
   assert.deepEqual(published.map(({ presentationPath }) => presentationPath).sort(), fixture.publishedPaths.filter(path => path !== fixture.gatewayPath).sort());
   for (const styleId of ["modern", "heritage", "luxury"]) {
-    assert.equal(published.filter(route => route.styleId === styleId).length, 16);
+    assert.equal(published.filter(route => route.styleId === styleId).length, 12);
     const servicePath = fixture[`${styleId}Routes`].find(({ pageKey }) => pageKey === "services").path;
     for (const { id } of serviceCategories) {
       assert.ok(fixture.semanticAnchors.services.includes(id));

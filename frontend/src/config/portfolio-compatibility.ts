@@ -16,12 +16,8 @@ export const portfolioCompatibilityEntries = Object.freeze([
   { kind: "technical-project", slug: "corporate-website", hash: "legacy-project-corporate-website", href: showcaseHubHref },
   { kind: "technical-project", slug: "enterprise-management", hash: "legacy-project-enterprise-management", href: showcaseHubHref },
   { kind: "technical-project", slug: "integration-hub", hash: "legacy-project-integration-hub", href: showcaseHubHref },
-  { kind: "brand-showcase", slug: "march-tangbao", hash: "legacy-showcase-march-tangbao", href: "https://showcase.xplorekaleidoscope.com/march-tangbao/" },
-  { kind: "brand-showcase", slug: "hongjia-birdnest", hash: "legacy-showcase-hongjia-birdnest", href: "https://showcase.xplorekaleidoscope.com/hongjia-birdnest/" },
-  { kind: "brand-showcase", slug: "yupinyuan-bento", hash: "legacy-showcase-yupinyuan-bento", href: "https://showcase.xplorekaleidoscope.com/yupinyuan-bento/" },
   // The service preview has no published Hub detail. Do not invent a replacement slug.
   { kind: "brand-showcase", slug: "campaign-website-design", hash: "legacy-showcase-campaign-website-design", href: showcaseHubHref },
-  { kind: "brand-showcase", slug: "honest-diecut", hash: "legacy-showcase-honest-diecut", href: "https://showcase.xplorekaleidoscope.com/honest/" },
   { kind: "brand-showcase", slug: "qiangang-windows", hash: "legacy-showcase-qiangang-windows", href: "https://showcase.xplorekaleidoscope.com/templates/qiangang-windows/" },
 ] as const);
 

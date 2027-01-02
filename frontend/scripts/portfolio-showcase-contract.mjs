@@ -30,7 +30,7 @@ export function verifyShowcaseAnchor(anchor, contract, label) {
   for (const name of ["ping", "download", "onclick"]) assert.ok(!attrs.has(name), `${label} no side-effect attribute ${name}`);
 }
 
-/** All 30 old URLs remain static and truthful; only the three gateways link to the Hub. */
+/** All 18 retained URLs remain static and truthful; only the three gateways link to the Hub. */
 export function verifyPortfolioCompatibilityMarkup(html, path, contract, label = path) {
   const identity = portfolioCompatibilityIdentity(path, contract);
   if (!identity) return false;
