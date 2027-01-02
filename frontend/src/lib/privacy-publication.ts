@@ -5,7 +5,7 @@ import { privacyPolicy, type PrivacyPolicyConfig } from "@/config/privacy";
 /** Structural safeguard only: approving content still requires the recorded owner/legal review. */
 export function isPrivacyPolicyPublished(policy: PrivacyPolicyConfig = privacyPolicy): boolean {
   if (
-    policy.status !== "approved" ||
+    (policy.status !== "published" && policy.status !== "approved") ||
     !policy.version?.trim() ||
     /^draft/i.test(policy.version) ||
     !policy.controllerName?.trim() ||

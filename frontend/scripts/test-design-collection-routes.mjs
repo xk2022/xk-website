@@ -29,8 +29,8 @@ test("DC5-INTEGRATION-ROUTE-01: independent exact 37-path publication with the r
   assert.ok(published.every(({ styleId, availability }) => ["modern", "heritage", "luxury", null].includes(styleId) && availability === "public"));
   const modernServicePaths = fixture.modernServiceRoutes.map(({ path }) => path);
   const publicSeoPaths = seoPages.filter(({ availability }) => availability === "public").map(({ path }) => path);
-  assert.deepEqual(publicSeoPaths.sort(), [...fixture.publishedPaths, ...modernServicePaths].sort());
-  assert.deepEqual(published.map(({ presentationPath }) => presentationPath).sort(), publicSeoPaths.filter((path) => path !== fixture.gatewayPath && !modernServicePaths.includes(path)).sort());
+  assert.deepEqual(publicSeoPaths.sort(), ["/privacy", ...fixture.publishedPaths, ...modernServicePaths].sort());
+  assert.deepEqual(published.map(({ presentationPath }) => presentationPath).sort(), publicSeoPaths.filter((path) => path !== "/privacy" && path !== fixture.gatewayPath && !modernServicePaths.includes(path)).sort());
 });
 
 for (const route of fixture.modernRoutes) {

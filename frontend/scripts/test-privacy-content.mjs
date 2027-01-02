@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import test from "node:test";
 
 import { privacyPageMetadata, privacyPolicy } from "../src/config/privacy.ts";
 
-test("version 1.0 remains unpublished with no effective date", () => {
-  assert.equal(privacyPolicy.status, "draft");
-  assert.equal(privacyPolicy.effectiveDate, null);
+test("version 1.0 is published with the approved effective date", () => {
+  assert.equal(privacyPolicy.status, "published");
+  assert.equal(privacyPolicy.effectiveDate, "2027-01-02");
   assert.equal(privacyPolicy.version, "1.0");
   assert.equal(privacyPolicy.controllerName, "Xplore Kaleidoscope");
   assert.deepEqual(privacyPolicy.rightsContact, {
@@ -16,7 +17,7 @@ test("version 1.0 remains unpublished with no effective date", () => {
   });
 });
 
-test("privacy metadata matches the draft SEO entry and Pages validation", () => {
+test("privacy metadata matches the public SEO entry and Pages validation", () => {
   const description = "本政策說明 Xplore Kaleidoscope 網站如何處理與您有關的資料。";
   assert.equal(privacyPageMetadata.path, "/privacy");
   assert.equal(privacyPageMetadata.description, description);
@@ -25,7 +26,7 @@ test("privacy metadata matches the draft SEO entry and Pages validation", () => 
   const seo = readFileSync(new URL("../src/config/seo.ts", import.meta.url), "utf8");
   const entry = seo.match(/path:\s*"\/privacy",([^}]+)}/)?.[1];
   assert.ok(entry);
-  assert.match(entry, /availability:\s*"draft"/);
+  assert.match(entry, /availability:\s*"public"/);
   assert.equal(entry.match(/description:\s*"([^"]+)"/)?.[1], description);
 
   const pages = readFileSync(new URL("./build-github-pages.mjs", import.meta.url), "utf8");
@@ -119,12 +120,20 @@ test("the nine section IDs, titles and paragraphs match the reviewed copy in ord
       id: "policy-updates",
       title: "政策版本與更新",
       paragraphs: [
-        "本政策版本：1.0。生效日期：",
+        "本政策版本：1.0。生效日期：2027-01-02",
         "若聯絡方式、本機儲存、託管方式或量測工具改變，我們會更新本頁內容與更新日期。",
         "更新後的政策自本頁所載生效日期起適用。",
       ],
     },
   ]);
+});
+
+test("CGC r2 body template changes only at the effective date", () => {
+  const template = structuredClone(privacyPolicy.sections);
+  const updates = template.find(({ id }) => id === "policy-updates");
+  updates.paragraphs[0] = updates.paragraphs[0].replace(/生效日期：.*$/, "生效日期：<effectiveDate>");
+  assert.equal(createHash("sha256").update(JSON.stringify(template)).digest("hex"),
+    "cfddf853c8994e2152f27ddc4d6b8ebf46d99ef182a88a32e4a16a70858f3975");
 });
 
 const collectionUrls = [
