@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { isPrivacyPolicyPublished } from "@/lib/privacy-publication";
 
 import { InquiryButton } from "@/components/layout/inquiry-button";
 import { luxuryThemeStyle } from "@/design-systems/luxury";
@@ -37,7 +38,7 @@ export function LuxuryFrame({ children, pageKey }: Readonly<{ children: ReactNod
         <div className="lx-container">
           <div className="lx-footer-intro"><Link href={home} className="lx-footer-brand" aria-label={`${site.name} Luxury 首頁`}><Image src="/brand/v2/xk-logo-white.svg" alt={site.name} width={2198} height={480} unoptimized loading="lazy" className="lx-footer-logo" /></Link><p lang="en" className="lx-footer-slogan">{site.slogan}</p></div>
           <div className="lx-footer-directory">{groups.map(({ id, title, entries }) => <nav key={id} aria-labelledby={`luxury-directory-${id}`}><h2 id={`luxury-directory-${id}`}>{title}</h2><ul>{entries.map(({ href, label, linkProps }) => <li key={href}><Link {...linkProps} href={href}>{label}</Link></li>)}</ul></nav>)}</div>
-          <p>{showcaseExternalNote}</p><div className="lx-footer-end"><p lang="en">© {new Date().getFullYear()} {site.name}. All rights reserved.</p><Link href="/" className="lx-footer-gateway">{navigationCopy.gateway}</Link><p>{navigationCopy.privacyPending}</p></div>
+          <p>{showcaseExternalNote}</p><div className="lx-footer-end"><p lang="en">© {new Date().getFullYear()} {site.name}. All rights reserved.</p><Link href="/" className="lx-footer-gateway">{navigationCopy.gateway}</Link>{isPrivacyPolicyPublished() ? <Link href="/privacy">隱私權政策</Link> : <p>{navigationCopy.privacyPending}</p>}</div>
         </div>
       </footer>
       <div id="luxury-portal-root" className="lx-portal-root" data-design-portal-container="luxury" />

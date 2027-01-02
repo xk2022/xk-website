@@ -80,10 +80,10 @@ test("SRV-001-CONTENT: details retain sourced capabilities and do not invent app
   }
 });
 
-test("SRV-001-SEO: only the approved five Modern pages extend the existing 38 public URLs", () => {
+test("SRV-001-SEO: Privacy and the approved five Modern pages extend the existing 38 public URLs", () => {
   assert.equal(fixture.publishedPaths.length, 38);
-  const expectedPaths = [...fixture.publishedPaths, ...fixture.modernServiceRoutes.map(({ path }) => path)].sort();
-  assert.equal(new Set(expectedPaths).size, 43);
+  const expectedPaths = ["/privacy", ...fixture.publishedPaths, ...fixture.modernServiceRoutes.map(({ path }) => path)].sort();
+  assert.equal(new Set(expectedPaths).size, 44);
   const publicPaths = seoPages.filter(({ availability }) => availability === "public").map(({ path }) => path).sort();
   assert.deepEqual(publicPaths, expectedPaths);
   assert.equal(new Set(seoPages.map(({ path }) => path)).size, seoPages.length);

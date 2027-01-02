@@ -105,8 +105,8 @@ for (const path of quotationContract.sourceRoots.flatMap((path) => quotationSour
     assert.doesNotMatch(source, /\b(?:customerName|projectName)\b|\.clear\s*\(/, "Estimator storage must not contain personal fields or clear unrelated data.");
   }
 }
-assert.ok(["draft", "approved"].includes(privacyPolicy.status), "Unknown Privacy policy status.");
-const privacyApproved = privacyPolicy.status === "approved";
+assert.ok(["draft", "approved", "published"].includes(privacyPolicy.status), "Unknown Privacy policy status.");
+const privacyApproved = privacyPolicy.status === "published" || privacyPolicy.status === "approved";
 const privacySectionIds = ["policy-scope", "data-collection", "data-use", "retention", "third-parties", "cookies-tracking", "your-rights", "privacy-contact", "policy-updates"];
 assert.deepEqual(privacyPolicy.sections.map(({ id }) => id), privacySectionIds, "Privacy must retain its nine required sections.");
 
@@ -222,7 +222,7 @@ function verifyScopedNavigation(html, path, label) {
     ?? (path === designContract.collectionRoute.path ? designContract.navigationScope.galleryChromeStyle : "modern");
   const styleRoutes = designContract[`${style}Routes`];
   const expectedHeader = styleRoutes.filter(({ pageKey }) => pageKey !== "portfolio" && designContract.navigationScope.headerPageKeys[style].includes(pageKey)).map(({ path }) => path);
-  const expectedFooter = style === "modern" ? expectedModernFooterPaths(designContract, privacyApproved) : [...styleRoutes.filter(({ pageKey }) => !["portfolio", "technical-project", "brand-showcase"].includes(pageKey)).map(({ path }) => path), designContract.gatewayPath];
+  const expectedFooter = style === "modern" ? expectedModernFooterPaths(designContract, privacyApproved) : [...styleRoutes.filter(({ pageKey }) => !["portfolio", "technical-project", "brand-showcase"].includes(pageKey)).map(({ path }) => path), designContract.gatewayPath, ...(privacyApproved ? ["/privacy"] : [])];
   if (style === "modern") verifyModernFooterMarkup(markup, designContract, { ownerEmail: contactContract.ownerEmail, privacyPublished: privacyApproved, origin: siteConfig.url, label });
   else assert.equal(modernFooterMarkup(markup), "", `${label} must preserve its original Footer, without Modern-only integration.`);
   const elements = [...markup.matchAll(/<[a-z][\w-]*\b[^>]*>/gi)].map(([tag]) => tag);
@@ -492,10 +492,23 @@ function verifyEnquiryMarkup(html, label, pagePath = "") {
   assert.doesNotMatch(visible, /\bhref="tel:/i, `${label} must not publish an unconfirmed phone channel.`);
   const anchors = [...visible.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
   const footer = modernFooterMarkup(visible) ? verifyModernFooterMarkup(visible, designContract, { ownerEmail: contactContract.ownerEmail, privacyPublished: privacyApproved, origin: siteConfig.url, label }) : null;
-  for (const [raw, attributes] of anchors) {
+  // The published policy has one rights contact, separate from enquiry drafts.
+  let rightsContact;
+  if (pagePath === "/privacy" && privacyApproved) {
+    const rights = visible.match(/<section\b[^>]*\bid="your-rights"[^>]*>[\s\S]*?<\/section>/);
+    assert.ok(rights, "Privacy rights section is required.");
+    const contacts = anchors.filter(({ index }) => index >= rights.index && index < rights.index + rights[0].length)
+      .filter(([, attrs]) => tagAttribute(attrs, "href") === privacyPolicy.rightsContact.href);
+    assert.equal(contacts.length, 1, "Privacy must have one exact rights contact.");
+    [rightsContact] = contacts;
+    assert.equal(tagAttribute(rightsContact[1], "href"), "mailto:" + contactContract.ownerEmail);
+    assert.equal(rightsContact[2].trim(), contactContract.ownerEmail);
+  }
+  for (const anchor of anchors) {
+    const [raw, attributes] = anchor;
     const href = decodePublicText(tagAttribute(attributes, "href") ?? "");
     if (tagAttribute(attributes, "data-footer-contact-email") !== undefined) assert.equal(raw, footer?.rawContactAnchor, `${label} approved raw Email exception is restricted to one exact Footer anchor.`);
-    if (/^mailto:/i.test(href) && raw !== footer?.rawContactAnchor) verifyMailtoHref(href, label);
+    if (/^mailto:/i.test(href) && raw !== footer?.rawContactAnchor && anchor !== rightsContact) verifyMailtoHref(href, label);
   }
   const actions = anchors.filter(([, attributes]) => tagAttribute(attributes, "data-inquiry-state") !== undefined);
   assert.ok(actions.length > 0, `${label} must retain a direct enquiry action.`);

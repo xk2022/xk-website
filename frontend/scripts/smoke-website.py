@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTRACT_PATH = ROOT / "scripts/fixtures/showcase-contract.json"
 APPROVED_PAGES_DEPLOYMENT = {"origin": "https://www.xplorekaleidoscope.com", "basePath": ""}
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
-GATED_PRIVATE_404_ROUTES = frozenset({"/privacy", "/dev/design-system"})
+GATED_PRIVATE_404_ROUTES = frozenset({"/dev/design-system"})
 PRIVATE_DESIGN_SYSTEM_MARKERS = ("讓每一個介面，說同一種品牌語言。", "XK / DESIGN SYSTEM / TASK 002")
 
 
@@ -256,7 +256,7 @@ def uses_gated_error_shell(path, doc):
 
 
 def gated_private_404_observation(path, html, private_markers):
-    """Describe only the two known Next.js error shells, never browser recovery."""
+    """Describe only the known Next.js error shell, never browser recovery."""
     doc = Document(html).root
     landmarks = {tag: len(doc.all(tag)) for tag in ["header", "main", "footer", "h1"]}
     landmarks["skipLink"] = len([anchor for anchor in doc.all("a") if anchor.attrs.get("href") == "#main-content"])
@@ -265,7 +265,7 @@ def gated_private_404_observation(path, html, private_markers):
     leaked = serialized_private_markers(html, private_markers)
     errors = []
     if path not in GATED_PRIVATE_404_ROUTES:
-        errors.append("route is not one of the two approved gated private destinations")
+        errors.append("route is not the approved gated private destination")
     if shell_ids != ["__next_error__"]:
         errors.append("expected the observed Next.js private-route error shell")
     if any(landmarks.values()):
@@ -505,7 +505,7 @@ class Smoke:
         links = footer.all("a")
         internal = [anchor for anchor in links if anchor.attrs.get("href", "").startswith("/")]
         expected_paths = policy["internalPaths"] + [row["path"] for row in self.design_contract["modernServiceRoutes"]]
-        published = self.data["privacyPolicy"]["status"] == "approved"
+        published = self.data["privacyPolicy"]["status"] in {"published", "approved"}
         if published:
             expected_paths += ["/privacy"]
         self.check(f"{path} exact Footer internal links without duplicates", sorted(expected_paths), sorted(urlsplit(anchor.attrs["href"]).path.rstrip("/") or "/" for anchor in internal))
@@ -544,11 +544,11 @@ class Smoke:
         expected_footer = {route["path"] for route in style_routes if route["pageKey"] not in {"portfolio", "technical-project", "brand-showcase"}} | {self.design_contract["gatewayPath"]}
         if style == "modern":
             expected_footer = set(self.design_contract["modernFooter"]["internalPaths"]) | {route["path"] for route in self.design_contract["modernServiceRoutes"]}
-            if self.data["privacyPolicy"]["status"] == "approved":
-                expected_footer.add("/privacy")
             self.modern_footer_contract(path, doc)
         else:
             self.check(f"{path} retains original style Footer without Modern marker", [], [element.attrs["data-modern-footer"] for element in doc.all("footer") if "data-modern-footer" in element.attrs])
+        if self.data["privacyPolicy"]["status"] in {"published", "approved"}:
+            expected_footer.add("/privacy")
         switchers = [element for element in doc.all() if "data-design-switcher" in element.attrs
                      or "data-design-switcher-target" in element.attrs or element.attrs.get("aria-label") == "網站設計風格"
                      or "design-style-switcher" in element.attrs.get("class", "").split()]
@@ -793,7 +793,7 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
             if state == "reference-only":
                 self.check(f"{entry['id']} keeps source attribution for review", True, bool(entry.get("sourceHref")) and bool(entry.get("attribution")))
         self.check("Protected SEO policy remains explicit", {"mode": "protected", "publishSitemap": False}, self.data["seoProtectionPolicy"])
-        self.check("Privacy remains an unpublished draft", "draft", self.data["privacyPolicy"]["status"])
+        self.check("Privacy publication status", "published", self.data["privacyPolicy"]["status"])
         self.public_pages = [page for page in self.data["seoPages"] if page["availability"] == "public"]
         shared_paths = self.contract["existingPublicPaths"] + ["/portfolio/showcases/" + item for item in self.contract["brandOrder"]] + [self.quotation_contract["path"], self.design_contract["collectionRoute"]["path"]] + [route["path"] for route in self.presentation_routes]
         services = self.design_contract["modernServiceRoutes"]
@@ -802,6 +802,7 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         self.check("Independent shared publication and content inventories agree", sorted(self.design_contract["publishedPaths"]), sorted(shared_paths))
         self.check("Independent Modern-only service count", 5, len(services))
         self.check("Shared pages and Modern-only services have exactly 43 distinct paths", 43, len(set(expected_paths)))
+        expected_paths.append("/privacy")
         self.check("Independent public route inventory", sorted(expected_paths), sorted(page["path"] for page in self.public_pages))
         self.check("Service slug, legacy ID and path mapping", [{key: service[key] for key in ("slug", "serviceId", "path")} for service in services],
                    [{key: service[key] for key in ("slug", "serviceId", "path")} for service in self.data["ServiceRegistry"]])
@@ -1027,10 +1028,17 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
         for anchor in doc.all("a"):
             if "data-footer-contact-email" in anchor.attrs:
                 self.check(f"{path} raw Email marker only identifies the unique approved Footer contact", True, len(footer_contacts) == 1 and anchor is footer_contacts[0] and anchor.attrs.get("href") == "mailto:" + approved["ownerEmail"])
+        rights_contacts = []
+        if path == "/privacy":
+            rights_contacts = [anchor for section in doc.all("section") if section.attrs.get("id") == "your-rights"
+                               for anchor in section.all("a") if anchor in mailtos]
+            self.check("Privacy rights contact is unique and has no query or fragment",
+                       [("mailto:" + approved["ownerEmail"], approved["ownerEmail"])],
+                       [(anchor.attrs["href"], anchor.text().strip()) for anchor in rights_contacts])
         for index, anchor in enumerate(mailtos, 1):
             if len(footer_contacts) == 1 and anchor is footer_contacts[0]:
                 self.check(f"{path} Footer raw Email has the sole approved recipient and no data", "mailto:" + approved["ownerEmail"], anchor.attrs["href"], "Exact unique Footer contact only; all enquiry drafts retain their subject/body contract. No Email is sent.")
-            else:
+            elif len(rights_contacts) != 1 or anchor is not rights_contacts[0]:
                 self.check(f"{path} Email link {index} has the sole recipient and static prompts", [], mailto_errors(anchor.attrs["href"], approved), "URL parsing only; no Email is sent and delivery is not tested.")
         actions = [anchor for anchor in anchors if "data-inquiry-state" in anchor.attrs]
         self.check(f"{path} retains a direct enquiry action", True, bool(actions))
@@ -1135,6 +1143,9 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
     def run(self):
         if not self.source_contract():
             return
+        policy = self.data["privacyPolicy"]
+        paragraphs = [text for section in policy["sections"] for text in section["paragraphs"]]
+        draft_marker = self.data["privacyDraftMarker"]
         for page in self.public_pages:
             path = page["path"]
             response = self.fetch(self.route_url(path))
@@ -1142,7 +1153,16 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
             content_type = next((value for key, value in response["headers"].items() if key.lower() == "content-type"), "")
             self.check(f"{path} public route HTML response", True, "text/html" in content_type)
             if response["status"] == 200 and "text/html" in content_type:
-                self.documents[path] = Document(response["body"].decode("utf-8")).root
+                html = response["body"].decode("utf-8")
+                doc = Document(html).root
+                self.documents[path] = doc
+                forbidden = [draft_marker]
+                if path == "/privacy" and policy["status"] in {"published", "approved"}:
+                    self.check("Privacy renders all reviewed paragraphs", [], [text for text in paragraphs if text not in doc.text()])
+                else:
+                    forbidden.extend(paragraphs)
+                self.check(f"{path} contains no draft marker or misplaced Privacy text", [],
+                           serialized_private_markers(html + "\n" + doc.text(), forbidden))
 
         modern = [doc for path, doc in self.documents.items() if path in {"/modern", "/modern/"}]
         self.check("Exactly one Modern homepage", 1, len(modern))
@@ -1221,8 +1241,6 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
                 self.check(f"{path} revised visible operating-model copy", [], re.findall(r"一人全職|由一人|創辦人一人", doc.text()))
             if content_path == "/contact":
                 self.contact_page(doc)
-            draft_markers = [self.data["privacyDraftMarker"]] + [text for section in self.data["privacyPolicy"]["sections"] for text in section["paragraphs"]]
-            self.check(f"{path} contains no unpublished Privacy draft text", [], [marker for marker in draft_markers if marker and marker in doc.text()])
         self.canonical_coverage()
         # Candidate omissions are retained for semantic review: editorial labels
         # may change, while missing business facts still require correction.
@@ -1238,26 +1256,26 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
             chunks = list(dict.fromkeys(element.text().strip() for element in original_main[0].all() if element.tag in {"p", "li"} and len(element.text().strip()) >= 12 and re.search(r"[\u4e00-\u9fff]", element.text())))
             missing = [text for text in chunks if re.sub(r"\s+", "", text) not in normalized]
             self.content_parity_diagnostics.append({"path": route["path"], "canonicalPath": route["canonicalPath"], "comparedChunks": len(chunks), "candidateMissingChunks": missing, "status": "REVIEW_REQUIRED" if missing else "NO_CANDIDATE_OMISSIONS", "notes": "Diagnostic only: distinguish missing DTO facts, limitations and prices from permitted editorial/UI changes. This does not prove that every source field is rendered."})
-        negative = ["/privacy", "/dev/design-system", "/sitemap.xml", "/portfolio/unknown-smoke-route", "/portfolio/showcases/unknown-smoke-route", "/quotation/unknown-smoke-route", "/api/quotation", "/unknown-smoke-route", "/services/unknown-smoke-route", "/services/website-development", "/services/java-enterprise", "/services/ai-automation"]
+        negative = ["/dev/design-system", "/sitemap.xml", "/portfolio/unknown-smoke-route", "/portfolio/showcases/unknown-smoke-route", "/quotation/unknown-smoke-route", "/api/quotation", "/unknown-smoke-route", "/services/unknown-smoke-route", "/services/website-development", "/services/java-enterprise", "/services/ai-automation"]
         negative.extend(["/modern/about", "/design-collection/modern", "/design-collection/modern/about", "/design-collection/unknown-smoke-route"])
         for style_id in ("heritage", "luxury"):
             negative.extend(self.design_contract["namespace"] + "/" + style_id + suffix for suffix in (
                 "/privacy", "/dev/design-system", "/portfolio/unknown-smoke-route", "/portfolio/showcases/unknown-smoke-route",
                 "/quotation/unknown-smoke-route", "/api/quotation", "/sitemap.xml", "/services/website-development"))
             negative.extend(self.design_contract["namespace"] + "/" + style_id + service["path"] for service in self.design_contract["modernServiceRoutes"])
+        private_markers = [draft_marker, *PRIVATE_DESIGN_SYSTEM_MARKERS, *paragraphs]
         for path in negative:
             url = self.base + path.lstrip("/")
             response = self.fetch(url)
             self.check(f"{path} unpublished/unknown route returns real HTTP 404", 404, response["status"], "A soft 404 or redirect to Home is a failure.")
+            html = response["body"].decode("utf-8")
+            self.check(f"{path} raw 404 contains no private page payload", [], serialized_private_markers(html, private_markers))
             if path not in {"/sitemap.xml", "/api/quotation"}:
                 content_type = next((value for key, value in response["headers"].items() if key.lower() == "content-type"), "")
                 self.check(f"{path} 404 response is HTML", True, "text/html" in content_type)
                 if response["status"] == 404 and "text/html" in content_type:
-                    html = response["body"].decode("utf-8")
                     doc = Document(html).root
-                    if path in GATED_PRIVATE_404_ROUTES:
-                        private_markers = [self.data["privacyDraftMarker"], *PRIVATE_DESIGN_SYSTEM_MARKERS, *(text for section in self.data["privacyPolicy"]["sections"] for text in section["paragraphs"])]
-                        self.check(f"{path} raw 404 contains no private page payload", [], serialized_private_markers(html, private_markers))
+                    self.check(f"{path} visible 404 contains no private page payload", [], serialized_private_markers(doc.text(), private_markers))
                     if uses_gated_error_shell(path, doc):
                         observation = gated_private_404_observation(path, html, private_markers)
                         self.gated_404_observations.append(observation)
@@ -1304,7 +1322,7 @@ console.log(JSON.stringify({showcases,seoPages,seoProtectionPolicy,siteConfig,pa
                                  "External source checks run only when requested; source-asset expected 404 is evidence of a limitation.",
                                  "Email checks parse the public recipient and static draft prompts only; no message, SMTP or delivery test is performed.",
                                  "Contact form checks inspect initial server HTML and source references; browser interactions, persistent-storage behavior and network flows require separate tests.",
-                                 "Only /privacy and /dev/design-system may use the observed Next.js raw error-shell contract when their HTML actually identifies that shell: zero SSR landmarks, no private page payload, and complete SSR frame marked N/A. Browser recovery to exactly one complete frame is required separately. Their Pages fallback and every other unknown route retain strict complete SSR frame checks; both private response modes must exclude private page payload.",
+                                 "Only /dev/design-system may use the observed Next.js raw error-shell contract when its HTML actually identifies that shell: zero SSR landmarks, no private page payload, and complete SSR frame marked N/A. Browser recovery to exactly one complete frame is required separately. Its Pages fallback and every other unknown route retain strict complete SSR frame checks; both private response modes must exclude private page payload.",
                                  "Image headers/bytes are inspected; full browser decoding is a separate check."]}
         output = Path(self.args.output).expanduser()
         output.parent.mkdir(parents=True, exist_ok=True)

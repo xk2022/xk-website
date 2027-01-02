@@ -18,12 +18,12 @@ function requestFor(route, styleId = route.styleId) {
 const published = seoPages.filter(({ availability }) => availability === "public");
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/design-collection-contract.json", import.meta.url), "utf8"));
 const modern = fixture.modernRoutes.map(({ path }) => published.find((page) => page.path === path));
-test("Modern 12, Gallery, Heritage 12 and Luxury 12 plus gateway are the shared38 plus Modern Services5 public inventory", () => {
-  assert.equal(published.length, 43);
+test("Modern 12, Gallery, Heritage 12 and Luxury 12 plus gateway are the shared38 plus Modern Services5 and Privacy public inventory", () => {
+  assert.equal(published.length, 44);
   assert.equal(getPublishedDesignRoutes().length, 37);
   assert.equal(modern.length, 12);
   assert.ok(modern.every(Boolean));
-  assert.deepEqual(published.map(({ path }) => path).sort(), [...fixture.publishedPaths, ...fixture.modernServiceRoutes.map(({ path }) => path)].sort());
+  assert.deepEqual(published.map(({ path }) => path).sort(), ["/privacy", ...fixture.publishedPaths, ...fixture.modernServiceRoutes.map(({ path }) => path)].sort());
 });
 
 for (const page of modern) {

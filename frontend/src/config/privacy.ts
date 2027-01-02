@@ -7,7 +7,7 @@ export type PrivacySection = Readonly<{
 }>;
 
 export type PrivacyPolicyConfig = Readonly<{
-  status: "draft" | "approved";
+  status: "draft" | "approved" | "published";
   version: string | null;
   effectiveDate: string | null;
   controllerName: string | null;
@@ -25,10 +25,10 @@ export const privacyPageMetadata = {
 } as const;
 
 const version = "1.0";
-const effectiveDate: string | null = null;
+const effectiveDate: string | null = "2027-01-02";
 
 export const privacyPolicy: PrivacyPolicyConfig = {
-  status: "draft",
+  status: "published",
   version,
   effectiveDate,
   controllerName: "Xplore Kaleidoscope",

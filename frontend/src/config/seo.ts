@@ -97,7 +97,7 @@ const modernSeoPages = [
     title: "隱私權政策 | Xplore Kaleidoscope",
     description:
       "本政策說明 Xplore Kaleidoscope 網站如何處理與您有關的資料。",
-    availability: "draft",
+    availability: "public",
   },
   {
     path: "/design-collection",
@@ -127,7 +127,7 @@ export const seoPages: readonly SeoPage[] = [
     modernSeoPages
       .filter(
         (page) =>
-          page.availability === "public" && page.path !== "/design-collection",
+          page.availability === "public" && page.path !== "/design-collection" && page.path !== "/privacy",
       )
       .map(
         (page): SeoPage => ({
